@@ -1,5 +1,6 @@
 # Günlük (en yeni en üstte)
 
+- 2026-11-28 — Coin detayına "Arz ve piyasa değeri" kartı (piyasa değeri, FDV, dolaşım oranı, seyrelme riski, "Bu fiyat olursa?" hesabı) + Sinyaller'e "Arz" filtreleri. Veri: CoinGecko, `arz.mjs` + `arz.yml` (günlük 06:15 TR).
 - 2026-11-27 — `notlar/` hafıza klasörü kuruldu; mevcut bilgiler sayfalara işlendi.
 - 2026-11-24 — SAR Radar sayfasında filtreler Long giriş / Long onay / Kâr al / Short gruplarına ayrıldı (`sar.html`). Telegram ayarındaki SAR anahtarı hatası düzeltildi.
 - 2026-11-24 — Sinyaller panelinde (Kripto/Borsa) SAR sinyalleri aynı 4 gruba ayrıldı + "herhangi biri" düğmeleri.

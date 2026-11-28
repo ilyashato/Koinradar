@@ -9,6 +9,7 @@
 - Telegram'a Long/Kâr al/Short gruplarını ekleme (Short kalabalık olabilir).
 
 **Denenecek / doğrulanacak**
+- Arz verisi: "Coin arz verisi" iş akışının ilk çalışması (CoinGecko GitHub sunucularını sınırlarsa `CG_KEY` gerekir). Eşik %50 / %80 Claude'un seçimi.
 - Telegram: ilk saatlik çalışma çıktısı ve mesaj yoğunluğu; token yenilendi mi?
 - X'te paylaş: anahtarlar eklenmedi, hiç denenmedi.
 - Gerçek veride Ref mumu, yön etiketleri ve bant yazılarının sık/az çıkması.

@@ -201,6 +201,15 @@ canvas.chart{width:100%;height:280px;display:block;cursor:zoom-in}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin-bottom:6px}
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:3px;margin-right:4px}
 .readout{font-family:var(--f-num);font-size:11.5px;color:var(--ink2);min-height:16px;margin-top:4px}
+.arzbar{position:relative;height:26px;border-radius:8px;background:color-mix(in srgb,var(--bad) 22%,transparent);margin:10px 0 6px;overflow:hidden;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}
+.arzbar i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--good) 55%,transparent)}
+.arzbar span{position:relative;padding:0 8px}
+.arzv{margin:6px 0 0;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;border-left:3px solid var(--mute)}
+.arzv.n{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)} .arzv.w{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)} .arzv.p{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,transparent)}
+.arzin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.arzin label{font-size:12px;color:var(--mute);width:100%}
+.arzin input{flex:1;min-width:110px;font:inherit;font-family:var(--f-num);padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink)}
+.arzl{margin:6px 0;padding-left:18px;font-size:13px;line-height:1.55}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile{border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
 .tile .k{font-size:12px;color:var(--mute)} .tile .v{font-family:var(--f-num);font-weight:600;font-size:14px}
@@ -1695,6 +1704,8 @@ const INFO = {
   _fib: ['Fib seviyeleri', 'Kırılan trendin tepe ve dibi arasına çekilen oranlar (0,382 / 0,618 / 0,786 / 1,114…).', '0,618 ve 0,786 geri çekilme bölgeleri, 1,114 ve üstü hedef bölgeleridir. Fiyatın altındaki seviye destek, üstündeki direnç gibi okunur.'],
   _destek: ['En yakın destek', 'Fiyatın altındaki en yakın fraktal destek bölgesinin üst ucu.', 'Fiyat buraya yaklaşırsa alıcı beklenir; kapanışla kırılırsa bir sonraki desteğe inebilir.'],
   _direnc: ['En yakın direnç', 'Fiyatın üstündeki en yakın fraktal direnç bölgesinin alt ucu.', 'Fiyat buraya yaklaşırsa satıcı beklenir; hacimli kapanışla geçilirse yön yukarı döner.'],
+  _arz: ['Arz ve piyasa değeri', 'Piyasa değeri = fiyat × dolaşımdaki coin sayısı. FDV (tam seyreltilmiş değer) = fiyat × maksimum (yoksa toplam) arz, yani bütün coinler piyasaya çıktığında bugünkü fiyatın karşılığı.', 'Dolaşım oranı düşükse (örneğin %30) arzın büyük kısmı ekipte, yatırımcıda ya da kilitli. Bunlar açıldıkça satış gelir; fiyat yükselse bile yeni arz yukarıyı bastırır. FDV, piyasa değerinin çok üstündeyse dikkat.'],
+  _arzhedef: ['Bu fiyat olursa?', 'Yazdığın fiyatın, bugünkü dolaşımdaki arzla çarpılınca hangi piyasa değerine denk geldiğini gösterir; Bitcoin ve tüm kripto piyasasıyla karşılaştırır.', '“X coin 100 dolar olur” iddiasını test etmek için: o fiyat bugünkü tüm kripto piyasasından büyük bir değer gerektiriyorsa gerçekçi değildir. Arz arttıkça gereken para da artar.'],
   _ma200v: ['MA200 (uzun vade)', 'Son 200 mumun ortalama kapanışı.', 'Üstünde kalmak boğa, altı ayı bölgesi. Fark ne kadar büyükse fiyat ortalamadan o kadar uzaklaşmıştır.'],
   _fibhedef: ['Sıradaki fib hedefi', 'Trend temelli fib’in fiyata en yakın bir sonraki hedefi.', 'Fiyat bu seviyeye gelince kâr alma ya da direnç bölgesi olarak izlenir.'],
   _kesin: ['Kesin kurallar puanı', 'Yalnızca tanımı net, standart teknik analiz kurallarıyla hesaplanan puan.', 'Daha güvenilir kısımdır. Sezgisel puanla büyük fark varsa kursa özgü iddialar ağırlık yapıyordur.'],
@@ -1913,6 +1924,66 @@ async function loadSar() {
     for (const k of Object.keys(j.piyasaOzet || {})) S.sar.map.set(k.replace(/USDT$/, ''), j.piyasaOzet[k]);
     if (S.coins.length) rescore(); } catch (e) {}
 }
+// ───────── Arz ve piyasa değeri (CoinGecko, data/arz.json) ─────────
+async function loadArz() {
+  if (MODE !== 'kripto') return;
+  try { const r = await fetch('data/arz.json', { cache: 'no-cache' }); if (!r.ok) return; S.arz = await r.json(); renderViews(); renderDetail(); } catch (e) {}
+}
+function arzOf(sym) {
+  if (!S.arz) return null; let b = sym.replace(/USDT$/, ''), k = 1; const m = b.match(/^(1000000|1000|1M)(.+)$/);
+  if (!S.arz.coins[b] && m) { k = m[1] === '1000' ? 1000 : 1e6; b = m[2]; }
+  const z = S.arz.coins[b]; if (!z || !(z.c > 0)) return null;
+  const sinirsiz = !(z.m > 0), cap = z.m > 0 ? z.m : z.t > 0 ? z.t : null, oran = cap ? Math.min(1, z.c / cap) : null;
+  return { ...z, base: b, k, cap, oran, sinirsiz };
+}
+const usdB = v => !isFinite(v) || v <= 0 ? '—' : v >= 1e12 ? (v / 1e12).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' trilyon $' : v >= 1e9 ? (v / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyar $' : v >= 1e6 ? (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyon $' : Math.round(v).toLocaleString('tr-TR') + ' $';
+const adet = v => !isFinite(v) || v <= 0 ? '—' : v >= 1e12 ? (v / 1e12).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' trilyon' : v >= 1e9 ? (v / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' milyar' : v >= 1e6 ? (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyon' : Math.round(v).toLocaleString('tr-TR');
+function arzRisk(a) {
+  if (a.sinirsiz && (a.oran == null || a.oran >= 0.95)) return ['w', 'Arzın üst sınırı yok', 'Maksimum arz tanımlı değil; yeni coin basılmaya devam edebilir (enflasyonist). Kilitli büyük bir pay yok, ama fiyatın artması için talebin basılan miktardan hızlı büyümesi gerekir.'];
+  const kil = 1 - a.oran;
+  if (a.oran < 0.5) return ['n', 'Yüksek seyrelme riski', `Arzın %${(kil * 100).toFixed(0)}'i henüz piyasada değil. Kilitler açıldıkça (ekip, yatırımcı, vakıf payları) satış baskısı gelebilir. Fiyat yukarıdayken bu tür coinler “mal yükleme”ye açıktır.`];
+  if (a.oran < 0.8) return ['w', 'Orta seyrelme riski', `Arzın %${(kil * 100).toFixed(0)}'i henüz piyasada değil. Kilit açılım takvimini (token unlock) kontrol et.`];
+  return ['p', 'Seyrelme riski düşük', `Arzın %${(a.oran * 100).toFixed(0)}'i zaten dolaşımda; yeni arz baskısı sınırlı.`];
+}
+function arzHedef(a, P) {
+  const g = S.arz.global, btc = S.arz.coins.BTC, mc = P / a.k * a.c, fd = a.cap ? P / a.k * a.cap : null;
+  const kat = (v, ref) => ref > 0 ? (v / ref).toLocaleString('tr-TR', { maximumFractionDigits: v / ref < 10 ? 1 : 0 }) + ' katı' : '—';
+  const L = [`<b>Piyasa değeri ${usdB(mc)}</b> (şimdi ${usdB(a.pNow * a.c)} → ${(mc / (a.pNow * a.c)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}×)`];
+  if (fd) L.push(`Tüm arz piyasaya çıkınca (FDV): <b>${usdB(fd)}</b>`);
+  if (btc && btc.mc) L.push(`Bitcoin'in bugünkü piyasa değerinin <b>${kat(mc, btc.mc)}</b>`);
+  if (g && g.mc) L.push(`Bugünkü tüm kripto piyasasının <b>${kat(mc, g.mc)}</b>`);
+  const v = g && g.mc && mc > g.mc ? ['n', 'Gerçekçi değil: bu fiyat, bugünkü tüm kripto piyasasından büyük bir değer demek.'] : btc && mc > btc.mc ? ['w', 'Çok zor: bu fiyat Bitcoin’i geçmek demek.'] : g && mc > g.mc * 0.2 ? ['w', 'Zor: kripto piyasasının beşte birinden fazlası bu coine akmalı.'] : ['p', 'Piyasa değeri açısından imkânsız değil (bu tek başına “gider” demek değil).'];
+  return `<ul class="arzl">${L.map(t => `<li>${t}</li>`).join('')}</ul><p class="arzv ${v[0]}">${v[1]}</p>`;
+}
+function arzCard(x) {
+  if (MODE !== 'kripto' || !S.arz) return '';
+  const a = arzOf(x.sym);
+  if (!a) return `<div class="card"><div class="sect">Arz ve piyasa değeri</div><p class="help" style="margin:0">Bu coin için arz verisi bulunamadı (CoinGecko'da ilk 1.500 içinde değil ya da sembol eşleşmedi).</p></div>`;
+  a.pNow = x.live ? x.live.p : x.d.c[x.d.c.length - 1];
+  const mc = a.pNow / a.k * a.c, fd = a.cap ? a.pNow / a.k * a.cap : null, rk = arzRisk(a), oP = a.oran == null ? null : a.oran * 100;
+  const sug = [2, 5, 10].map(m => +(a.pNow * m).toPrecision(2));
+  const def = S.arzP && S.arzP.sym === x.sym ? S.arzP.v : sug[2];
+  const dt = new Date(S.arz.generated).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  return `<div class="card" id="arzCard">
+    <div class="sect">Arz ve piyasa değeri ${ib('_arz')}</div>
+    <div class="tiles">
+      <div class="tile"><div class="k">Piyasa değeri${a.rk ? ' · #' + a.rk : ''}</div><div class="v">${usdB(mc)}</div><div class="d">fiyat × dolaşımdaki arz</div></div>
+      <div class="tile"><div class="k">Tam seyreltilmiş (FDV)</div><div class="v">${fd ? usdB(fd) : 'sınırsız arz'}</div><div class="d">${fd ? 'fiyat × ' + (a.m > 0 ? 'maksimum arz' : 'toplam arz (üst sınır yok)') : 'üst sınır yok'}</div></div>
+      <div class="tile"><div class="k">Dolaşımdaki arz</div><div class="v">${adet(a.c)}</div><div class="d">${a.cap ? 'en fazla ' + adet(a.cap) : 'üst sınır yok'}</div></div>
+      <div class="tile"><div class="k">Henüz piyasada olmayan</div><div class="v">${a.cap ? adet(a.cap - a.c) : '—'}</div><div class="d">${a.cap ? 'bugünkü fiyatla ' + usdB(fd - mc) : ''}</div></div>
+    </div>
+    ${oP != null ? `<div class="arzbar" aria-label="Dolaşım oranı yüzde ${oP.toFixed(0)}"><i style="width:${oP.toFixed(1)}%"></i><span>Dolaşımda %${oP.toFixed(0)}</span><span>${a.sinirsiz ? 'Üst sınır yok' : 'Kilitli / basılmamış %' + (100 - oP).toFixed(0)}</span></div>` : ''}
+    <p class="arzv ${rk[0]}"><b>${rk[1]}.</b> ${rk[2]}</p>
+    <div class="sect" style="margin-top:12px">Bu fiyat olursa? ${ib('_arzhedef')}</div>
+    <div class="arzin"><label for="arzP">Hedef fiyat ($)</label><input id="arzP" type="number" inputmode="decimal" min="0" step="any" value="${def}" data-sym="${esc(x.sym)}">${sug.map((v, j) => `<button type="button" class="btn small" data-arzx="${v}">${[2, 5, 10][j]}×</button>`).join('')}</div>
+    <div id="arzOut">${arzHedef(a, def)}</div>
+    <p class="small muted" style="margin:8px 0 0">Arz: CoinGecko, ${dt} · fiyat: Binance (canlı). Kilit açılım takvimi bu veride yok.</p>
+  </div>`;
+}
+function arzUpd(v) {
+  const inp = $('#arzP'); if (!inp) return; const x = S.coins.find(c => c.sym === inp.dataset.sym), a = x && arzOf(x.sym); if (!a || !(v > 0)) return;
+  a.pNow = x.live ? x.live.p : x.d.c[x.d.c.length - 1]; S.arzP = { sym: x.sym, v }; $('#arzOut').innerHTML = arzHedef(a, v);
+}
 function evalCoin(x) { return blendSar(x, evalCoin0(x)); }
 function evalCoin0(x) {
   const d = x.d, i = d.c.length - 2; if (i < 210) return null;
@@ -2042,10 +2113,14 @@ const SAR_GRP = {
   '@kar': ['Kâr al · herhangi biri', ['lrc_ust', 'h_tukendi'], 'Yorulma ve pahalı bölge: LRC üst bandı üstü ya da haftalık SAR desteğinin tükenmesi. Eldekiler için kâr alma, yeni long için bekleme yeri.'],
   '@short': ['Short · herhangi biri', ['ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt'], 'Zayıflık: direnç SAR’ı, kaybedilen destek, SAR’ların altında kalma ya da medyan altı. Long için uzak dur, short için aday bölge.']
 };
+SIGS['arz:dusuk'] = ['Dolaşım %50 altı', 'Arzın yarısından fazlası henüz piyasada değil: seyrelme / kilit açılım riski (CoinGecko).', null];
+SIGS['arz:orta'] = ['Dolaşım %50–80', 'Arzın %20–50’si henüz piyasada değil (CoinGecko).', null];
+SIGS['arz:tam'] = ['Dolaşım %90+', 'Arzın neredeyse tamamı dolaşımda ve üst sınırı belli; yeni arz baskısı düşük (CoinGecko).', null];
+SIGS['arz:sinirsiz'] = ['Üst sınır yok', 'Maksimum arzı tanımlı olmayan, basılmaya devam edebilen coinler (CoinGecko).', null];
 for (const [k, v] of Object.entries(SAR_GRP)) SIGS['sar:' + k] = [v[0], v[2] + ' Üyeler: ' + v[1].map(z => SAR_SIG[z][0]).join(', ') + '. (SAR Radar)', null];
 const SAGE = new Map();
 function sigAge(x, keys, tf) {
-  keys = keys.filter(k => !k.startsWith('sar:')); const D = tfData(x, tf); if (!D || !keys.length) return null; const d = D.d, I = D.I, n = d.c.length, i = n - 2; if (i < 26) return null;
+  keys = keys.filter(k => !k.startsWith('sar:') && !k.startsWith('arz:')); const D = tfData(x, tf); if (!D || !keys.length) return null; const d = D.d, I = D.I, n = d.c.length, i = n - 2; if (i < 26) return null;
   const ck = x.sym + '|' + tf + '|' + keys.join() + '|' + n; let c = SAGE.get(ck);
   if (!c) { let start = -1, capped = false;
     for (const k of keys) { let s = i; const lim = Math.max(25, i - 150); while (s - 1 >= lim) { let ok = false; try { ok = !!SIGS[k][2](d, I, s - 1); } catch (e) {} if (!ok) break; s--; } if (s === lim && s > 25) capped = true; start = Math.max(start, s); }
@@ -2059,7 +2134,7 @@ function sigAgeTxt(a, tf, short) {
   const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1).replace('.', ',') + '%';
   return `${when} · ${short ? '' : 'şu an '}${sg(a.gain)} · zirve ${sg(a.max)}`;
 }
-function sigOk(x, k, tf) { if (k.startsWith('sar:')) { const R = S.sar && S.sar.map.get(sarKey(x.sym)); if (!R) return false; const kk = k.slice(4), sg = R.sig || []; return SAR_GRP[kk] ? SAR_GRP[kk][1].some(z => sg.includes(z)) : sg.includes(kk); } const D = tfData(x, tf || S.listTF); if (!D) return false; const i = D.d.c.length - 2; if (i < 25) return false; try { return !!SIGS[k][2](D.d, D.I, i); } catch (e) { return false; } }
+function sigOk(x, k, tf) { if (k.startsWith('arz:')) { const a = arzOf(x.sym); if (!a) return false; const o = a.oran, kk = k.slice(4); return kk === 'sinirsiz' ? a.sinirsiz : o != null && (kk === 'dusuk' ? o < 0.5 : kk === 'orta' ? o >= 0.5 && o < 0.8 : o >= 0.9 && !a.sinirsiz); } if (k.startsWith('sar:')) { const R = S.sar && S.sar.map.get(sarKey(x.sym)); if (!R) return false; const kk = k.slice(4), sg = R.sig || []; return SAR_GRP[kk] ? SAR_GRP[kk][1].some(z => sg.includes(z)) : sg.includes(kk); } const D = tfData(x, tf || S.listTF); if (!D) return false; const i = D.d.c.length - 2; if (i < 25) return false; try { return !!SIGS[k][2](D.d, D.I, i); } catch (e) { return false; } }
 function renderViews() {
   const rs = listCoins(), eff = effFlt(), d1 = S.listTF === '1d';
   for (const v of ['guclu', 'dip', 'tum', 'fav']) $('#n-' + v).textContent = rs.filter(x => inView(x, v)).length;
@@ -2067,7 +2142,7 @@ function renderViews() {
   const tfb = $('#listTF'); const want = Object.entries(TF).filter(([k]) => !(MODE === 'borsa' && isH(k))).map(([k, v]) => `<button type="button" data-t="${k}" aria-pressed="${S.listTF === k}">${v.t}</button>`).join('');
   if (tfb.dataset.k !== S.listTF || !tfb.innerHTML) { tfb.innerHTML = want; tfb.dataset.k = S.listTF; }
   const sg = $('#sigs'), cnt = Object.fromEntries(Object.keys(SIGS).map(k => [k, rs.filter(x => sigOk(x, k)).length]));
-  const SIGG = [...(S.sar ? [['🟢 Long · giriş (dip / destek tepkisi)', ['@giris', 'alt_yana', 'igneli', 'cakisma', 'aylik_tepki', 'lrc_alt'].map(k => 'sar:' + k)], ['🟢 Long · onay (kırılım / momentum)', ['@onay', 'kes_teyitli', 'kes_turuncu', 'tsi_yesil', 'direnc_asildi', 'med_ust'].map(k => 'sar:' + k)], ['🟡 Kâr al / yorulma', ['@kar', 'lrc_ust', 'h_tukendi'].map(k => 'sar:' + k)], ['🔴 Short / uzak dur', ['@short', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt'].map(k => 'sar:' + k)]] : []), ['Dönüş ve uyumsuzluk', ['divB', 'divT', 'refD', 'refT', 'rsi30', 'wtDip']], ['Kesişimler', ['ma920', 'ma920d', 'ema510', 'macd', 'rsi50x']], ['Trend ve kırılım', ['rsi50', 'dizilim', 'kirilim', 'ma200', 'sikisma']], ['Para akışı', ['giris', 'cikis', 'hacim']]];
+  const SIGG = [...(S.sar ? [['🟢 Long · giriş (dip / destek tepkisi)', ['@giris', 'alt_yana', 'igneli', 'cakisma', 'aylik_tepki', 'lrc_alt'].map(k => 'sar:' + k)], ['🟢 Long · onay (kırılım / momentum)', ['@onay', 'kes_teyitli', 'kes_turuncu', 'tsi_yesil', 'direnc_asildi', 'med_ust'].map(k => 'sar:' + k)], ['🟡 Kâr al / yorulma', ['@kar', 'lrc_ust', 'h_tukendi'].map(k => 'sar:' + k)], ['🔴 Short / uzak dur', ['@short', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt'].map(k => 'sar:' + k)]] : []), ['Dönüş ve uyumsuzluk', ['divB', 'divT', 'refD', 'refT', 'rsi30', 'wtDip']], ['Kesişimler', ['ma920', 'ma920d', 'ema510', 'macd', 'rsi50x']], ['Trend ve kırılım', ['rsi50', 'dizilim', 'kirilim', 'ma200', 'sikisma']], ['Para akışı', ['giris', 'cikis', 'hacim']], ...(S.arz ? [['Arz (dolaşım oranı)', ['arz:dusuk', 'arz:orta', 'arz:tam', 'arz:sinirsiz']]] : [])];
   const sh = SIGG.map(([g, ks]) => `<div class="sgg">${g}</div><div class="sgrow">${ks.map(k => `<button type="button" class="view" data-sg="${k}" aria-pressed="${S.sig.includes(k)}" title="${esc(SIGS[k][1])}">${esc(SIGS[k][0])} <b>${cnt[k]}</b></button>`).join('')}</div>`).join('');
   if (sg.dataset.h !== sh) { sg.innerHTML = sh; sg.dataset.h = sh; }
   document.querySelectorAll('#sgcard [data-sc]').forEach(b => b.disabled = !S.sig.length);
@@ -2306,7 +2381,7 @@ function renderDetail() {
       <div class="readout" id="readout">Kırmızı bant direnç, yeşil bant destek. Direnci geçerken hacim ortalamanın en az 1,5 katı olmalı; yoksa kırılım sahte olabilir. Tam ekran için grafiğe dokunun.</div>
     </div>`;
   if (!r) {
-    body = `<div class="card say"><div class="sect">Puan</div><p class="help" style="margin:0">Bu zaman diliminde puan için yeterli geçmiş yok (${D.d.c.length} mum). ${tf === '1m' || tf === '1w' ? 'Genç coinlerde haftalık ve aylık puan çıkmayabilir.' : ''} Aşağıda trend ve grafik yine de gösteriliyor.</p></div>${trendCard(x, tf)}${chartCard}${indCard(I, d, d.c.length - 2)}`;
+    body = `<div class="card say"><div class="sect">Puan</div><p class="help" style="margin:0">Bu zaman diliminde puan için yeterli geçmiş yok (${D.d.c.length} mum). ${tf === '1m' || tf === '1w' ? 'Genç coinlerde haftalık ve aylık puan çıkmayabilir.' : ''} Aşağıda trend ve grafik yine de gösteriliyor.</p></div>${arzCard(x)}${trendCard(x, tf)}${chartCard}${indCard(I, d, d.c.length - 2)}`;
   } else {
     const ctx = r.ctx, i = r.i, chg = d.c[i] / d.c[i - 1] - 1;
     const pos = bulletsR(r, 1, 4), neg = bulletsR(r, -1, 4);
@@ -2339,6 +2414,7 @@ function renderDetail() {
         ${r.sarR.pos.length || r.sarR.neg.length ? `<div class="sm-c">${r.sarR.pos.map(k => `<span class="up">+ ${SAR_TXT[k]}</span>`).join('')}${r.sarR.neg.map(k => `<span class="dn">− ${SAR_TXT[k]}</span>`).join('')}</div>` : '<div class="small muted">SAR tarafında belirgin sinyal yok (nötr, 50).</div>'}
         <a class="small" href="sar.html">SAR Radar'da ayrıntı ›</a></div>` : ''}
     </div>
+    ${arzCard(x)}
     <div class="card say">
       <div class="sect">Neden bu puan?</div>
       ${pos.length ? `<ul>${pos.map(z => `<li><span class="ic p">+</span>${esc(plainOf(z))} ${ib(z.id)}</li>`).join('')}</ul>` : ''}
@@ -3035,7 +3111,9 @@ $('#sgcard').addEventListener('click', async e => { const b = e.target.closest('
 $('#sigs').addEventListener('click', e => { const b = e.target.closest('[data-sg]'); if (!b) return; const k = b.dataset.sg; S.sig = S.sig.includes(k) ? S.sig.filter(x => x !== k) : [...S.sig, k]; store.set('sig', S.sig); renderViews(); renderList(); renderDetail(); });
 $('#views').addEventListener('click', e => { const b = e.target.closest('.view'); if (!b || b.disabled) return; const v = b.dataset.v; if (v === 'tum') { S.sig = []; store.set('sig', S.sig); } S.flt = v === 'tum' ? [] : S.flt.includes(v) ? S.flt.filter(x => x !== v) : [...S.flt, v]; store.set('flt', S.flt); renderViews(); renderList(); renderDetail(); });
 $('#listTF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.listTF = b.dataset.t; S.tcTF = S.listTF; store.set('listTF', S.listTF); store.set('tcTF', S.tcTF); loadTFAll(S.listTF); renderViews(); renderList(); renderDetail(); });
+$('#detail').addEventListener('input', e => { if (e.target.id === 'arzP') arzUpd(parseFloat(String(e.target.value).replace(',', '.'))); });
 $('#detail').addEventListener('click', e => {
+  const ax = e.target.closest('[data-arzx]'); if (ax) { const inp = $('#arzP'); if (inp) inp.value = ax.dataset.arzx; arzUpd(+ax.dataset.arzx); return; }
   const fv = e.target.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
   const tb = e.target.closest('[data-tc]'); if (tb && !tb.disabled) { S.tcTF = tb.dataset.tc; store.set('tcTF', S.tcTF); renderDetail(); }
 });
@@ -3136,6 +3214,7 @@ async function start() {
   btn.disabled = false;
 }
 loadSar();
+loadArz();
 window.__CR = { S, shareCard, SIGS, sigOk }; // otomatik paylaşım betiği (paylas.mjs) için
 start();
 })();

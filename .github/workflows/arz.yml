@@ -1,0 +1,30 @@
+name: Coin arz verisi
+# Coin Radarı "Arz ve piyasa değeri" kartı için CoinGecko verisi → data/arz.json
+# Elle: Actions → "Coin arz verisi" → Run workflow. Her gün 06:15 (TR) otomatik.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 3 * * *'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Veriyi çek
+        env:
+          CG_KEY: ${{ secrets.CG_KEY }}
+        run: node arz.mjs
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add data/arz.json
+          git commit -m "Arz verisi: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "değişiklik yok"
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git push

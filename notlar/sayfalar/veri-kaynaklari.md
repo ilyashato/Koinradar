@@ -5,6 +5,7 @@
 
 - Kripto: Binance (tarayıcıdan, `data-api.binance.vision` dahil). Binance ABD IP'lerini engelleyebilir (GitHub Actions riski).
 - Borsa: Yahoo Finance, `netlify/functions/yahoo` aracılığıyla.
+- Coin arz verisi: CoinGecko `/coins/markets` (ilk 1.500 coin) + `/global` → `data/arz.json` (`arz.yml`, günlük 06:15 TR). Aynı sembolde piyasa değeri en büyük olan alınır. Kilit açılım takvimi YOK. İsteğe bağlı `CG_KEY` secret'ı.
 - SAR verisi: `data/sar_*.json` (Actions: `sar.yml`, günlük 18:50 TR; kripto 03:20 TR).
 - Temel veri: `data/temel.json` (`temel.yml`).
 - **Yabancı payı (hisse bazında):** Finemar'da ve Yahoo'da yok; İş Yatırım "Günlük Yabancı Oranları" raporu denenecekti. **Karar bekliyor** (A: İş Yatırım çekme, C: elle besleme).
