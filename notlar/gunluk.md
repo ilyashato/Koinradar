@@ -1,5 +1,6 @@
 # Günlük (en yeni en üstte)
 
+- 2026-11-28 — Arz kartına "Cüzdan dağılımı": Bubblemaps ve explorer (Etherscan/BscScan/Solscan…) en büyük cüzdanlar linkleri. Kullanıcı seçimi: ücretsiz link (Bubblemaps API ücretli). Kontrat adresleri CoinGecko'dan.
 - 2026-11-28 — Coin detayına "Arz ve piyasa değeri" kartı (piyasa değeri, FDV, dolaşım oranı, seyrelme riski, "Bu fiyat olursa?" hesabı) + Sinyaller'e "Arz" filtreleri. Veri: CoinGecko, `arz.mjs` + `arz.yml` (günlük 06:15 TR).
 - 2026-11-27 — `notlar/` hafıza klasörü kuruldu; mevcut bilgiler sayfalara işlendi.
 - 2026-11-24 — SAR Radar sayfasında filtreler Long giriş / Long onay / Kâr al / Short gruplarına ayrıldı (`sar.html`). Telegram ayarındaki SAR anahtarı hatası düzeltildi.

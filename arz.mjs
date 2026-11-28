@@ -24,6 +24,17 @@ for (let p = 1; p <= PAGES; p++) {
   }
   console.log('sayfa', p, rows.length, 'satır'); if (rows.length < 250) break; await sleep(KEY ? 2500 : 13e3);
 }
+// Kontrat adresleri (Bubblemaps / explorer linkleri için)
+const CH = { ethereum: 'eth', 'binance-smart-chain': 'bsc', solana: 'solana', base: 'base', tron: 'tron', 'avalanche': 'avalanche', 'polygon-pos': 'polygon', 'arbitrum-one': 'arbitrum', 'the-open-network': 'ton', sonic: 'sonic', aptos: 'aptos', hyperevm: 'hyperevm' };
+try {
+  await sleep(KEY ? 2500 : 13e3);
+  const L = await get(`${B}/coins/list?include_platform=true`), byId = new Map(L.map(z => [z.id, z.platforms || {}]));
+  for (const z of Object.values(out)) {
+    const pl = byId.get(z.id) || {}, r = {};
+    for (const [k, v] of Object.entries(pl)) if (CH[k] && v) r[CH[k]] = v;
+    if (Object.keys(r).length) z.pl = r;
+  }
+} catch (e) { console.log('kontrat adresleri alınamadı'); }
 let glob = null;
 try { const g = await get(`${B}/global`); glob = { mc: g.data.total_market_cap.usd, btcPay: g.data.market_cap_percentage.btc }; } catch (e) { console.log('global alınamadı'); }
 if (n < 100) { console.error('çok az coin geldi, dosya yazılmadı'); process.exit(1); }

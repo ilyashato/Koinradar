@@ -588,6 +588,7 @@ const INFO = {
   _destek: ['En yakın destek', 'Fiyatın altındaki en yakın fraktal destek bölgesinin üst ucu.', 'Fiyat buraya yaklaşırsa alıcı beklenir; kapanışla kırılırsa bir sonraki desteğe inebilir.'],
   _direnc: ['En yakın direnç', 'Fiyatın üstündeki en yakın fraktal direnç bölgesinin alt ucu.', 'Fiyat buraya yaklaşırsa satıcı beklenir; hacimli kapanışla geçilirse yön yukarı döner.'],
   _arz: ['Arz ve piyasa değeri', 'Piyasa değeri = fiyat × dolaşımdaki coin sayısı. FDV (tam seyreltilmiş değer) = fiyat × maksimum (yoksa toplam) arz, yani bütün coinler piyasaya çıktığında bugünkü fiyatın karşılığı.', 'Dolaşım oranı düşükse (örneğin %30) arzın büyük kısmı ekipte, yatırımcıda ya da kilitli. Bunlar açıldıkça satış gelir; fiyat yükselse bile yeni arz yukarıyı bastırır. FDV, piyasa değerinin çok üstündeyse dikkat.'],
+  _balina: ['Cüzdan dağılımı', 'Arzın ne kadarının az sayıda cüzdanda toplandığı. Bubblemaps cüzdanları baloncuk olarak çizer, birbirine para gönderen cüzdanları aynı renkte “küme” olarak bağlar.', 'Tek bir cüzdan ya da küme arzın büyük kısmını tutuyorsa, o kişi satınca fiyat sert düşer (“mal kitleme” riski). Borsa, likidite havuzu ve kilit kontratları bu hesaptan ayrı tutulmalı.'],
   _arzhedef: ['Bu fiyat olursa?', 'Yazdığın fiyatın, bugünkü dolaşımdaki arzla çarpılınca hangi piyasa değerine denk geldiğini gösterir; Bitcoin ve tüm kripto piyasasıyla karşılaştırır.', '“X coin 100 dolar olur” iddiasını test etmek için: o fiyat bugünkü tüm kripto piyasasından büyük bir değer gerektiriyorsa gerçekçi değildir. Arz arttıkça gereken para da artar.'],
   _ma200v: ['MA200 (uzun vade)', 'Son 200 mumun ortalama kapanışı.', 'Üstünde kalmak boğa, altı ayı bölgesi. Fark ne kadar büyükse fiyat ortalamadan o kadar uzaklaşmıştır.'],
   _fibhedef: ['Sıradaki fib hedefi', 'Trend temelli fib’in fiyata en yakın bir sonraki hedefi.', 'Fiyat bu seviyeye gelince kâr alma ya da direnç bölgesi olarak izlenir.'],
@@ -860,8 +861,18 @@ function arzCard(x) {
     <div class="sect" style="margin-top:12px">Bu fiyat olursa? ${ib('_arzhedef')}</div>
     <div class="arzin"><label for="arzP">Hedef fiyat ($)</label><input id="arzP" type="number" inputmode="decimal" min="0" step="any" value="${def}" data-sym="${esc(x.sym)}">${sug.map((v, j) => `<button type="button" class="btn small" data-arzx="${v}">${[2, 5, 10][j]}×</button>`).join('')}</div>
     <div id="arzOut">${arzHedef(a, def)}</div>
+    ${walletBox(a)}
     <p class="small muted" style="margin:8px 0 0">Arz: CoinGecko, ${dt} · fiyat: Binance (canlı). Kilit açılım takvimi bu veride yok.</p>
   </div>`;
+}
+const CHN = { eth: 'Ethereum', bsc: 'BNB Chain', solana: 'Solana', base: 'Base', tron: 'Tron', avalanche: 'Avalanche', polygon: 'Polygon', arbitrum: 'Arbitrum', ton: 'TON', sonic: 'Sonic', aptos: 'Aptos', hyperevm: 'HyperEVM' };
+const EXPLR = { eth: a => `https://etherscan.io/token/${a}#balances`, bsc: a => `https://bscscan.com/token/${a}#balances`, solana: a => `https://solscan.io/token/${a}#holders`, base: a => `https://basescan.org/token/${a}#balances`, polygon: a => `https://polygonscan.com/token/${a}#balances`, arbitrum: a => `https://arbiscan.io/token/${a}#balances`, tron: a => `https://tronscan.org/#/token20/${a}/holders`, avalanche: a => `https://snowtrace.io/token/${a}#balances` };
+function walletBox(a) {
+  const pl = a.pl ? Object.entries(a.pl).sort((p, q) => Object.keys(CHN).indexOf(p[0]) - Object.keys(CHN).indexOf(q[0])) : [];
+  const head = `<div class="sect" style="margin-top:12px">Cüzdan dağılımı (balina / küme) ${ib('_balina')}</div>`;
+  if (!pl.length) return head + `<p class="help" style="margin:0">Bu coin kendi ağının ana coini ya da kontrat adresi bilinmiyor; balina haritası yalnızca token'lar (ERC-20, BEP-20, Solana token…) için var.</p>`;
+  return head + `<div class="arzin">${pl.slice(0, 3).map(([c, ad]) => `<a class="btn small" target="_blank" rel="noopener" href="https://v2.bubblemaps.io/map?address=${encodeURIComponent(ad)}&chain=${c}">🫧 Bubblemaps · ${CHN[c]}</a>${EXPLR[c] ? `<a class="btn small" target="_blank" rel="noopener" href="${EXPLR[c](encodeURIComponent(ad))}">En büyük cüzdanlar · ${CHN[c]}</a>` : ''}`).join('')}</div>
+    <p class="small muted" style="margin:4px 0 0">Bakılacaklar: tek cüzdanda arzın %10+'ı var mı, birbirine bağlı cüzdan kümeleri (aynı kişi) büyük mü? Borsa (Coinbase, Binance), havuz (Uniswap) ve kilit kontratları balina değildir.</p>`;
 }
 function arzUpd(v) {
   const inp = $('#arzP'); if (!inp) return; const x = S.coins.find(c => c.sym === inp.dataset.sym), a = x && arzOf(x.sym); if (!a || !(v > 0)) return;
