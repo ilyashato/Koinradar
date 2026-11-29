@@ -2040,12 +2040,12 @@ const effFlt = () => S.flt.filter(v => v !== 'dip' || S.listTF === '1d');
 const rOf = x => S.listTF === '1d' ? x.res : evalTF(x, S.listTF);
 
 // ───────── Sektör / endeks (Borsa; data/sektor.json, BIST resmî endeks üyelikleri) ─────────
-const SEKG = [['Endeks', ['XU030', 'XU050', 'XU100', 'XKTUM']],
-  ['🏭 Üretim (Sınai)', ['XUSIN', 'XGIDA', 'XKMYA', 'XMANA', 'XMESY', 'XTAST', 'XTEKS', 'XKAGT']],
-  ['🚚 Hizmetler', ['XUHIZ', 'XULAS', 'XELKT', 'XTCRT', 'XTRZM', 'XILTM', 'XINSA', 'XSPOR']],
+const SEKG = [['Endeks', ['XU030', 'XU050', 'XU100', 'XYLDZ', 'XKTUM', 'XTMTU', 'XHARZ']],
+  ['🏭 Üretim (Sınai)', ['XUSIN', 'XGIDA', 'XKMYA', 'XMANA', 'XMESY', 'XTAST', 'XTEKS', 'XKAGT', 'XMADN']],
+  ['🚚 Hizmetler', ['XUHIZ', 'XULAS', 'XELKT', 'XTCRT', 'XPTIC', 'XTTIC', 'XTRZM', 'XILTM', 'XINSA', 'XSPOR']],
   ['🏦 Mali', ['XUMAL', 'XBANK', 'XSGRT', 'XHOLD', 'XGMYO', 'XFINK', 'XAKUR', 'XYORT']],
   ['💻 Teknoloji', ['XUTEK', 'XBLSM', 'XSAVN']]];
-const SEKAD = { XU030: 'BIST 30', XU050: 'BIST 50', XU100: 'BIST 100', XKTUM: 'Katılım Tüm', XUSIN: 'Sınai (tüm üretim)', XGIDA: 'Gıda, içecek', XKMYA: 'Kimya, petrol, plastik', XMANA: 'Metal ana (demir çelik)', XMESY: 'Metal eşya, makine (otomotiv, beyaz eşya)', XTAST: 'Taş, toprak (çimento, cam)', XTEKS: 'Tekstil, deri', XKAGT: 'Orman, kağıt, basım', XUHIZ: 'Hizmetler (tümü)', XULAS: 'Ulaştırma (havayolu, liman, lojistik)', XELKT: 'Elektrik (enerji)', XTCRT: 'Ticaret (perakende, market)', XTRZM: 'Turizm', XILTM: 'İletişim (telekom)', XINSA: 'İnşaat', XSPOR: 'Spor', XUMAL: 'Mali (tümü)', XBANK: 'Banka', XSGRT: 'Sigorta', XHOLD: 'Holding ve yatırım', XGMYO: 'Gayrimenkul (GYO)', XFINK: 'Finansal kiralama, faktoring', XAKUR: 'Aracı kurumlar', XYORT: 'Yatırım ortaklığı', XUTEK: 'Teknoloji (tümü)', XBLSM: 'Bilişim', XSAVN: 'Savunma' };
+const SEKAD = { XU030: 'BIST 30', XU050: 'BIST 50', XU100: 'BIST 100', XKTUM: 'Katılım Tüm', XYLDZ: 'Yıldız Pazar', XTMTU: 'Temettü', XHARZ: 'Halka arz', XMADN: 'Madencilik', XPTIC: 'Perakende ticaret', XTTIC: 'Toptan ticaret', XUSIN: 'Sınai (tüm üretim)', XGIDA: 'Gıda, içecek', XKMYA: 'Kimya, petrol, plastik', XMANA: 'Metal ana (demir çelik)', XMESY: 'Metal eşya, makine (otomotiv, beyaz eşya)', XTAST: 'Taş, toprak (çimento, cam)', XTEKS: 'Tekstil, deri', XKAGT: 'Orman, kağıt, basım', XUHIZ: 'Hizmetler (tümü)', XULAS: 'Ulaştırma (havayolu, liman, lojistik)', XELKT: 'Elektrik (enerji)', XTCRT: 'Ticaret (perakende, market)', XTRZM: 'Turizm', XILTM: 'İletişim (telekom)', XINSA: 'İnşaat', XSPOR: 'Spor', XUMAL: 'Mali (tümü)', XBANK: 'Banka', XSGRT: 'Sigorta', XHOLD: 'Holding ve yatırım', XGMYO: 'Gayrimenkul (GYO)', XFINK: 'Finansal kiralama, faktoring', XAKUR: 'Aracı kurumlar', XYORT: 'Yatırım ortaklığı', XUTEK: 'Teknoloji (tümü)', XBLSM: 'Bilişim', XSAVN: 'Savunma' };
 async function loadSektor() {
   if (MODE !== 'borsa') return;
   try { const r = await fetch('data/sektor.json', { cache: 'no-cache' }); if (!r.ok) return; S.sek = await r.json(); sekSel(); renderList(); renderDetail(); } catch (e) {}
