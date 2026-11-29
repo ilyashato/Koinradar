@@ -126,7 +126,7 @@ export function signals(a, cfg, extra = {}) {
   const g = a.tf.G; if (g && act.every(k => g.s[k] && g.s[k].side === 'ust')) s.add('trend_bozuk');
   const L = a.lrc.G || {}, LH = a.lrc.H || {};
   if (L.konum === 'alt' || LH.konum === 'alt') s.add('lrc_alt');
-  if (LH.ortaKat >= 2) s.add('lrc_pahali');
+  if (!LH.bozuk && LH.ortaKat >= 2) s.add('lrc_pahali');
   const kes = L.kesisme || [], lastK = kes[kes.length - 1];
   if (lastK && lastK.ago <= 20) s.add(lastK.tip === 'yesil' ? 'kes_yesil' : 'kes_turuncu');
   const yor = [...(L.yorum || []), ...(LH.yorum || [])];

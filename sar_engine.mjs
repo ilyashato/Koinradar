@@ -227,7 +227,8 @@ export function lrc(b, len = 300, look = 160) {
   const yas = n - len; if (yas < 20) yorum.push('yeni_bant');
   return {
     ust: rnd(up), alt: rnd(lo), ortaUst: rnd(mh[mh.length - 1]), ortaAlt: rnd(ml[ml.length - 1]), konum,
-    altUzak: rnd((c / lo - 1) * 100, 2), ortaKat: rnd(c / mid, 3), egim: slope(5) >= 0 ? 'yukari' : 'asagi',
+    // Sert düşüşte kanal o kadar genişler ki alt bant sıfırın altına iner: o zaman uzaklık ve 'kaç katı' anlamsızdır
+    bozuk: lo <= 0 || mid <= 0 || undefined, altUzak: lo > 0 ? rnd((c / lo - 1) * 100, 2) : null, ortaKat: lo > 0 && mid > 0 ? rnd(c / mid, 3) : null, egim: slope(5) >= 0 ? 'yukari' : 'asagi',
     dusus: rnd((c / hi300 - 1) * 100, 2), yas,
     kesisme: ev.slice(-6).map(e => ({ tip: e.tip, ago: e.ago, px: e.px, teyit: e.teyit, fark: rnd((c / e.px - 1) * 100, 2) })),
     yorum,

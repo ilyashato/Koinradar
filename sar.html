@@ -271,8 +271,8 @@ const SIG = {
   dip6a: ['6 aylık SAR yakın', 'pos', 'Fiyat 6 aylık SAR desteğine %5\'ten yakın. 6 aylık SAR\'lar hissenin dibi olur; kriptoda temas genelde %90–95 düşüş demektir.'],
   aylik_tepki: ['Aylık SAR tepki adayı', 'pos', 'İki şart birlikte: yukarıdan inip fiyata yaklaşmış aylık SAR\'lar ve bunların en az 3\'ü günlük 21 EMA\'nın altında. Geçmişte %70–80 tepki örnekleri (02.08.2026).'],
   trend_bozuk: ['Günlük SAR\'lar üstte', 'neg', 'Fiyat aktif günlük SAR\'ların hepsinin altında. Son günlük SAR altında kalan, alttaki haftalık SAR\'ın çekimine girer.'],
-  lrc_alt: ['LRC alt bandın altı', '', 'Fiyat 300 barlık regresyon kanalının alt bandının altında: ucuz bölge, sistem fiyatı bandın içine atmak için tepki üretir.'],
-  lrc_pahali: ['LRC 2 katı (pahalı)', 'neg', 'Fiyat haftalık LRC orta seviyesinin 2 katı üstünde: pahalı/zirve. 3–4 katı balon.'],
+  lrc_alt: ['Günlük LRC alt bandın altı', '', 'Fiyat 300 barlık regresyon kanalının alt bandının altında: ucuz bölge, sistem fiyatı bandın içine atmak için tepki üretir.'],
+  lrc_pahali: ['Haftalık LRC 2 katı (pahalı)', 'neg', 'Fiyat haftalık LRC orta seviyesinin 2 katı üstünde: pahalı/zirve. 3–4 katı balon. Alt bandı sıfırın altına inmiş (sert düşmüş) kanallarda hesaplanmaz.'],
   kes_yesil: ['Yeşil kesişme', '', 'Son 20 barda LRC orta üst çizgisi (yüksekler) orta altın (düşükler) altına indi: mum aralıkları daralıyor, birikim başlangıcı. Sonrasında 1–2 ay ve test düşüşü olabilir.'],
   kes_turuncu: ['Turuncu kesişme', 'pos', 'Son 20 barda orta üst çizgi yeniden orta altın üstüne çıktı: aralık genişliyor, hareket başlıyor. Turuncu yeşilden etkilidir.'],
   kes_ideal: ['İdeal kesişme', 'pos', 'Yeşil → test düşüşü → turuncu sırası, arada mesafe var ve orta bant yukarı dönmüş (V formasyonu).'],
@@ -539,6 +539,7 @@ function yorum(r) {
   // 3) LRC ve kesişme
   const s3 = [];
   for (const tf of ['G', 'H']) { const L = r.lrc && r.lrc[tf]; if (!L) continue;
+    if (L.bozuk) { s3.push(`${TFN[tf]} LRC kanalı geçersiz: sert düşüş yüzünden alt bant sıfırın altına inmiş, bu kanalla uzaklık/pahalılık ölçülmez.`); continue; }
     if (L.yok) { s3.push(`${TFN[tf]} LRC için 300 bar gerekiyor, geçmiş yetersiz.`); continue; }
     const kon = { alt: 'alt bandın altında (ucuz bölge, tepki beklenir)', ust: 'üst bandın üstünde (güçlü, sert hareket alanı)', ic: 'bandın içinde (sıkışma)' }[L.konum];
     let t = `${TFN[tf]} LRC: fiyat ${kon}, orta bant ${L.egim === 'yukari' ? 'yukarı' : 'aşağı'} eğimli.`;
@@ -619,6 +620,7 @@ function applyProfile() {
   const d = DATA[M]; if (!d) return; MK[M].ana = PR().ana;
   d.rows.forEach(profSig); Object.values(d.piyasaOzet || {}).forEach(profSig);
   SIG.tsi_yesil[0] = 'Linear TSI yeşil (' + PR().tsi.map(t => TFK[t]).join('+') + ')';
+  SIG.lrc_alt[0] = TFN[PR().lrcAlt] + ' LRC alt bandın altı';
 }
 function drawVade() {
   $('#vade').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', b.dataset.v === V));
@@ -724,7 +726,7 @@ function openCard(k, src) {
     ['Linear TSI', tf => { const t = r.tsi[tf]; return t ? `<div class="${t.renk === 'yesil' ? 'on' : 'off2'}">${t.sure}</div>` : '<div>·</div>'; }],
   ];
   const grid = `<div class="grid" style="grid-template-columns:96px repeat(${tfs.length},1fr)"><div class="hd lb"></div>${tfs.map(t => `<div class="hd">${TFK[t]}</div>`).join('')}${rowsG.map(([n, f]) => `<div class="lb">${n}</div>${tfs.map(f).join('')}`).join('')}</div>`;
-  const lrcBox = ['G', 'H'].map(tf => { const x = r.lrc[tf]; if (!x) return ''; if (x.yok) return `<p class="note"><b>${TFN[tf]}:</b> 300 bar gerekiyor (${x.bars} bar var).</p>`;
+  const lrcBox = ['G', 'H'].map(tf => { const x = r.lrc[tf]; if (!x) return ''; if (x.bozuk) return `<p class="note"><b>${TFN[tf]}:</b> kanal geçersiz — sert düşüş yüzünden alt bant sıfırın altında (${fmt(x.alt)}). Uzaklık ve “kaç katı” hesaplanmaz.</p>`; if (x.yok) return `<p class="note"><b>${TFN[tf]}:</b> 300 bar gerekiyor (${x.bars} bar var).</p>`;
     return `<p class="ph" style="margin-top:10px">${TFN[tf]} LRC (300)</p><div class="kv"><span>Kanal üst / alt</span><b>${fmt(x.ust)} / ${fmt(x.alt)}</b><span>Orta üst / orta alt</span><b>${fmt(x.ortaUst)} / ${fmt(x.ortaAlt)}</b><span>Konum</span><b>${({ alt: 'Alt bandın altı', ust: 'Üst bandın üstü', ic: 'Bant içi' })[x.konum]}</b><span>Alt banda uzaklık</span><b>${pct(x.altUzak)}</b><span>Orta seviyeye oran</span><b>${fmt(x.ortaKat, 2)}×</b><span>300 bar zirvesinden</span><b>${pct(x.dusus)}</b></div>
       <div class="kes">${(x.kesisme || []).map(e => `<span class="${e.tip}">${e.tip === 'yesil' ? 'Yeşil' : 'Turuncu'} · ${e.ago} bar önce · ${pct(e.fark)}${e.teyit ? ' · teyitli' : ''}</span>`).join('') || '<span class="mut" style="color:var(--mute)">Son 160 barda kesişme yok</span>'}</div>`; }).join('');
   const ek = M === 'borsa' ? (r.usdKes ? `<p class="note">Dolar bazlı son kesişme: ${r.usdKes.tip === 'yesil' ? 'yeşil' : 'turuncu'}, ${r.usdKes.ago} bar önce.</p>` : '') :
@@ -859,7 +861,10 @@ $('#grp').onclick = e => { const b = e.target.closest('[data-gr]'); if (!b) retu
 async function load(m) {
   if (DATA[m]) return DATA[m];
   const r = await fetch(`data/sar_${m}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
-  return (DATA[m] = await r.json());
+  const J = await r.json();
+  // Eski veride: alt bandı sıfırın altına inmiş (bozuk) LRC kanallarını geçersiz say
+  for (const x of [...(J.rows || []), ...Object.values(J.piyasaOzet || {})]) for (const L of Object.values(x.lrc || {})) if (L && !L.yok && (L.bozuk || L.alt <= 0 || (L.ortaUst + L.ortaAlt) / 2 <= 0)) { L.bozuk = true; L.yok = true; L.altUzak = null; L.ortaKat = null; }
+  return (DATA[m] = J);
 }
 async function setM(m) {
   M = m; LS.set('m', m); shown = 60; curKod = null;
@@ -1111,7 +1116,8 @@ function lrc(b, len = 300, look = 160) {
   const yas = n - len; if (yas < 20) yorum.push('yeni_bant');
   return {
     ust: rnd(up), alt: rnd(lo), ortaUst: rnd(mh[mh.length - 1]), ortaAlt: rnd(ml[ml.length - 1]), konum,
-    altUzak: rnd((c / lo - 1) * 100, 2), ortaKat: rnd(c / mid, 3), egim: slope(5) >= 0 ? 'yukari' : 'asagi',
+    // Sert düşüşte kanal o kadar genişler ki alt bant sıfırın altına iner: o zaman uzaklık ve 'kaç katı' anlamsızdır
+    bozuk: lo <= 0 || mid <= 0 || undefined, altUzak: lo > 0 ? rnd((c / lo - 1) * 100, 2) : null, ortaKat: lo > 0 && mid > 0 ? rnd(c / mid, 3) : null, egim: slope(5) >= 0 ? 'yukari' : 'asagi',
     dusus: rnd((c / hi300 - 1) * 100, 2), yas,
     kesisme: ev.slice(-6).map(e => ({ tip: e.tip, ago: e.ago, px: e.px, teyit: e.teyit, fark: rnd((c / e.px - 1) * 100, 2) })),
     yorum,
