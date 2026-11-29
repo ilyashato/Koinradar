@@ -11,3 +11,6 @@
 - İki yerde uygulandı: **SAR Radar** sayfası (`sar.html`) ve **Sinyaller paneli** (Kripto/Borsa).
 - Sinyalleri gruplara koyma benim yorumum; kullanıcı itiraz ederse değişir.
 **Bağlantılar:** [referans-mumu](referans-mumu.md), [telegram-bildirim](telegram-bildirim.md)
+
+## Zaman dilimi seçimi (29 Kas)
+- Kısa/Orta/Uzun vadenin altında: Hepsi + o vadenin dilimleri. Tek dilim seçilince `ana` ve `lv` o dilim olur; medyan/TSI/LRC en yakın G/H/A'dan. Eşleme Claude'un yorumu. Seçim piyasa+vade başına tarayıcıda saklanır.

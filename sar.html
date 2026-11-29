@@ -148,6 +148,14 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
 #chfs{position:fixed;inset:0;z-index:50;background:var(--bg,#fff);overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}#chfs .fs-head{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:8px}#chfs .ro-g{grid-template-columns:1fr 1fr}
 .fav{background:none;border:0;padding:0 6px 0 0;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;vertical-align:-2px}.fav.on{color:#e0a800}
 .ii{display:inline-block;margin-left:5px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:0;vertical-align:1px}
+.mkt{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none} .mkt::-webkit-scrollbar{display:none} .mkt a{white-space:nowrap;flex:none}
+.tfsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 10px}
+.tfsel .tfl{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.tfsel .chips{flex-wrap:wrap} .tfsel .chip{padding:6px 12px;font-size:13px}
+.sg.more{cursor:pointer;color:var(--accent);border-color:var(--accent);border-style:dashed}
+.lgd{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink2);margin:4px 0 8px} .lgd i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:0;border:1.5px solid}
+.totop{position:fixed;right:16px;bottom:18px;z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.on{opacity:1;pointer-events:auto}
 .lnk{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 </style></head>
 <body>
@@ -168,6 +176,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
   <div class="seg" role="tablist" aria-label="Vade" id="vade">
     <button data-v="kisa" role="tab">Kısa vade</button><button data-v="orta" role="tab">Orta vade</button><button data-v="uzun" role="tab">Uzun vade</button>
   </div>
+  <div class="tfsel"><span class="tfl">Zaman dilimi</span><div class="chips" id="tfsel" role="group" aria-label="Zaman dilimi"></div></div>
   <p class="note" id="vade-note" style="margin:-4px 2px 12px"></p>
   <input class="search" id="q" type="search" placeholder="Ara: THYAO" autocomplete="off" aria-label="Ara">
   <div class="tabs" role="tablist">
@@ -303,7 +312,13 @@ PROF.makro = {
   orta: { med: 'H', ana: ['H', '2H', 'A'], lv: ['5G', 'H', '2H', 'A'], ilk: 'H', kes: 'G', lrcAlt: 'H', tsi: ['G', 'H'], chart: 'H', not: 'Orta vade: haftalık ve aylık SAR\'lar, haftalık LRC bandı (orta vadeci haftalık LRC\'yi izler). Onslarda haftalık SAR\'a temas olunca fiyat oyalanır; ilk SAR\'a temas olmadan diğerlerine gidilmez.' },
   uzun: { med: 'A', ana: ['A', '3A', '6A'], lv: ['H', 'A', '3A', '6A', '12A'], ilk: 'A', kes: 'H', lrcAlt: 'H', tsi: ['H', 'A'], chart: 'A', not: 'Uzun vade: aylık, 3 ve 6 aylık SAR\'lar. Yana atan aylık/3 aylık SAR temassız kaldıkça o süre güvenli bölge; 3 ve 6 aylık SAR\'ların üst üste binmesi en sağlam destektir.' } };
 let V = LS.get('vade', 'orta'); if (!PROF.borsa[V]) V = 'orta';
-const PR = () => { const p = PROF[M][V]; return { ...p, ilk: p.ilk === 'dongu' ? ST.borsa.dongu : p.ilk, vade: V }; };
+const TFSEL = LS.get('tfsel', {}); // piyasa+vade başına seçili tek zaman dilimi ('' = hepsi)
+const tfOpts = () => { const p = PROF[M][V]; return MK[M].tfs.filter(t => p.ana.includes(t) || p.lv.includes(t)); };
+const tfCur = () => { const t = TFSEL[M + ':' + V] || ''; return tfOpts().includes(t) ? t : ''; };
+const tfGrp = t => ['G', '3G', '5G'].includes(t) ? 'G' : ['H', '2H'].includes(t) ? 'H' : 'A';
+const PR = () => { const p = PROF[M][V], base = { ...p, ilk: p.ilk === 'dongu' ? ST.borsa.dongu : p.ilk, vade: V }, t = tfCur(); if (!t) return base;
+  const g = tfGrp(t); return { ...base, ana: [t], lv: [t], ilk: t, med: g, lrcAlt: g === 'A' ? 'H' : g, kes: g === 'A' ? 'H' : g, tsi: [g], chart: ['G', '3G', '5G', 'H', '2H', 'A'].includes(t) ? t : 'A', tek: t,
+    not: p.not + ` · Şu an yalnızca ${TFN[t].toLocaleLowerCase('tr-TR')} SAR'lara bakılıyor (medyan, TSI: ${TFN[g].toLocaleLowerCase('tr-TR')}). Tümü için “Hepsi”.` }; };
 const DATA = {}, ST = { borsa: { chips: LS.get('chips_borsa', []), durum: 'hepsi', sort: 'puan', dongu: LS.get('dongu', '3A') }, kripto: { chips: LS.get('chips_kripto', []), durum: 'hepsi', sort: 'puan' }, makro: { chips: LS.get('chips_makro', []), durum: 'hepsi', sort: 'grp', grp: 'hepsi' } };
 const LF = Object.assign({ tf: 'H', band: 'alt', yon: 'alt', p: null }, LS.get('lrcf', {}));
 let shown = 60, curKod = null;
@@ -607,6 +622,7 @@ function applyProfile() {
 }
 function drawVade() {
   $('#vade').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', b.dataset.v === V));
+  { const cur = tfCur(), op = tfOpts(); $('#tfsel').innerHTML = `<button class="chip" data-tfs="" aria-pressed="${!cur}">Hepsi</button>` + op.map(t => `<button class="chip" data-tfs="${t}" aria-pressed="${cur === t}">${TFN[t]}</button>`).join(''); }
   $('#vade-note').textContent = PR().not;
   $('#dongu-box').hidden = !(M === 'borsa' && V === 'uzun');
   $('#scalp').hidden = !(M === 'kripto' && V === 'kisa');
@@ -626,9 +642,10 @@ function filtered() {
     lrcd: (a, b) => { const x = lrcDist(a), y = lrcDist(b); if (x == null) return 1; if (y == null) return -1; return LF.yon === 'alt' ? x - y : y - x; } }[s.sort];
   return L.sort((a, b) => (isFav(b.k) - isFav(a.k)) || by(a, b));
 }
+const EXP = new Set();
 function sigChips(r, max = 6) {
-  const L = ORDER.filter(k => r.sig.includes(k)).slice(0, max);
-  return L.map(k => `<span class="sg ${SIG[k][1]}">${esc(SIG[k][0])}</span>`).join('') + (r.sig.length > max ? `<span class="sg">+${r.sig.length - max}</span>` : '');
+  const id = r.k || '', all = ORDER.filter(k => r.sig.includes(k)), open = EXP.has(id), L = open ? all : all.slice(0, max);
+  return L.map(k => `<span class="sg ${SIG[k][1]}">${esc(SIG[k][0])}</span>`).join('') + (all.length > max ? `<span class="sg more" role="button" tabindex="0" data-exp="${esc(id)}" aria-label="${open ? 'Daha az göster' : 'Tüm sinyalleri göster'}">${open ? '− az' : '+' + (all.length - max) + ' daha'}</span>` : '');
 }
 function drawChips() {
   const s = ST[M], cnt = k => rows().filter(r => r.sig.includes(k)).length;
@@ -659,8 +676,8 @@ function drawChips() {
 function drawOzet() {
   const d = DATA[M]; if (!d) return; const P = d.piyasaOzet || {};
   const keys = M === 'borsa' ? ['XU100', 'XU030', 'XBANK'] : M === 'makro' ? ['DXY', 'US10Y', 'ALTIN'] : ['BTCUSDT', 'ETHUSDT'];
-  const it = keys.filter(k => P[k]).map(k => { const r = P[k]; return `<button class="krow" data-oz="${k}"><div class="t"><b>${k.replace('USDT', '')}${r.ad ? ` <span class="mut" style="font-weight:500">${esc(r.ad)}</span>` : ''}</b><em><span class="num">${fmt(r.price)}</span> <span class="${sgn(r.chg)}">${pct(r.chg)}</span> <span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]}</span></em></div><div class="sigs">${sigChips(r, 5)}</div></button>`; }).join('');
-  $('#ozet').innerHTML = `<p class="ph">Piyasa <b>özeti</b></p>${it || '<p class="note">Özet verisi yok.</p>'}<p class="note">Aktif SAR seti: ${MK[M].set}. ${MK[M].taraf}</p>${M === 'borsa' ? `<p class="note"><b>Takvim:</b> ${TAKVIM()}</p>` : ''}`;
+  const it = keys.filter(k => P[k]).map(k => { const r = P[k]; if (!r.k) r.k = k; return `<button class="krow" data-oz="${k}"><div class="t"><b>${k.replace('USDT', '')}${r.ad ? ` <span class="mut" style="font-weight:500">${esc(r.ad)}</span>` : ''}</b><em><span class="num">${fmt(r.price)}</span> <span class="${sgn(r.chg)}">${pct(r.chg)}</span> <span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]}</span></em></div><div class="sigs">${sigChips(r, 5)}</div></button>`; }).join('');
+  $('#ozet').innerHTML = `<p class="ph">Piyasa <b>özeti</b></p><div class="lgd"><span><i style="border-color:var(--good)"></i>olumlu sinyal</span><span><i style="border-color:var(--bad)"></i>olumsuz</span><span><i style="border-color:var(--line)"></i>bilgi</span><span>“+N daha”ya dokun: hepsini aç</span></div>${it || '<p class="note">Özet verisi yok.</p>'}<p class="note">Aktif SAR seti: ${MK[M].set}. ${MK[M].taraf}</p>${M === 'borsa' ? `<p class="note"><b>Takvim:</b> ${TAKVIM()}</p>` : ''}`;
 }
 function drawList() {
   const L = filtered(), cfg = MK[M];
@@ -829,6 +846,11 @@ $('#sort').onchange = e => { ST[M].sort = e.target.value; drawList(); };
 $('#clear').onclick = () => { LF.p = null; LS.set('lrcf', LF); ST[M].chips = []; ST[M].durum = 'hepsi'; LS.set('chips_' + M, []); $('#q').value = ''; drawChips(); drawList(); };
 $('#q').oninput = () => { shown = 60; drawList(); };
 $('#more').onclick = () => { shown += 60; drawList(); };
+{ const a = document.querySelector('.mkt [aria-current="page"]'); if (a) a.parentNode.scrollLeft = a.offsetLeft - 8; }
+document.addEventListener('click', e => { const x = e.target.closest('[data-exp]'); if (!x) return; e.stopPropagation(); e.preventDefault(); const k = x.dataset.exp; EXP.has(k) ? EXP.delete(k) : EXP.add(k); drawOzet(); drawList(); }, true);
+document.addEventListener('keydown', e => { const x = e.target.closest && e.target.closest('[data-exp]'); if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); x.click(); } });
+{ const b = document.createElement('button'); b.className = 'totop'; b.type = 'button'; b.setAttribute('aria-label', 'Başa dön'); b.textContent = '↑'; document.body.appendChild(b); b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' }); addEventListener('scroll', () => b.classList.toggle('on', scrollY > 900), { passive: true }); }
+$('#tfsel').onclick = e => { const b = e.target.closest('[data-tfs]'); if (!b) return; TFSEL[M + ':' + V] = b.dataset.tfs; LS.set('tfsel', TFSEL); CH.tf = PR().chart; CH.vade = null; applyProfile(); drawVade(); drawOzet(); drawChips(); drawList(); if (curKod && !$('#view-kart').hidden) openCard(curKod); };
 $('#vade').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; V = b.dataset.v; LS.set('vade', V); CH.tf = PR().chart; applyProfile(); drawVade(); drawOzet(); drawChips(); drawList(); if (curKod && !$('#view-kart').hidden) openCard(curKod); };
 $('#scalp').onclick = e => { if (e.target.closest('#scalp-go')) scalpScan(); const c = e.target.closest('[data-sk]'); if (c && rows().some(r => r.k === c.dataset.sk)) openCard(c.dataset.sk); };
 $('#m-borsa').onclick = () => setM('borsa'); $('#m-makro').onclick = () => setM('makro');
