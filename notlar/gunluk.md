@@ -1,5 +1,6 @@
 # Günlük (en yeni en üstte)
 
+- 2026-11-29 — SAR Radar filtreleri: üstte yapışkan "N filtre açık · ✕ Hepsini temizle" çubuğu; SAR filtrelerinde "Hepsi (filtre yok)"; LRC'de "Hepsi (filtre yok)" ve yüzde seçilmeden kanal/bant/yön gizli (seçili görünüp aslında kapalı olma karışıklığı giderildi); "Herhangi biri" seçili değilken artık kesik çizgili.
 - 2026-11-29 — Hata düzeltme: sert düşmüş coinlerde (UNI, CVC) haftalık LRC alt bandı sıfırın altına iniyordu → "%-283 uzaklık" ve yanlış "LRC 2 katı pahalı". Artık böyle kanal "geçersiz" sayılıyor (motor `bozuk`, sayfa da eski veriyi düzeltiyor). Etiketler zaman dilimini yazıyor: "Günlük LRC alt bandın altı", "Haftalık LRC 2 katı".
 - 2026-11-29 — SAR Radar: vadenin altında "Zaman dilimi" seçimi (Hepsi / vadenin SAR zaman dilimleri; tek dilim seçilince sinyaller, destek/direnç, medyan, TSI ve grafik o dilime göre). Ayrıca: "+N daha" dokununca açılıyor, renk açıklaması, sekmeler tek satır kaydırmalı, başa dön düğmesi. Hiçbir şey silinmedi.
 - 2026-11-29 — Borsa'ya sektör/endeks seçimi (Üretim/Sınai alt sektörleri, Hizmetler: ulaştırma, ticaret, elektrik…, Mali, Teknoloji, BIST 30/50/100). Veri: Borsa İstanbul resmî `hisse_endeks_ds.csv` → `sektor.mjs` + `sektor.yml` (pazartesi 08:10 TR). Detayda "Sektör:" satırı.
