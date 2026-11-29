@@ -1,0 +1,28 @@
+name: Sektor endeksleri
+# Borsa Radarı "Sektör" seçimi için BIST resmî endeks üyelik dosyası → data/sektor.json
+# Elle: Actions → "Sektor endeksleri" → Run workflow. Her pazartesi 08:10 (TR) otomatik.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 5 * * 1'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Veriyi çek
+        run: node sektor.mjs
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add data/sektor.json
+          git commit -m "Sektör endeksleri: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "değişiklik yok"
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git push

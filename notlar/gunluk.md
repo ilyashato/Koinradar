@@ -1,5 +1,6 @@
 # Günlük (en yeni en üstte)
 
+- 2026-11-29 — Borsa'ya sektör/endeks seçimi (Üretim/Sınai alt sektörleri, Hizmetler: ulaştırma, ticaret, elektrik…, Mali, Teknoloji, BIST 30/50/100). Veri: Borsa İstanbul resmî `hisse_endeks_ds.csv` → `sektor.mjs` + `sektor.yml` (pazartesi 08:10 TR). Detayda "Sektör:" satırı.
 - 2026-11-28 — Arz kartına "Cüzdan dağılımı": Bubblemaps ve explorer (Etherscan/BscScan/Solscan…) en büyük cüzdanlar linkleri. Kullanıcı seçimi: ücretsiz link (Bubblemaps API ücretli). Kontrat adresleri CoinGecko'dan.
 - 2026-11-28 — Coin detayına "Arz ve piyasa değeri" kartı (piyasa değeri, FDV, dolaşım oranı, seyrelme riski, "Bu fiyat olursa?" hesabı) + Sinyaller'e "Arz" filtreleri. Veri: CoinGecko, `arz.mjs` + `arz.yml` (günlük 06:15 TR).
 - 2026-11-27 — `notlar/` hafıza klasörü kuruldu; mevcut bilgiler sayfalara işlendi.

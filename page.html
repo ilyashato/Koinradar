@@ -304,6 +304,7 @@ body.fs-on{overflow:hidden}
         </div>
         <details class="sigbox" id="sigbox"><summary><span class="sigt">Sinyaller</span><span class="sign" id="sigN"></span><span class="small muted sigsub">puandan bağımsız · seçili zaman dilimine göre</span><span class="sighint">Dokun ve aç: MA 9/20 kesişimi, dip uyumsuzluğu, kırılım, para girişi gibi 17 hazır filtre</span></summary><div id="sigs"></div><div class="sgcard" id="sgcard"><span class="small muted">Seçili sinyal için özet kartı indir:</span><button type="button" class="btn small" data-sc="1d">Günlük</button><button type="button" class="btn small" data-sc="1w">Haftalık</button><button type="button" class="btn small" data-sc="1m">Aylık</button></div></details>
         <p class="viewhelp" id="viewhelp"></p>
+        <select class="search" id="sek" aria-label="Sektör / endeks" hidden></select>
         <input class="search" id="q" type="search" placeholder="Coin ara (ör. SOL)" aria-label="Coin ara">
         <div class="list" id="list"></div>
 
@@ -395,7 +396,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const store = { get(k, d) { try { const v = localStorage.getItem('cr_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('cr_' + k, JSON.stringify(v)); } catch {} } };
 
-const S = { coins: [], source: 'none', flt: store.get('flt', []), listTF: store.get('listTF', '1d'), sort: store.get('sort', 'score'), wS: store.get('wS', 0.6), gates: store.get('gates', true), useW: false, q: '', sel: null, bt: null, top: store.get('top', 0), btc: null, young: 0, total: 0, loading: false, fav: store.get('fav', []), tcTF: store.get('tcTF', '1d'), btH: store.get('btH', 7), btAdj: store.get('btAdj', true), sig: store.get('sig', []), liveT: 0, fullT: 0, wSar: store.get('wSar', 0.5), sar: null };
+const S = { coins: [], source: 'none', flt: store.get('flt', []), listTF: store.get('listTF', '1d'), sort: store.get('sort', 'score'), wS: store.get('wS', 0.6), gates: store.get('gates', true), useW: false, q: '', sel: null, bt: null, top: store.get('top', 0), btc: null, young: 0, total: 0, loading: false, fav: store.get('fav', []), tcTF: store.get('tcTF', '1d'), btH: store.get('btH', 7), btAdj: store.get('btAdj', true), sig: store.get('sig', []), liveT: 0, fullT: 0, wSar: store.get('wSar', 0.5), sar: null, sek: null, sekF: store.get('sekF', '') };
 
 // ───────── Sade dil ─────────
 const VERDICT = { gp: 'Güçlü görünüm', p: 'Olumlu', n: 'Kararsız', z: 'Zayıf', k: 'Uzak dur' };
@@ -920,6 +921,29 @@ function renderMarket() {
 Object.defineProperty(S, 'view', { get() { const f = effFlt(); return f.includes('dip') ? 'dip' : f.includes('guclu') ? 'guclu' : f.includes('fav') ? 'fav' : 'tum'; } });
 const effFlt = () => S.flt.filter(v => v !== 'dip' || S.listTF === '1d');
 const rOf = x => S.listTF === '1d' ? x.res : evalTF(x, S.listTF);
+
+// ───────── Sektör / endeks (Borsa; data/sektor.json, BIST resmî endeks üyelikleri) ─────────
+const SEKG = [['Endeks', ['XU030', 'XU050', 'XU100', 'XKTUM']],
+  ['🏭 Üretim (Sınai)', ['XUSIN', 'XGIDA', 'XKMYA', 'XMANA', 'XMESY', 'XTAST', 'XTEKS', 'XKAGT']],
+  ['🚚 Hizmetler', ['XUHIZ', 'XULAS', 'XELKT', 'XTCRT', 'XTRZM', 'XILTM', 'XINSA', 'XSPOR']],
+  ['🏦 Mali', ['XUMAL', 'XBANK', 'XSGRT', 'XHOLD', 'XGMYO', 'XFINK', 'XAKUR', 'XYORT']],
+  ['💻 Teknoloji', ['XUTEK', 'XBLSM', 'XSAVN']]];
+const SEKAD = { XU030: 'BIST 30', XU050: 'BIST 50', XU100: 'BIST 100', XKTUM: 'Katılım Tüm', XUSIN: 'Sınai (tüm üretim)', XGIDA: 'Gıda, içecek', XKMYA: 'Kimya, petrol, plastik', XMANA: 'Metal ana (demir çelik)', XMESY: 'Metal eşya, makine (otomotiv, beyaz eşya)', XTAST: 'Taş, toprak (çimento, cam)', XTEKS: 'Tekstil, deri', XKAGT: 'Orman, kağıt, basım', XUHIZ: 'Hizmetler (tümü)', XULAS: 'Ulaştırma (havayolu, liman, lojistik)', XELKT: 'Elektrik (enerji)', XTCRT: 'Ticaret (perakende, market)', XTRZM: 'Turizm', XILTM: 'İletişim (telekom)', XINSA: 'İnşaat', XSPOR: 'Spor', XUMAL: 'Mali (tümü)', XBANK: 'Banka', XSGRT: 'Sigorta', XHOLD: 'Holding ve yatırım', XGMYO: 'Gayrimenkul (GYO)', XFINK: 'Finansal kiralama, faktoring', XAKUR: 'Aracı kurumlar', XYORT: 'Yatırım ortaklığı', XUTEK: 'Teknoloji (tümü)', XBLSM: 'Bilişim', XSAVN: 'Savunma' };
+async function loadSektor() {
+  if (MODE !== 'borsa') return;
+  try { const r = await fetch('data/sektor.json', { cache: 'no-cache' }); if (!r.ok) return; S.sek = await r.json(); sekSel(); renderList(); renderDetail(); } catch (e) {}
+}
+const sekOf = sym => (S.sek && S.sek.map[sym]) || [];
+const sekOk = x => !S.sekF || sekOf(x.sym).includes(S.sekF);
+function sekSel() {
+  const el = $('#sek'); if (!el || !S.sek) return; const rs = listCoins();
+  const cnt = k => rs.filter(x => sekOf(x.sym).includes(k)).length;
+  const grp = SEKG.map(([g, ks]) => { const o = ks.filter(k => Object.values(S.sek.map).some(a => a.includes(k))).map(k => `<option value="${k}"${S.sekF === k ? ' selected' : ''}>${esc(SEKAD[k] || S.sek.ad[k] || k)} (${cnt(k)})</option>`).join(''); return o ? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('');
+  const h = `<option value="">Tüm sektörler</option>${grp}`; if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+  if (S.sekF && !el.querySelector(`option[value="${S.sekF}"]`)) S.sekF = '';
+  el.value = S.sekF; el.hidden = false;
+}
+function sekTxt(sym) { const a = sekOf(sym), alt = SEKG.slice(1).flatMap(g => g[1].slice(1)).filter(k => a.includes(k)); return alt.map(k => SEKAD[k] || k).join(' · '); }
 const listCoins = () => S.coins.filter(x => x.res && rOf(x));
 function dipRank(r) { return r.dipStage === 0 ? -1 : r.dipStage === -1 ? -0.5 : r.dip + (r.dipStage === 2 || r.dipStage === 3 ? 5 : 0); }
 const isFav = s => S.fav.includes(s);
@@ -1046,7 +1070,7 @@ function renderViews() {
 function rows() {
   const key = S.sort;
   const eff = effFlt();
-  return listCoins().filter(x => eff.every(v => inView(x, v))).filter(x => S.sig.every(k => sigOk(x, k))).filter(x => !S.q || x.sym.toLowerCase().includes(S.q.toLowerCase()))
+  return listCoins().filter(x => eff.every(v => inView(x, v))).filter(x => S.sig.every(k => sigOk(x, k))).filter(sekOk).filter(x => !S.q || x.sym.toLowerCase().includes(S.q.toLowerCase()))
     .sort((a, b) => S.view === 'dip' ? dipRank(rOf(b)) - dipRank(rOf(a)) : rOf(b)[key] - rOf(a)[key]);
 }
 function toggleFav(sym) {
@@ -1055,10 +1079,11 @@ function toggleFav(sym) {
   document.querySelectorAll('#detail [data-fav]').forEach(b => { const on = isFav(b.dataset.fav); b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; });
 }
 function renderList() {
+  if (MODE === 'borsa') sekSel();
   const el = $('#list'), rs = rows();
   if (!S.coins.length) { el.innerHTML = '<div class="empty">Coinler taranıyor, ilk sonuçlar birkaç saniye içinde gelecek…</div>'; return; }
   if (!rs.length) {
-    el.innerHTML = `<div class="empty">${S.q ? 'Aramaya uyan coin yok.' : S.view === 'fav' ? 'Henüz favori yok. Coin satırındaki ☆ işaretine dokun.' : S.view === 'dip' ? 'Şu anda dipten dönüş kurulumunda coin yok.' : 'Şu anda puanı 60 üstü coin yok. Piyasa genel olarak zayıf.'}<br><button class="btn" type="button" data-go="tum">Tüm coinleri göster</button></div>`; return;
+    el.innerHTML = `<div class="empty">${S.sekF ? 'Bu sektörde şu filtrelere uyan hisse yok.' : S.q ? 'Aramaya uyan coin yok.' : S.view === 'fav' ? 'Henüz favori yok. Coin satırındaki ☆ işaretine dokun.' : S.view === 'dip' ? 'Şu anda dipten dönüş kurulumunda coin yok.' : 'Şu anda puanı 60 üstü coin yok. Piyasa genel olarak zayıf.'}<br><button class="btn" type="button" data-go="tum">Tüm coinleri göster</button></div>`; return;
   }
   el.innerHTML = rs.map(x => {
     const r = rOf(x), d = tfData(x, S.listTF).d, i = r.i, chg = d.c[i] / d.c[i - 1] - 1, val = S.view === 'dip' ? r.dip : r[S.sort];
@@ -1327,7 +1352,8 @@ function renderDetail() {
       <p class="small muted" style="margin-top:8px">Ateşlenmeyen ${CR.RULES.length - fired.size} kural puanı etkilemedi.</p>
     </details></div>`;
   }
-  el.innerHTML = head + body;
+  const sk = MODE === 'borsa' && x.sym !== 'XU100' ? sekTxt(x.sym) : '';
+  el.innerHTML = head + (sk ? `<p class="small muted" style="margin:-4px 0 10px">Sektör: ${esc(sk)}</p>` : '') + body;
   el.scrollTop = keep;
   $('#btnClose').onclick = closeSheet;
   $('#btnFS').onclick = () => openFS(x);
@@ -2017,7 +2043,7 @@ document.addEventListener('click', e => {
   if (!t.hidden && (e.target.closest('.tipx') || !e.target.closest('#tip'))) t.hidden = true;
 }, true);
 $('#list').addEventListener('click', e => {
-  const go = e.target.closest('[data-go]'); if (go) { S.flt = []; store.set('flt', S.flt); S.q = ''; $('#q').value = ''; renderViews(); renderList(); renderDetail(); return; }
+  const go = e.target.closest('[data-go]'); if (go) { S.flt = []; store.set('flt', S.flt); S.q = ''; $('#q').value = ''; S.sekF = ''; store.set('sekF', ''); if (S.sek) $('#sek').value = ''; renderViews(); renderList(); renderDetail(); return; }
   const fv = e.target.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
   const b = e.target.closest('.coin'); if (!b) return; S.sel = b.dataset.sym;
   document.querySelectorAll('.coin').forEach(c => c.setAttribute('aria-current', c.dataset.sym === S.sel)); renderDetail();
@@ -2025,6 +2051,7 @@ $('#list').addEventListener('click', e => {
 });
 $('#market').addEventListener('click', e => { if (!e.target.closest('[data-idx]') || !S.btc) return; S.sel = S.btc.sym; document.querySelectorAll('.coin').forEach(c => c.setAttribute('aria-current', c.dataset.sym === S.sel)); renderDetail(); if (window.innerWidth < 960) openSheet(); });
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+$('#sek').addEventListener('change', e => { S.sekF = e.target.value; store.set('sekF', S.sekF); renderList(); });
 $('#btnBT').addEventListener('click', runBT);
 $('#btHseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.bt) return; S.btH = +b.dataset.h; store.set('btH', S.btH); renderBT(); });
 $('#btAdjSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.bt) return; S.btAdj = b.dataset.a === '1'; store.set('btAdj', S.btAdj); renderBT(); });
@@ -2109,6 +2136,7 @@ async function start() {
 }
 loadSar();
 loadArz();
+loadSektor();
 window.__CR = { S, shareCard, SIGS, sigOk }; // otomatik paylaşım betiği (paylas.mjs) için
 start();
 })();
