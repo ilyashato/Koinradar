@@ -1,0 +1,13 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://fapi.binance.com/fapi/v1/exchangeInfo" "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1d&limit=5" "https://fapi1.binance.com/fapi/v1/ping" "https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT" "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2026-11-29.zip" "https://api.gateio.ws/api/v4/futures/usdt/contracts" "https://contract.mexc.com/api/v1/contract/detail" "https://api.bybit.com/v5/market/instruments-info?category=linear" "https://www.okx.com/api/v5/public/instruments?instType=SWAP" "https://api.coingecko.com/api/v3/derivatives/exchanges/binance_futures?include_tickers=unexpired" "https://api-futures.kucoin.com/api/v1/contracts/active" "https://api.hyperliquid.xyz/info"; do
+            c=$(curl -s -o /tmp/o -w "%{http_code}" --max-time 30 "$u"); echo "$c $(wc -c </tmp/o) $u"; head -c 160 /tmp/o; echo; done
+          curl -s "https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT" | python3 -c "import json,sys; d=json.load(sys.stdin); s=[x for x in d['symbols'] if x['quoteAsset']=='USDT' and x['status']=='TRADING']; print('spot usdt trading', len(s))"
+          curl -s "https://fapi.binance.com/fapi/v1/exchangeInfo" | python3 -c "import json,sys; d=json.load(sys.stdin); s=[x for x in d['symbols'] if x['quoteAsset']=='USDT' and x['status']=='TRADING' and x['contractType']=='PERPETUAL']; print('fut usdt perp', len(s))" || true
