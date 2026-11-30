@@ -76,6 +76,28 @@ async function bnDaily(sym) {
   }
   return d.c.length ? d : null;
 }
+// Vadeli (Binance USDⓈ-M perpetual) listesi: Binance fapi GitHub sunucularından 451 verdiği için CoinGecko'dan alınır.
+async function futList() {
+  try {
+    const j = await getJson('https://api.coingecko.com/api/v3/derivatives/exchanges/binance_futures?include_tickers=unexpired', 3);
+    const L = (j.tickers || []).filter(t => /^[A-Z0-9]+USDT$/.test(t.symbol || '') && !/(quarter|futures)/i.test(t.contract_type || '')).map(t => t.symbol);
+    console.log('vadeli liste:', L.length); return [...new Set(L)];
+  } catch (e) { console.warn('vadeli liste alınamadı:', e.message); return []; }
+}
+const stripK = b => { const m = b.match(/^(1000000|1000|1M)(.+)$/); return m ? [m[2], m[1] === '1000' ? 1000 : 1e6] : [b, 1]; };
+// Yalnız vadelide olan coinlerin günlük mumları: Gate.io USDT vadeli (Binance vadeli fiyatıyla aynı coin, farklı borsa)
+async function gateDaily(base) {
+  const [b2, k] = stripK(base);
+  for (const [c, mult] of [[base, 1], ...(b2 !== base ? [[b2, k]] : [])]) {
+    try {
+      const j = await getJson(`https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=${c}_USDT&interval=1d&limit=2000`, 2);
+      if (!Array.isArray(j) || !j.length) continue; const d = { t: [], o: [], h: [], l: [], c: [], v: [] };
+      for (const r of j) { const o = +r.o * mult, h = +r.h * mult, l = +r.l * mult, cl = +r.c * mult; if (!(o > 0 && cl > 0)) continue; d.t.push(r.t * 1000); d.o.push(o); d.h.push(Math.max(h, o, cl)); d.l.push(Math.min(l, o, cl)); d.c.push(cl); d.v.push(+r.sum || 0); }
+      if (d.c.length) return d;
+    } catch (e) {}
+  }
+  return null;
+}
 async function pool(items, n, fn) { const out = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = null; } } })); return out; }
 
 // fiyatı başka bir seriye böl (BIST$ = TL / USDTRY, coin/BTC)
@@ -189,25 +211,30 @@ async function runBorsa() {
   return { kind: 'sar', piyasa: 'borsa', generated: Date.now(), piyasaOzet: piyasa, rows };
 }
 async function runKripto() {
-  const cfg = CFG.kripto; let list;
+  const cfg = CFG.kripto; let list; const bad = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|PAX|EUR|TRY|GBP|AEUR|USDE|BFUSD|XUSD|USD1|RLUSD|PAXG|WBTC|WBETH)USDT$|(UP|DOWN|BULL|BEAR)USDT$/;
   if (opt('list')) list = String(opt('list')).split(',');
   else {
-    const t = await bn('/api/v3/ticker/24hr'), bad = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|PAX|EUR|TRY|GBP|AEUR|USDE|BFUSD|XUSD|USD1|RLUSD|PAXG|WBTC|WBETH)USDT$|(UP|DOWN|BULL|BEAR)USDT$/;
+    const t = await bn('/api/v3/ticker/24hr');
     list = t.filter(x => x.symbol.endsWith('USDT') && !bad.test(x.symbol) && +x.quoteVolume > 0 && +x.lastPrice > 0)
-      .sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, +opt('top', 200)).map(x => x.symbol);
+      .sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, +opt('top', 2000)).map(x => x.symbol);
   }
+  // Vadeli: spotta da olanlar işaretlenir; yalnız vadelide olanlar Gate.io mumlarıyla eklenir
+  const fut = opt('list') ? [] : await futList(), spotSet = new Set(list), futOf = new Set(), futOnly = [];
+  for (const f of fut) { const b = f.replace(/USDT$/, ''), [b2] = stripK(b); if (spotSet.has(f)) futOf.add(f); else if (spotSet.has(b2 + 'USDT')) futOf.add(b2 + 'USDT'); else if (!bad.test(f)) futOnly.push(f); }
+  console.log('spot', list.length, '· spot+vadeli', futOf.size, '· yalnız vadeli', futOnly.length);
   const btc = await bnDaily('BTCUSDT'), eth = await bnDaily('ETHUSDT');
   const piyasa = {}; for (const [k, d] of [['BTCUSDT', btc], ['ETHUSDT', eth]]) if (d) { const a = analyze(d, cfg); piyasa[k] = { ...compact(a, cfg), ...signals(a, cfg) }; }
   let ok = 0;
-  const rows = (await pool(list, 4, async sym => {
-    const d = sym === 'BTCUSDT' ? btc : sym === 'ETHUSDT' ? eth : await bnDaily(sym); if (!d || d.c.length < 60 || Date.now() - d.t[d.t.length - 1] > 4 * 864e5) return null; ok++;
+  const isFut = new Set(futOnly), jobs = [...list, ...futOnly];
+  const rows = (await pool(jobs, 6, async sym => {
+    const d = sym === 'BTCUSDT' ? btc : sym === 'ETHUSDT' ? eth : isFut.has(sym) ? await gateDaily(sym.replace(/USDT$/, '')) : await bnDaily(sym); if (!d || d.c.length < 60 || Date.now() - d.t[d.t.length - 1] > 4 * 864e5) return null; ok++;
     const a = compact(analyze(d, cfg), cfg);
     let kesBtc = false;
     if (btc && sym !== 'BTCUSDT') { const r = lrc(ratio(d, btc)); const k = (r.kesisme || []).at(-1); a.btcKes = k || null; kesBtc = !!(k && k.ago <= 20); }
     if (eth && sym !== 'ETHUSDT' && sym !== 'BTCUSDT') { const r = lrc(ratio(d, eth)); a.ethKes = (r.kesisme || []).at(-1) || null; }
     const s = signals(a, cfg, { kesBtc });
     if (ok % 50 === 0) console.log('kripto', ok);
-    return { k: sym.replace(/USDT$/, ''), ...a, ...s };
+    return { k: sym.replace(/USDT$/, ''), pz: isFut.has(sym) ? 'v' : futOf.has(sym) ? 'sv' : 's', ...(isFut.has(sym) ? { src: 'gate' } : {}), ...a, ...s };
   })).filter(Boolean);
   return { kind: 'sar', piyasa: 'kripto', generated: Date.now(), piyasaOzet: piyasa, rows };
 }

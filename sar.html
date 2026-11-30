@@ -159,6 +159,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
 .fbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px -4px 10px;padding:8px 10px;border-radius:10px;background:var(--line2);font-size:13px;color:var(--ink2)}
 .fbar.on{background:color-mix(in srgb,var(--accent) 18%,var(--panel));color:var(--ink)} .fbar .ft{flex:1;min-width:0;line-height:1.4}
 .fbar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.pzt{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink2);vertical-align:2px}
 .lnk{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 </style></head>
 <body>
@@ -193,6 +194,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
     <div class="panel" id="scalp" hidden></div>
     <div class="panel">
       <div class="fbar" id="fbar"></div>
+      <div id="pz-box" hidden><p class="ph">Piyasa <b>türü</b></p><div class="chips" id="pz"></div><p class="note" id="pz-note" style="margin:6px 0 10px"></p></div>
       <div id="grp-box" hidden><p class="ph">Makro <b>grubu</b></p><div class="chips" id="grp"></div><p class="ph" style="margin-top:14px"></p></div>
       <p class="ph">SAR <b>filtreleri</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· seçtiklerinin hepsi aynı anda; “Herhangi biri” gruptan en az biriyle eşleşir</span></p>
       <div id="chips"></div>
@@ -325,7 +327,7 @@ const tfGrp = t => ['G', '3G', '5G'].includes(t) ? 'G' : ['H', '2H'].includes(t)
 const PR = () => { const p = PROF[M][V], base = { ...p, ilk: p.ilk === 'dongu' ? ST.borsa.dongu : p.ilk, vade: V }, t = tfCur(); if (!t) return base;
   const g = tfGrp(t); return { ...base, ana: [t], lv: [t], ilk: t, med: g, lrcAlt: g === 'A' ? 'H' : g, kes: g === 'A' ? 'H' : g, tsi: [g], chart: ['G', '3G', '5G', 'H', '2H', 'A'].includes(t) ? t : 'A', tek: t,
     not: p.not + ` · Şu an yalnızca ${TFN[t].toLocaleLowerCase('tr-TR')} SAR'lara bakılıyor (medyan, TSI: ${TFN[g].toLocaleLowerCase('tr-TR')}). Tümü için “Hepsi”.` }; };
-const DATA = {}, ST = { borsa: { chips: LS.get('chips_borsa', []), durum: 'hepsi', sort: 'puan', dongu: LS.get('dongu', '3A') }, kripto: { chips: LS.get('chips_kripto', []), durum: 'hepsi', sort: 'puan' }, makro: { chips: LS.get('chips_makro', []), durum: 'hepsi', sort: 'grp', grp: 'hepsi' } };
+const DATA = {}, ST = { borsa: { chips: LS.get('chips_borsa', []), durum: 'hepsi', sort: 'puan', dongu: LS.get('dongu', '3A') }, kripto: { chips: LS.get('chips_kripto', []), durum: 'hepsi', sort: 'puan', pz: LS.get('pz', 'hepsi') }, makro: { chips: LS.get('chips_makro', []), durum: 'hepsi', sort: 'grp', grp: 'hepsi' } };
 const LF = Object.assign({ tf: 'H', band: 'alt', yon: 'alt', p: null }, LS.get('lrcf', {}));
 let shown = 60, curKod = null;
 // Favoriler (piyasa başına ayrı)
@@ -638,12 +640,15 @@ function drawVade() {
 }
 
 /* ---------- tarama ---------- */
+const pzOf = r => r.pz || 's', pzOk = (r, z) => z === 'spot' ? pzOf(r).includes('s') : z === 'vadeli' ? pzOf(r).includes('v') : z === 'yv' ? pzOf(r) === 'v' : true;
+const PZN = { hepsi: 'Hepsi', spot: 'Spot', vadeli: 'Vadeli', yv: 'Yalnız vadeli' };
 function rows() { const d = DATA[M]; return d ? d.rows : []; }
 function supDist(r) { const x = nearest(r, 'alt', { noG: true }); return x ? Math.abs(x.dist) : 999; }
 function filtered() {
   const s = ST[M], q = $('#q').value.trim().toLocaleUpperCase('tr-TR');
   let L = rows().filter(r => (!q || r.k.includes(q)) && s.chips.every(c => chipOk(r, c)) && (s.durum === 'hepsi' || (s.durum === 'fav' ? isFav(r.k) : r.durum === s.durum)));
   if (M === 'makro' && s.grp !== 'hepsi') L = L.filter(r => r.grp === s.grp);
+  if (M === 'kripto' && s.pz !== 'hepsi') L = L.filter(r => pzOk(r, s.pz));
   if (LF.p != null) L = L.filter(r => { const d = lrcDist(r); if (d == null) return false; return LF.yon === 'alt' ? d <= -LF.p : d >= LF.p; });
   const by = { puan: (a, b) => b.puan - a.puan || (b.chg || 0) - (a.chg || 0), chg: (a, b) => (b.chg || 0) - (a.chg || 0), kod: (a, b) => a.k.localeCompare(b.k, 'tr'),
     sup: (a, b) => supDist(a) - supDist(b), grp: (a, b) => Object.keys(GRP).indexOf(a.grp) - Object.keys(GRP).indexOf(b.grp) || b.puan - a.puan, lrc: (a, b) => ((a.lrc.G && a.lrc.G.altUzak) ?? 999) - ((b.lrc.G && b.lrc.G.altUzak) ?? 999),
@@ -661,6 +666,7 @@ function aktifFiltre() {
   if (s.durum !== 'hepsi') L.push(({ fav: 'Favoriler', olumlu: 'Olumlu', notr: 'Nötr', olumsuz: 'Olumsuz' })[s.durum]);
   if (LF.p != null) L.push(`${TFN[LF.tf]} LRC ${BN[LF.band]} ${LF.yon === 'alt' ? 'altında' : 'üstünde'} %${LF.p}+`);
   if (M === 'makro' && s.grp !== 'hepsi') L.push(GRP[s.grp]);
+  if (M === 'kripto' && s.pz !== 'hepsi') L.push(PZN[s.pz]);
   if ($('#q').value.trim()) L.push('Arama: ' + $('#q').value.trim());
   return L;
 }
@@ -668,7 +674,7 @@ function drawFbar() {
   const L = aktifFiltre(), el = $('#fbar'); el.classList.toggle('on', !!L.length);
   el.innerHTML = L.length ? `<span class="ft"><b>${L.length} filtre açık:</b> ${L.map(esc).join(' · ')}</span><button type="button" data-clearall="1">✕ Hepsini temizle</button>` : `<span class="ft">Filtre yok: tüm liste gösteriliyor. Aşağıdan seçerek daralt.</span>`;
 }
-function clearAll() { LF.p = null; LS.set('lrcf', LF); ST[M].chips = []; ST[M].durum = 'hepsi'; if (M === 'makro') ST.makro.grp = 'hepsi'; LS.set('chips_' + M, []); $('#q').value = ''; shown = 60; drawChips(); drawList(); }
+function clearAll() { LF.p = null; LS.set('lrcf', LF); ST[M].chips = []; ST[M].durum = 'hepsi'; if (M === 'makro') ST.makro.grp = 'hepsi'; if (M === 'kripto') { ST.kripto.pz = 'hepsi'; LS.set('pz', 'hepsi'); } LS.set('chips_' + M, []); $('#q').value = ''; shown = 60; drawChips(); drawList(); }
 function drawChips() {
   const s = ST[M], cnt = k => rows().filter(r => r.sig.includes(k)).length;
   const okK = k => SIG[k] && (M === 'borsa' ? k !== 'kes_btc' : M === 'makro' ? k !== 'kes_btc' && k !== 'kes_usd' : k !== 'kes_usd' && k !== 'aylik_tepki');
@@ -690,6 +696,10 @@ function drawChips() {
     `${TFN[LF.tf]} LRC ${BN[LF.band].toLowerCase()} seviyesinin en az %${LF.p} ${LF.yon === 'alt' ? 'altında' : 'üstünde'} olanlar. Uzaklık = fiyat / bant − 1.`;
   $('#dongu-box').hidden = !(M === 'borsa' && V === 'uzun');
   $('#grp-box').hidden = M !== 'makro';
+  $('#pz-box').hidden = M !== 'kripto';
+  if (M === 'kripto') { const has = rows().some(r => r.pz), n = z => rows().filter(r => pzOk(r, z)).length;
+    $('#pz').innerHTML = ['hepsi', 'spot', 'vadeli', 'yv'].map(z => `<button class="chip" data-pz="${z}" aria-pressed="${s.pz === z}">${PZN[z]} <span class="mut">${has || z === 'hepsi' || z === 'spot' ? n(z) : '–'}</span></button>`).join('');
+    $('#pz-note').textContent = has ? 'Spot: Binance spotta işlem görenler. Vadeli: Binance USDT vadelide (perpetual) olanlar. Yalnız vadeli: spotta olmayanlar; bunların grafiği Gate.io vadeli fiyatından.' : 'Vadeli coin listesi bir sonraki SAR veri güncellemesiyle gelecek.'; }
   if (M === 'makro') { const cnt = g => g === 'hepsi' ? rows().length : rows().filter(r => r.grp === g).length; $('#grp').innerHTML = Object.keys(GRP).map(g => `<button class="chip" data-gr="${g}" aria-pressed="${ST.makro.grp === g}">${GRP[g]} <span class="mut">${cnt(g)}</span></button>`).join(''); }
   if (M === 'borsa') {
     $('#dongu').innerHTML = ['A', '3A', '6A'].map(t => `<button class="chip" data-g="${t}" aria-pressed="${ST.borsa.dongu === t}">${TFN[t]}</button>`).join('');
@@ -708,7 +718,7 @@ function drawList() {
   $('#count').textContent = `${L.length} ${cfg.birim} · ${rows().length} içinden`;
   $('#list').innerHTML = L.slice(0, shown).map(r => {
     const sp = nearest(r, 'alt', { noG: true }), rs = nearest(r, 'ust', { noG: true }), L2 = r.lrc && r.lrc.G, e = L2 && (L2.kesisme || []).at(-1);
-    return `<div class="sc" data-k="${esc(r.k)}"><div class="t"><div>${star(r.k)}<span class="kod">${esc(r.k)}</span>${r.ad ? ` <span class="mut" style="font-size:12.5px">${esc(r.ad)}</span>` : ''} <span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]}</span></div><div class="px num">${fmt(r.price)}<small class="${sgn(r.chg)}">${pct(r.chg)}</small></div></div>
+    return `<div class="sc" data-k="${esc(r.k)}"><div class="t"><div>${star(r.k)}<span class="kod">${esc(r.k)}</span>${M === 'kripto' && pzOf(r).includes('v') ? ` <span class="pzt">${pzOf(r) === 'v' ? 'Yalnız vadeli' : 'Vadeli'}</span>` : ''}${r.ad ? ` <span class="mut" style="font-size:12.5px">${esc(r.ad)}</span>` : ''} <span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]}</span></div><div class="px num">${fmt(r.price)}<small class="${sgn(r.chg)}">${pct(r.chg)}</small></div></div>
       <div class="mini"><div><span>Destek</span><b>${sp ? fmt(sp.v) : '—'}</b></div><div><span>Uzaklık</span><b>${sp ? pct(sp.dist) : '—'}</b></div><div><span>Direnç</span><b>${rs ? fmt(rs.v) : '—'}</b></div><div><span>Kesişme</span><b>${e && e.ago <= 60 ? (e.tip === 'yesil' ? 'Yeşil' : 'Turuncu') + ' ' + e.ago + 'b' : '—'}</b></div></div>
       <div class="sigs">${(() => { const d = lrcDist(r); return d == null ? '' : `<span class="sg ${d < 0 ? 'neg' : 'pos'}">${TFN[LF.tf]} LRC ${({ alt: 'alt', orta: 'orta', ust: 'üst' })[LF.band]}: ${pct(d)}</span>`; })()}${sigChips(r)}</div></div>`; }).join('') || `<div class="panel note">Filtreye uyan ${cfg.birim} yok.</div>`;
   $('#more').hidden = L.length <= shown;
@@ -754,7 +764,7 @@ function openCard(k, src) {
   const ek = M === 'borsa' ? (r.usdKes ? `<p class="note">Dolar bazlı son kesişme: ${r.usdKes.tip === 'yesil' ? 'yeşil' : 'turuncu'}, ${r.usdKes.ago} bar önce.</p>` : '') :
     [['BTC', r.btcKes], ['ETH', r.ethKes]].filter(z => z[1]).map(([n, e]) => `<p class="note">${n} paritesinde son kesişme: ${e.tip === 'yesil' ? 'yeşil' : 'turuncu'}, ${e.ago} bar önce.</p>`).join('');
   const stats = DATA[M].stats || {}, stTxt = r.sig.map(k => { const s = stats[k]; const g = s && (s.g30 || s.g10); return g ? `<li>${esc(SIG[k][0])}: ${s.g30 ? '30' : '10'} günde ort. ${pct(g.ort)}, kazanma %${g.kaz} (${g.n} sinyal)</li>` : ''; }).join('');
-  $('#kart').innerHTML = `<div class="hero"><div class="row1"><div><div class="eyebrow">${cfg.ad}${r.grp ? ' · ' + GRP[r.grp] : ''} · SAR</div><div class="nm">${star(r.k)} ${esc(r.k)}</div>${r.ad ? `<div class="mut" style="font-size:13px;margin:-2px 0 6px">${esc(r.ad)}</div>` : ''}<span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]} · puan ${r.puan > 0 ? '+' : ''}${r.puan}</span></div></div>
+  $('#kart').innerHTML = `<div class="hero"><div class="row1"><div><div class="eyebrow">${cfg.ad}${r.grp ? ' · ' + GRP[r.grp] : ''}${M === 'kripto' ? ' · ' + ({ s: 'Spot', sv: 'Spot + Vadeli', v: 'Yalnız vadeli (fiyat: Gate.io)' })[pzOf(r)] : ''} · SAR</div><div class="nm">${star(r.k)} ${esc(r.k)}</div>${r.ad ? `<div class="mut" style="font-size:13px;margin:-2px 0 6px">${esc(r.ad)}</div>` : ''}<span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]} · puan ${r.puan > 0 ? '+' : ''}${r.puan}</span></div></div>
      <div class="row2"><div class="price num">${fmt(P)}</div><div class="num ${sgn(r.chg)}">${pct(r.chg)}</div></div><div class="sigs">${ORDER.filter(k => r.sig.includes(k)).map(k => `<button class="sg ${SIG[k][1]}" data-info="${k}">${esc(SIG[k][0])} ⓘ</button>`).join('')}</div></div>
    ${notPanel(r)}
    ${basit(r)}
@@ -862,6 +872,7 @@ $('#list').onclick = e => { const f = e.target.closest('[data-fav]'); if (f) { t
 $('#ozet').onclick = e => { const c = e.target.closest('[data-oz]'); if (!c) return; const r = DATA[M].piyasaOzet[c.dataset.oz]; openCard(c.dataset.oz, { ...r, k: c.dataset.oz.replace('USDT', '') }); };
 $('#kart').onclick = e => { const f = e.target.closest('[data-fav]'); if (f) { togFav(f.dataset.fav); f.classList.toggle('on', isFav(f.dataset.fav)); f.textContent = isFav(f.dataset.fav) ? '★' : '☆'; return; } const b = e.target.closest('[data-info]'); if (b) { const s = SIG[b.dataset.info]; sheet('Sinyal', s[0], `<div class="sh-sec"><p>${esc(s[2])}</p></div>`); } };
 $('#chips').onclick = e => { if (e.target.closest('[data-cnone]')) { ST[M].chips = []; LS.set('chips_' + M, []); shown = 60; drawChips(); drawList(); return; } const b = e.target.closest('[data-c]'); if (!b) return; const s = ST[M], k = b.dataset.c; s.chips = s.chips.includes(k) ? s.chips.filter(x => x !== k) : [...s.chips, k]; LS.set('chips_' + M, s.chips); shown = 60; drawChips(); drawList(); };
+$('#pz').onclick = e => { const b = e.target.closest('[data-pz]'); if (!b) return; ST.kripto.pz = b.dataset.pz; LS.set('pz', b.dataset.pz); shown = 60; drawChips(); drawList(); };
 $('#durum').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; ST[M].durum = b.dataset.d; shown = 60; drawChips(); drawList(); };
 $('#dongu').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; ST.borsa.dongu = b.dataset.g; LS.set('dongu', b.dataset.g); applyProfile(); drawChips(); drawList(); };
 for (const [id, key, conv] of [['#lrc-tf', 'lt', x => x], ['#lrc-band', 'lb', x => x], ['#lrc-yon', 'ly', x => x], ['#lrc-pct', 'lp', x => (x === 'null' ? null : +x)]])
