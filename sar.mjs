@@ -220,7 +220,9 @@ async function runKripto() {
   }
   // Vadeli: spotta da olanlar işaretlenir; yalnız vadelide olanlar Gate.io mumlarıyla eklenir
   const fut = opt('list') ? [] : await futList(), spotSet = new Set(list), futOf = new Set(), futOnly = [];
-  for (const f of fut) { const b = f.replace(/USDT$/, ''), [b2] = stripK(b); if (spotSet.has(f)) futOf.add(f); else if (spotSet.has(b2 + 'USDT')) futOf.add(b2 + 'USDT'); else if (!bad.test(f)) futOnly.push(f); }
+  // Binance vadelide hisse/emtia/ETF kontratları da var (AAPL, XAU, TSLA…): yalnız vadeli olanlardan sadece CoinGecko kripto listesinde (data/arz.json) bulunanlar alınır
+  let cg = null; try { cg = JSON.parse(readFileSync('data/arz.json', 'utf8')).coins; } catch (e) {}
+  for (const f of fut) { const b = f.replace(/USDT$/, ''), [b2] = stripK(b); if (spotSet.has(f)) futOf.add(f); else if (spotSet.has(b2 + 'USDT')) futOf.add(b2 + 'USDT'); else if (!bad.test(f) && (!cg || cg[b2] || cg[b])) futOnly.push(f); }
   console.log('spot', list.length, '· spot+vadeli', futOf.size, '· yalnız vadeli', futOnly.length);
   const btc = await bnDaily('BTCUSDT'), eth = await bnDaily('ETHUSDT');
   const piyasa = {}; for (const [k, d] of [['BTCUSDT', btc], ['ETHUSDT', eth]]) if (d) { const a = analyze(d, cfg); piyasa[k] = { ...compact(a, cfg), ...signals(a, cfg) }; }

@@ -699,7 +699,7 @@ function drawChips() {
   $('#pz-box').hidden = M !== 'kripto';
   if (M === 'kripto') { const has = rows().some(r => r.pz), n = z => rows().filter(r => pzOk(r, z)).length;
     $('#pz').innerHTML = ['hepsi', 'spot', 'vadeli', 'yv'].map(z => `<button class="chip" data-pz="${z}" aria-pressed="${s.pz === z}">${PZN[z]} <span class="mut">${has || z === 'hepsi' || z === 'spot' ? n(z) : '–'}</span></button>`).join('');
-    $('#pz-note').textContent = has ? 'Spot: Binance spotta işlem görenler. Vadeli: Binance USDT vadelide (perpetual) olanlar. Yalnız vadeli: spotta olmayanlar; bunların grafiği Gate.io vadeli fiyatından.' : 'Vadeli coin listesi bir sonraki SAR veri güncellemesiyle gelecek.'; }
+    $('#pz-note').textContent = has ? 'Spot: Binance spotta işlem görenler. Vadeli: Binance USDT vadelide (perpetual) olanlar. Yalnız vadeli: spotta olmayanlar; bunların grafiği Gate.io vadeli fiyatından. Vadelideki hisse, emtia ve ETF kontratları (AAPL, XAU…) dahil değil.' : 'Vadeli coin listesi bir sonraki SAR veri güncellemesiyle gelecek.'; }
   if (M === 'makro') { const cnt = g => g === 'hepsi' ? rows().length : rows().filter(r => r.grp === g).length; $('#grp').innerHTML = Object.keys(GRP).map(g => `<button class="chip" data-gr="${g}" aria-pressed="${ST.makro.grp === g}">${GRP[g]} <span class="mut">${cnt(g)}</span></button>`).join(''); }
   if (M === 'borsa') {
     $('#dongu').innerHTML = ['A', '3A', '6A'].map(t => `<button class="chip" data-g="${t}" aria-pressed="${ST.borsa.dongu === t}">${TFN[t]}</button>`).join('');
