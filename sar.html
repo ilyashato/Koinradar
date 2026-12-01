@@ -161,6 +161,9 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
 .fbar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 .pzt{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink2);vertical-align:2px}
 .lnk{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
+
+.fdet{margin-top:6px} .fdet>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;background:var(--panel)} .fdet>summary::-webkit-details-marker{display:none}
+.fdet>summary .fc{color:var(--mute);font-weight:600;font-size:13px} .fdet>summary::after{content:"Aç ▾";margin-left:auto;color:var(--accent);font-size:13px} .fdet[open]>summary::after{content:"Kapat ▴"} .fdet[open]>summary{margin-bottom:12px}
 </style></head>
 <body>
 <div class="wrap">
@@ -168,7 +171,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
     <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16213f"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="hft"><span class="hfw"><b>hato</b>financial</span><span class="hfs">kişisel piyasa radarı</span></span>
   </a>
-  <nav class="mkt" aria-label="Piyasa"><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa Teknik</a><a href="temel.html" data-m="temel">Borsa Temel</a><a href="sar.html" data-m="sar" aria-current="page">SAR Radar</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
+  <nav class="mkt" aria-label="Piyasa"><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar" aria-current="page">SAR</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
   <div class="top"><h1>SAR Radar</h1><div class="status" id="status">Veri yükleniyor…</div></div>
 
   <div class="seg" role="tablist" aria-label="Piyasa seçimi">
@@ -194,6 +197,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
     <div class="panel" id="scalp" hidden></div>
     <div class="panel">
       <div class="fbar" id="fbar"></div>
+      <details class="fdet" id="fdet"><summary>Filtreler <span class="fc" id="fcnt"></span></summary>
       <div id="pz-box" hidden><p class="ph">Piyasa <b>türü</b></p><div class="chips" id="pz"></div><p class="note" id="pz-note" style="margin:6px 0 10px"></p></div>
       <div id="grp-box" hidden><p class="ph">Makro <b>grubu</b></p><div class="chips" id="grp"></div><p class="ph" style="margin-top:14px"></p></div>
       <p class="ph">SAR <b>filtreleri</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· seçtiklerinin hepsi aynı anda; “Herhangi biri” gruptan en az biriyle eşleşir</span></p>
@@ -213,6 +217,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
         <div class="chips" id="dongu"></div>
         <p class="note" id="dongu-note"></p>
       </div>
+      </details>
       <div class="sortrow" style="margin-top:12px">
         <select id="sort" aria-label="Sıralama">
           <option value="puan">Sırala: SAR puanı</option>
@@ -672,6 +677,7 @@ function aktifFiltre() {
 }
 function drawFbar() {
   const L = aktifFiltre(), el = $('#fbar'); el.classList.toggle('on', !!L.length);
+  $('#fcnt').textContent = L.length ? `· ${L.length} açık` : '· kapalıyken tüm liste';
   el.innerHTML = L.length ? `<span class="ft"><b>${L.length} filtre açık:</b> ${L.map(esc).join(' · ')}</span><button type="button" data-clearall="1">✕ Hepsini temizle</button>` : `<span class="ft">Filtre yok: tüm liste gösteriliyor. Aşağıdan seçerek daralt.</span>`;
 }
 function clearAll() { LF.p = null; LS.set('lrcf', LF); ST[M].chips = []; ST[M].durum = 'hepsi'; if (M === 'makro') ST.makro.grp = 'hepsi'; if (M === 'kripto') { ST.kripto.pz = 'hepsi'; LS.set('pz', 'hepsi'); } LS.set('chips_' + M, []); $('#q').value = ''; shown = 60; drawChips(); drawList(); }
@@ -879,6 +885,7 @@ for (const [id, key, conv] of [['#lrc-tf', 'lt', x => x], ['#lrc-band', 'lb', x 
   $(id).onclick = e => { const b = e.target.closest('[data-' + key + ']'); if (!b) return; const f = { lt: 'tf', lb: 'band', ly: 'yon', lp: 'p' }[key]; LF[f] = conv(b.dataset[key]); LS.set('lrcf', LF); shown = 60; drawChips(); drawList(); };
 $('#sort').onchange = e => { ST[M].sort = e.target.value; drawList(); };
 $('#clear').onclick = clearAll;
+{ const d = $('#fdet'); d.open = LS.get('fdet', false); d.addEventListener('toggle', () => LS.set('fdet', d.open)); }
 $('#fbar').onclick = e => { if (e.target.closest('[data-clearall]')) clearAll(); };
 $('#q').oninput = () => { shown = 60; drawList(); drawFbar(); };
 $('#more').onclick = () => { shown += 60; drawList(); };
@@ -918,7 +925,7 @@ async function setM(m) {
 
 fetch('/api/login', { method: 'OPTIONS' }).then(r => { if (r.status !== 404 && r.status !== 503) $('#logout').hidden = false; }).catch(() => {});
 $('#logout').addEventListener('click', e => { e.preventDefault(); fetch('/api/logout').finally(() => { location.href = '/login.html'; }); });
-setM(M);
+{ const u = new URLSearchParams(location.search), um = u.get('m'), uk = u.get('k'); if (MK[um]) M = um; setM(M).then(() => { if (uk && rows().some(r => r.k === uk)) openCard(uk); }); }
 
 /*SAR-GOMULU-BASLA*/
 // SAR Radar motoru — ULUDAĞ SAR, Linear TSI ve BIST LRC KESISME TARAMA Pine kodlarının birebir JS karşılığı.
