@@ -14,3 +14,10 @@
 
 ## Zaman dilimi seçimi (29 Kas)
 - Kısa/Orta/Uzun vadenin altında: Hepsi + o vadenin dilimleri. Tek dilim seçilince `ana` ve `lv` o dilim olur; medyan/TSI/LRC en yakın G/H/A'dan. Eşleme Claude'un yorumu. Seçim piyasa+vade başına tarayıcıda saklanır.
+
+## VIX paritesi kuralı (ULUDAĞ, 6 Eyl / 28 Ağu / 1 Ara 2026 paylaşımları)
+- VIX/X paritesinde LRC kesişmesi → X, VIX yükselişinde daha çok düşer ("uzak dur"). Kesişmenin zaman dilimi büyüdükçe etki büyür.
+- Etki: kesişmeden en erken 25, en geç 75 gün sonra; son örnek 68. gün. Örnek: VIX/XAGUSD 13 Mayıs kesişme, gümüş 90'dan ezildi.
+- Beklenti (VIX çıkışında): en çok etkilenen gümüş, platin, Nasdaq, BTC, ETH, gelişmekte olan para birimleri (TL hariç), petrol (savaş kaynaklı değilse); az: altın, BIST; olumlu: DXY ve altın rasyoları.
+- VIX seviyeleri: ~14 temasında tüm SAR'lar üstte → çekim kuvveti, aşırı yükseliş; sonra direnç olur. Haftalık SAR'lar 18–25 ara direnç; aylık ilk SAR 36, son 50; 50–55 aylık/3A/6A ortak direnç, buraya kadar düşenler alım fırsatı.
+- "Öncü parite" adını vermiyor; sitede yok. Gelişmekte olan para birimleri verisi yok (AUD/USD vekil).

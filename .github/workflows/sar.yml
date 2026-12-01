@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'borsa, kripto ya da boş (ikisi)'
+        description: 'borsa, kripto, makro ya da boş (hepsi)'
         default: ''
   schedule:
     - cron: '50 15 * * *'
@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: 20
       - name: Veriyi çek ve analiz et
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
         run: |
           ONLY="${{ github.event.inputs.only }}"
           if [ "${{ github.event.schedule }}" = "20 0 * * *" ]; then ONLY=kripto; fi
@@ -33,7 +36,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          git add data/sar_*.json
+          git add data/sar_*.json data/vix_durum.json 2>/dev/null || git add data/sar_*.json
           git commit -m "SAR veri güncellendi: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "değişiklik yok"
           git pull --rebase origin ${GITHUB_REF_NAME} || true
           git push

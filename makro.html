@@ -68,6 +68,11 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--panel)}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.uy{margin:0 0 12px;border-left:4px solid var(--warn)} .uy.ok{border-left-color:var(--good)}
+.uy ul{margin:0;padding-left:0;list-style:none} .uy li{padding:7px 0;border-top:1px solid var(--line2);font-size:13.5px;line-height:1.45} .uy li:first-child{border-top:0}
+.uy li b{color:var(--ink)} .uy .t{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.t-k{background:var(--bad-soft);color:var(--bad)} .t-s{background:var(--warn-soft);color:var(--warn)} .t-b{background:var(--line2);color:var(--ink2)} .t-p{background:var(--good-soft);color:var(--good)}
+.vx .px .st{font-family:var(--f-num);font-size:12.5px;white-space:nowrap} .vx .px .st span,.vx .px .st i{display:inline;font-style:normal} .vx .px .st i{color:var(--mute)}
 .foot{font-size:12px;color:var(--mute);margin-top:18px;line-height:1.5}
 @media (max-width:380px){.det{padding-left:14px}.ic{width:34px;height:34px;font-size:12px}.r{grid-template-columns:34px 1fr auto;gap:10px}}
 </style></head>
@@ -82,6 +87,7 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1
   <div class="tools" role="group" aria-label="Görünüm">
     <button class="chip" id="hepsiac" aria-pressed="false">Tümünü aç</button><button class="chip" id="hepsikapa" aria-pressed="false">Tümünü kapat</button>
   </div>
+  <div class="panel uy" id="uyari" hidden></div>
   <div class="feed" id="feed"></div>
   <div class="panel" id="ozet"></div>
   <p class="foot">Fiyatlar: Yahoo Finance (yaklaşık 15 dk gecikmeli), kripto Binance (anlık). SAR durumu günlük kapanışa göre, SAR Radar verisinden. Kişisel proje, yatırım tavsiyesi değildir.</p>
@@ -448,7 +454,7 @@ const IC = { BTC: ['₿', '#f2a900'], ETH: ['Ξ', '#627eea'], BNB: ['B', '#d9a51
   ALTINGUMUS: ['A/G', '#9a8a4f'], BTCALTIN: ['₿/A', '#c48a10'], SP500ALTIN: ['S/A', '#7a5a2a'], XU100ALTIN: ['X/A', '#8a4a2a'] };
 const ADX = Object.fromEntries(BN);
 const Q = {}; // k → {p, ch, chp, h, l, w5, src, t}
-let SAR = {}, SARK = {}, sarT = null;
+let SAR = {}, SARK = {}, sarT = null, VX = null;
 const kapali = new Set(LS.get('kapali', []));
 let acik = null;
 const dec = (v, k) => { const a = Math.abs(v); return a >= 1e4 ? 1 : a >= 10 && !/^US/.test(k) ? 2 : a >= 1 ? (/^US|ALTINGUMUS|XU100ALTIN|SP500ALTIN|BTCALTIN/.test(k) ? 3 : 4) : a >= 0.01 ? 5 : 7; };
@@ -477,8 +483,46 @@ function det(k) {
       <div><small>Kaynak</small><span>${q.src === 'bn' ? 'Binance, anlık' : q.src === 'y' ? 'Yahoo, ~15 dk' : 'Günlük kapanış'}</span></div></div>
     <div class="lnks">${sk ? `<a class="lnk" href="sar.html?m=${m}&k=${encodeURIComponent(sk)}">SAR Radar'da aç →</a>` : '<a class="lnk" href="borsa.html">Borsa Radarı →</a>'}${m === 'kripto' ? `<a class="lnk" href="kripto.html">Coin Radarı →</a>` : ''}</div></div>`;
 }
+// ---- VIX/enstrüman paritesi (ULUDAĞ kuralı): VIX/X'te LRC kesişmesi → X VIX'e ezilebilir; etki en erken 25, en geç 75 gün sonra ----
+const BEK = { neg: ['En çok etkilenir', 't-k'], az: ['Az etkilenir', 't-b'], poz: ['VIX çıkışında olumlu', 't-p'], '-': ['', ''] };
+const VAD = { GUMUS: 'Gümüş', PLATIN: 'Platin', NASDAQ100: 'Nasdaq 100', ETH: 'Ethereum', BTC: 'Bitcoin', WTI: 'WTI petrol', BRENT: 'Brent petrol', AUDUSD: 'Avustralya doları', SP500: 'S&P 500', DOW: 'Dow Jones', DAX: 'DAX', NIKKEI: 'Nikkei', BAKIR: 'Bakır', PALADYUM: 'Paladyum', EURUSD: 'Euro/Dolar', GBPUSD: 'Sterlin/Dolar', ALTIN: 'Altın', BIST100USD: 'BIST 100 ($)', DXY: 'Dolar endeksi', ALTINGUMUS: 'Altın/Gümüş', BAKIRALTIN: 'Bakır/Altın', USDJPY: 'Dolar/Yen' };
+function vxDurum(r) { // en güçlü güncel durum
+  const g = r.G && r.G.kes, h = r.H && r.H.kes, hg = h ? h.ago * 7 : 1e9;
+  if (h && hg <= 75) return { lv: 3, txt: `Haftalık kesişme ${h.ago} hafta önce`, tf: 'H', gun: hg };
+  if (g && g.ago <= 75) return { lv: g.ago >= 25 ? 2 : 1, txt: `Günlük kesişme ${g.ago} gün önce`, tf: 'G', gun: g.ago };
+  return { lv: 0, txt: 'Yakın kesişme yok', gun: null };
+}
+const pencere = d => d.gun == null ? '' : d.gun < 25 ? `etki penceresine ~${25 - d.gun} gün var` : d.gun <= 75 ? `etki penceresinde (${d.gun}. gün; son örnek 68. günde başladı)` : 'pencere geçti';
+function drawUyari() {
+  const el = $('#uyari'); if (!VX || !VX.rows) { el.hidden = true; return; }
+  const L = [], vix = SAR.VIX ? { ...SAR.VIX, price: (Q.VIX && Q.VIX.p) || SAR.VIX.price } : null;
+  for (const r of VX.rows) { const d = vxDurum(r); if (!d.lv) continue; const ad = VAD[r.k] || r.k, b = BEK[r.bek] || BEK['-'];
+    L.push([d.lv, `<li><span class="t ${d.lv === 3 ? 't-k' : d.lv === 2 ? 't-k' : 't-s'}">${d.lv === 3 ? 'Haftalık' : d.lv === 2 ? 'Pencerede' : 'Yaklaşıyor'}</span><b>VIX/${esc(ad)}</b>: ${d.txt}, ${pencere(d)}. ${r.bek === 'poz' ? 'VIX çıkışında olumlu beklenen bir varlık; kesişme burada ters okunur.' : `${esc(ad)} için uzak dur / dikkat.`}${b[0] ? ` <span class="t ${b[1]}">${b[0]}</span>` : ''}</li>`]); }
+  if (vix) { const p = vix.price, sar = (vix.tf && vix.tf.A && vix.tf.A.s && vix.tf.A.s.slow) ? vix.tf.A.s.slow.v : null;
+    if (p <= 15) L.push([2, `<li><span class="t t-s">VIX ${fmt(p, 'VIX')}</span>14–15 bölgesinde: tüm SAR'lar üstte toplanır, birlikte çekim kuvveti uygular → VIX'te sert yükseliş riski (risk varlıkları için olumsuz). Sonrasında SAR'lar direnç olur.</li>`]);
+    else if (p >= 50) L.push([2, `<li><span class="t t-p">VIX ${fmt(p, 'VIX')}</span>50–55 ortak direnç bölgesi (aylık, 3 aylık, 6 aylık SAR). Bu bölgeye kadar düşen varlıklar alım fırsatı olabilir.</li>`]);
+    else if (p >= 18 && p <= 25) L.push([1, `<li><span class="t t-b">VIX ${fmt(p, 'VIX')}</span>18–25 arası haftalık SAR'lar ara direnç; bunlar aşılırsa aylık SAR'lara (${sar ? '~' + fmt(sar, 'VIX') : '≈36–50'}) bakılır.</li>`]);
+    else L.push([0, `<li><span class="t t-b">VIX ${fmt(p, 'VIX')}</span>${sar ? `Aylık SAR ~${fmt(sar, 'VIX')}. ` : ''}Seviye uyarısı yok.</li>`]); }
+  L.sort((a, b) => b[0] - a[0]); const n = L.filter(x => x[0] >= 1).length;
+  el.hidden = false; el.classList.toggle('ok', !n);
+  el.innerHTML = `<p class="ph">VIX <b>uyarıları</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ${n ? n + ' uyarı' : 'şu an uyarı yok'} · ${sarT ? sarT.toLocaleDateString('tr-TR') : ''}</span></p><ul>${L.map(x => x[1]).join('')}</ul>
+    <p class="note">Kural (ULUDAĞ, Eyl–Ara 2026): VIX/enstrüman paritesinde LRC kesişmesi varsa o enstrüman VIX yükselişinde daha çok düşer; kesişmenin zaman dilimi büyüdükçe etki büyür; etki en erken 25, en geç 75 gün sonra başlar. Yeni uyarılar Telegram'a da gider.</p>`;
+}
+function vxRow(r) {
+  const d = vxDurum(r), ad = VAD[r.k] || r.k, b = BEK[r.bek] || BEK['-'], g = r.G && r.G.kes, h = r.H && r.H.kes, k = 'VIX_' + r.k, prev = acik === k;
+  const st = (x, u) => x ? `<span class="${x.ago <= (u === 'g' ? 75 : 11) ? 'neg' : ''}">${x.ago}${u}</span>` : '<i>yok</i>';
+  return `<button class="r vx" data-k="${k}" aria-expanded="${prev}"><span class="ic" style="background:${d.lv >= 2 ? 'var(--bad)' : d.lv ? 'var(--warn)' : '#6b4fb8'};font-size:11px">VIX/</span>
+    <span class="nm"><b>${esc(ad)}</b><span>${b[0] || 'VIX/' + esc(r.k)}${b[0] ? '' : ''}</span></span>
+    <span class="px"><b class="num" style="font-size:14px">${(+r.oran).toLocaleString('tr-TR', { maximumSignificantDigits: 4 })}</b><span class="st">G ${st(g, 'g')} · H ${st(h, 'h')}</span></span></button>${prev ? `<div class="det"><div><b>${d.txt}</b>${d.gun != null ? ' · ' + pencere(d) : ''}.</div>
+    <div class="g"><div><small>Günlük LRC</small>${g ? `${g.tip === 'yesil' ? 'Yeşil' : 'Turuncu'} kesişme, ${g.ago} gün önce${g.teyit ? ' (teyitli)' : ''}` : 'Son 160 günde yok'}</div><div><small>Haftalık LRC</small>${h ? `${h.tip === 'yesil' ? 'Yeşil' : 'Turuncu'} kesişme, ${h.ago} hafta önce` : 'Yok'}</div>
+    <div><small>Beklenti (VIX çıkışında)</small>${b[0] || 'Belirtilmemiş'}</div></div>
+    <div class="mut" style="font-size:12.5px">VIX/${esc(ad)} = VIX ÷ ${esc(ad)}. Kesişme varsa ${esc(ad)} VIX'e ezilebilir, uzak durulur. Sayılar kesişmeden bu yana geçen bar (g = işlem günü, h = hafta).</div></div>` : ''}`;
+}
 function draw() {
-  $('#feed').innerHTML = SEC.map(([id, ad, ks]) => {
+  const vxs = VX && VX.rows && VX.rows.length ? (() => { const rs = [...VX.rows].sort((a, b) => vxDurum(b).lv - vxDurum(a).lv || (a.bek === 'neg' ? -1 : 0) - (b.bek === 'neg' ? -1 : 0)), n = rs.filter(r => vxDurum(r).lv).length, kap = kapali.has('vix');
+    return `<section class="sec${kap ? ' kapali' : ''}" data-s="vix"><button class="sh" data-sh="vix" aria-expanded="${!kap}"><span class="ar">▼</span>VIX paritelerine göre<span class="c">${n ? `<span class="neg">⚠ ${n} kesişme</span>` : 'kesişme yok'}</span></button><div class="rows">${rs.map(vxRow).join('')}</div></section>`; })() : '';
+  drawUyari();
+  $('#feed').innerHTML = vxs + SEC.map(([id, ad, ks]) => {
     const up = ks.filter(k => (Q[k] || {}).chp > 0).length, dn = ks.filter(k => (Q[k] || {}).chp < 0).length, kap = kapali.has(id);
     return `<section class="sec${kap ? ' kapali' : ''}" data-s="${id}"><button class="sh" data-sh="${id}" aria-expanded="${!kap}"><span class="ar">▼</span>${esc(ad)}<span class="c"><span class="pos">▲${up}</span> <span class="neg">▼${dn}</span></span></button>
       <div class="rows">${ks.map(row).join('')}</div></section>`;
@@ -496,7 +540,7 @@ function drawOzet() {
 }
 // ---- veri ----
 async function loadSar() {
-  try { const j = await (await fetch('data/sar_makro.json', { cache: 'no-cache' })).json(); sarT = new Date(j.generated);
+  try { const j = await (await fetch('data/sar_makro.json', { cache: 'no-cache' })).json(); sarT = new Date(j.generated); VX = j.vix || null;
     for (const r of j.rows) { SAR[r.k] = r; if (!Q[r.k] && r.price) Q[r.k] = { p: r.price, chp: r.chg, ch: r.price - r.price / (1 + (r.chg || 0) / 100), src: 'sar' }; }
     if (SAR.BTC) Q.BTC ||= { ...Q.BTC };
   } catch (e) {}
@@ -534,7 +578,7 @@ $('#feed').addEventListener('click', e => {
   const r = e.target.closest('.r'); if (!r) return; acik = acik === r.dataset.k ? null : r.dataset.k; draw();
 });
 $('#hepsiac').onclick = () => { kapali.clear(); LS.set('kapali', []); draw(); };
-$('#hepsikapa').onclick = () => { SEC.forEach(s => kapali.add(s[0])); LS.set('kapali', [...kapali]); draw(); };
+$('#hepsikapa').onclick = () => { SEC.forEach(s => kapali.add(s[0])); kapali.add('vix'); LS.set('kapali', [...kapali]); draw(); };
 $('#yenile').onclick = refresh;
 fetch('/api/login', { method: 'OPTIONS' }).then(r => { if (r.status !== 404 && r.status !== 503) $('#logout').hidden = false; }).catch(() => {});
 $('#logout').addEventListener('click', e => { e.preventDefault(); fetch('/api/logout').finally(() => { location.href = '/login.html'; }); });

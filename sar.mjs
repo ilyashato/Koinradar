@@ -250,7 +250,46 @@ async function runMakro() {
     const a = compact(analyze(d, cfg), cfg); rows.push({ k, ad, grp, def, ...a, ...signals(a, cfg) });
   }
   const oz = {}; for (const r of rows) if (['DXY', 'US10Y', 'ALTIN'].includes(r.k)) oz[r.k] = r;
-  return { kind: 'sar', piyasa: 'makro', generated: Date.now(), piyasaOzet: oz, rows };
+  return { kind: 'sar', piyasa: 'makro', generated: Date.now(), piyasaOzet: oz, rows, vix: vixBlock(S) };
+}
+
+// VIX/enstrüman paritesi (ULUDAĞ, Eyl–Ara 2026 paylaşımları): VIX/X paritesinde LRC kesişmesi varsa X'in VIX'e ezilme riski artar.
+// Kesişmenin zaman dilimi ne kadar büyükse etki o kadar büyük; etki en erken 25, en geç 75 gün sonra (son örnek 68).
+// bek: paylaşımdaki beklenti — neg: en çok etkilenir, az: az etkilenir, poz: VIX çıkışında olumlu.
+const VIXT = [['GUMUS', 'neg'], ['PLATIN', 'neg'], ['NASDAQ100', 'neg'], ['ETH', 'neg'], ['BTC', 'neg'], ['WTI', 'neg'], ['BRENT', 'neg'], ['AUDUSD', 'neg'],
+  ['SP500', '-'], ['DOW', '-'], ['DAX', '-'], ['NIKKEI', '-'], ['BAKIR', '-'], ['PALADYUM', '-'], ['EURUSD', '-'], ['GBPUSD', '-'],
+  ['ALTIN', 'az'], ['BIST100USD', 'az'], ['DXY', 'poz'], ['ALTINGUMUS', 'poz'], ['BAKIRALTIN', '-'], ['USDJPY', '-']];
+const VADI = { GUMUS: 'Gümüş', PLATIN: 'Platin', NASDAQ100: 'Nasdaq 100', ETH: 'Ethereum', BTC: 'Bitcoin', WTI: 'WTI petrol', BRENT: 'Brent', AUDUSD: 'AUD/USD', SP500: 'S&P 500', DOW: 'Dow', DAX: 'DAX', NIKKEI: 'Nikkei', BAKIR: 'Bakır', PALADYUM: 'Paladyum', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', ALTIN: 'Altın', BIST100USD: 'BIST 100 ($)', DXY: 'DXY', ALTINGUMUS: 'Altın/Gümüş', BAKIRALTIN: 'Bakır/Altın', USDJPY: 'USD/JPY' };
+// Telegram: yeni VIX/X kesişmesi ve 25. gün (etki penceresi başlangıcı). Durum data/vix_durum.json'da; TG_TOKEN/TG_CHAT yoksa yalnız durumu yazar.
+async function vixNotify(j) {
+  const f = 'data/vix_durum.json', st = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : { goruldu: {} }, ilk = !Object.keys(st.goruldu).length, day = Math.floor(Date.now() / 864e5), L = [];
+  for (const r of j.vix.rows) for (const [tf, X, ad, bar] of [['G', r.G, 'günlük', 'gün'], ['H', r.H, 'haftalık', 'hafta']]) {
+    const e = X && X.kes; if (!e) continue; const gun = tf === 'G' ? e.ago : e.ago * 7, key = `${r.k}:${tf}:${day - gun}`, ad2 = VADI[r.k] || r.k;
+    const pencere = tf === 'G' ? e.ago >= 25 && e.ago <= 75 : gun <= 75;
+    if (!st.goruldu[key] && gun <= 75) { st.goruldu[key] = { yeni: day }; if (!ilk) L.push(`⚠️ VIX/${ad2} ${ad} kesişme (${e.ago} ${bar} önce${e.teyit ? ', teyitli' : ''}) → ${ad2} için VIX baskısı riski. Etki penceresi: kesişmeden 25–75 gün sonra.`); }
+    if (tf === 'G' && pencere && st.goruldu[key] && !st.goruldu[key].p) { st.goruldu[key].p = day; if (!ilk) L.push(`⏳ VIX/${ad2} günlük kesişmenin ${e.ago}. günü: etki penceresine girildi (25–75 gün; son örnek 68. gün).`); }
+  }
+  for (const k of Object.keys(st.goruldu)) if (day - +k.split(':')[2] > 200) delete st.goruldu[k];
+  const vx = j.rows.find(r => r.k === 'VIX'), seviye = vx ? (vx.price <= 15 ? 'dusuk' : vx.price >= 50 ? 'yuksek' : 'orta') : null;
+  if (vx && st.seviye && seviye !== st.seviye && seviye !== 'orta') L.push(seviye === 'dusuk' ? `🔔 VIX ${vx.price} — 14–15 bölgesi: SAR'lar üstte toplanıyor, çekim kuvveti → VIX'te sert yükseliş riski (risk varlıkları için olumsuz).` : `🔔 VIX ${vx.price} — 50–55 ortak direnç bölgesi: buraya kadar düşenler alım fırsatı olabilir (ULUDAĞ yorumu).`);
+  if (seviye) st.seviye = seviye;
+  writeFileSync(f, JSON.stringify(st));
+  const tok = process.env.TG_TOKEN, chat = process.env.TG_CHAT;
+  if (ilk) console.log('vix: ilk çalışma, durum kaydedildi (mesaj yok)');
+  if (!L.length || !tok || !chat) { console.log('vix uyarı:', L.length); return; }
+  const msg = `📉 VIX parite uyarıları\n\n${L.join('\n\n')}\n\nhatofinancial.netlify.app/makro.html · Kişisel proje, yatırım tavsiyesi değildir.`;
+  try { await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: msg, disable_web_page_preview: true }) }); console.log('vix telegram gönderildi', L.length); } catch (e) { console.warn('telegram hata', e.message); }
+}
+function vixBlock(S) {
+  const vix = S['^VIX']; if (!vix) return null; const out = [];
+  const son = L => { if (!L || L.yok) return null; const e = (L.kesisme || []).at(-1); return { konum: L.konum, kes: e ? { tip: e.tip, ago: e.ago, teyit: !!e.teyit } : null }; };
+  for (const [k, bek] of VIXT) {
+    const m = MAKRO.find(x => x[0] === k); if (!m) continue; const d = makroBuild(m[3], S); if (!d || d.c.length < 320) continue;
+    const r = ratio(vix, d); if (r.c.length < 320) continue;
+    let G = null, H = null; try { G = son(lrc(r)); } catch (e) {} try { H = son(lrc(resample(r, 'H'))); } catch (e) {}
+    out.push({ k, ad: m[1], bek, oran: +r.c.at(-1).toPrecision(4), G, H });
+  }
+  return { generated: Date.now(), rows: out };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -264,6 +303,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (!j.rows.length) { console.error(m + ': veri gelmedi, dosya değiştirilmedi'); continue; }
       if (!opt('list')) j.stats = logUpdate(log, m, j.rows, day);
       writeFileSync(`data/sar_${m}.json`, JSON.stringify(j));
+      if (m === 'makro' && j.vix && !opt('list')) await vixNotify(j);
       console.log(m, j.rows.length, 'satır');
     } catch (e) { console.error(m + ' hata:', e.message); }
   }
