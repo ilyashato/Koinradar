@@ -30,3 +30,11 @@
 1. Fiyat düşüp haftalık SAR'a temas ederse oyalama yapar.
 2. Oyalamada haftalık SAR'lar yaklaşırsa oyalama biter: temas ederse tepki, etmezse yükseliş; iki durumda da yön yukarı (tek SAR kalsa bile yeter). Süre bir hafta.
 - Sitede: `h_oyalama` (temas ya da %1,5 içinde), `h_yaklasti` (SAR'ın gelecek hafta değeri fiyata ≤%4 ve yükseliyor). Eşikler Claude'un yorumu.
+
+## 68·95·99,7 kuralı (ULUDAĞ, Oca–Ağu 2025)
+- Zirveden düşüş: %68 ilk tepki, %95 asıl alım (en etkili tepki), %99,7+ görmezden gel. Tam rakama odaklanma, 2–3 puan üstü/altı olur.
+- Kesişmeler özellikle %85–95 (bazen %90–95) düşen coinlerde; son kesişme turuncu olmalı; yeşil ile turuncu arasında düzeltme; LRC orta bandı V yapar.
+- Yeni coinler ~1 yıl sonra kurala uyar. Majörlere bakılmaz. Milyon coin yok, sadece Binance. %95 düşenlerin eski zirveye dönme oranı ~%4,7.
+- Hissede: ideal kesişmeden önce %70–85 düzeltme; "zirveden değil, %50 düştükten sonra alırız"; günlük kesişmeler %70+ düşen spekülatif hisselerde.
+- 6 aylık SAR'a temas ≈ %90–95 düşüş (kripto); 6 aylık SAR teması + kesişme → %80–90 yukarı tepki.
+- Sitede: z_kes / z95 / z68 (alım), z_erken / z997 / z_yeni (uzak dur). Eşikler: kripto 65/92/99,7, borsa 50/70/95. "Fiyat hâlâ dipte" = şu anki düşüş en derinin 15 puan içinde. Bunlar Claude'un yorumu.
