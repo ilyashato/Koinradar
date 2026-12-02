@@ -21,3 +21,7 @@
 - Beklenti (VIX çıkışında): en çok etkilenen gümüş, platin, Nasdaq, BTC, ETH, gelişmekte olan para birimleri (TL hariç), petrol (savaş kaynaklı değilse); az: altın, BIST; olumlu: DXY ve altın rasyoları.
 - VIX seviyeleri: ~14 temasında tüm SAR'lar üstte → çekim kuvveti, aşırı yükseliş; sonra direnç olur. Haftalık SAR'lar 18–25 ara direnç; aylık ilk SAR 36, son 50; 50–55 aylık/3A/6A ortak direnç, buraya kadar düşenler alım fırsatı.
 - "Öncü parite" adını vermiyor; sitede yok. Gelişmekte olan para birimleri verisi yok (AUD/USD vekil).
+
+## Kesişme şartları (ULUDAĞ, 27.08.2025 — "başarı oranı %80")
+1. En az iki kesişme olsun. 2. Kesişen bantların yönü yukarı, en kötü yatay. 3. TSI günlük ve haftalıkta yeşil. 4. ETH ve BTC medyan üstünde; altındaysa kesişmeye bakılmaz (örnek: BTC 98 / ETH 3220 altına düşünce 74 bin / 1400'e indi).
+- Sitede: `kes_kural` sinyali ("4 şartlı kesişme", Long onay grubu), kartta şart listesi, kripto özetinde BTC/ETH medyan kapısı. "Son 60 günlük bar / 26 haftalık bar içinde ≥2 kesişme" ve "haftalık medyan" eşlemesi Claude'un yorumu.
