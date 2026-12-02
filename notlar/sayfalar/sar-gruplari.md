@@ -25,3 +25,8 @@
 ## Kesişme şartları (ULUDAĞ, 27.08.2025 — "başarı oranı %80")
 1. En az iki kesişme olsun. 2. Kesişen bantların yönü yukarı, en kötü yatay. 3. TSI günlük ve haftalıkta yeşil. 4. ETH ve BTC medyan üstünde; altındaysa kesişmeye bakılmaz (örnek: BTC 98 / ETH 3220 altına düşünce 74 bin / 1400'e indi).
 - Sitede: `kes_kural` sinyali ("4 şartlı kesişme", Long onay grubu), kartta şart listesi, kripto özetinde BTC/ETH medyan kapısı. "Son 60 günlük bar / 26 haftalık bar içinde ≥2 kesişme" ve "haftalık medyan" eşlemesi Claude'un yorumu.
+
+## Haftalık SAR kuralları (ULUDAĞ, 30.12.2024)
+1. Fiyat düşüp haftalık SAR'a temas ederse oyalama yapar.
+2. Oyalamada haftalık SAR'lar yaklaşırsa oyalama biter: temas ederse tepki, etmezse yükseliş; iki durumda da yön yukarı (tek SAR kalsa bile yeter). Süre bir hafta.
+- Sitede: `h_oyalama` (temas ya da %1,5 içinde), `h_yaklasti` (SAR'ın gelecek hafta değeri fiyata ≤%4 ve yükseliyor). Eşikler Claude'un yorumu.

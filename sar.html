@@ -288,6 +288,8 @@ const SIG = {
   lrc_pahali: ['Haftalık LRC 2 katı (pahalı)', 'neg', 'Fiyat haftalık LRC orta seviyesinin 2 katı üstünde: pahalı/zirve. 3–4 katı balon. Alt bandı sıfırın altına inmiş (sert düşmüş) kanallarda hesaplanmaz.'],
   kes_yesil: ['Yeşil kesişme', '', 'Son 20 barda LRC orta üst çizgisi (yüksekler) orta altın (düşükler) altına indi: mum aralıkları daralıyor, birikim başlangıcı. Sonrasında 1–2 ay ve test düşüşü olabilir.'],
   kes_turuncu: ['Turuncu kesişme', 'pos', 'Son 20 barda orta üst çizgi yeniden orta altın üstüne çıktı: aralık genişliyor, hareket başlıyor. Turuncu yeşilden etkilidir.'],
+  h_oyalama: ['Haftalık SAR’da oyalama', 'pos', 'Fiyat düşüp haftalık SAR’a temas etti (ya da %1,5 yakınında): ULUDAĞ kuralı 1 — haftalık SAR’a temas eden fiyat oyalama yapar.'],
+  h_yaklasti: ['Haftalık SAR yaklaştı: oyalama bitiyor', 'pos', 'Alttaki haftalık SAR yükselerek fiyata %4’ten fazla yaklaştı (gelecek haftanın değeri). ULUDAĞ kuralı 2: oyalamada haftalık SAR’lar yaklaşırsa oyalama biter; temas ederse tepki, etmezse yükseliş — iki durumda da yön yukarı (tek SAR kalsa bile yeter). Süre: yaklaşık bir hafta.'],
   kes_kural: ['4 şartlı kesişme', 'pos', 'ULUDAĞ’ın kesişme şartlarının hepsi var: (1) en az iki kesişme, (2) kesişen bantların yönü yukarı ya da yatay, (3) Linear TSI günlük ve haftalık yeşil, (4) kriptoda BTC ve ETH haftalık medyanın üstünde.'],
   kes_ideal: ['İdeal kesişme', 'pos', 'Yeşil → test düşüşü → turuncu sırası, arada mesafe var ve orta bant yukarı dönmüş (V formasyonu).'],
   kes_risk: ['Riskli kesişme', 'neg', 'Arka arkaya yeşil+turuncu (vur-kaç), çoklu kesişme, yeni oluşan bant, düzeltmesiz hızlı yükseliş ya da kesişmeden sonra %20+ kaçmış fiyat.'],
@@ -296,10 +298,10 @@ const SIG = {
   tsi_yesil: ['Linear TSI yeşil (G+H)', 'pos', 'Günlük ve haftalık Linear TSI yeşil: TSI regresyon eğimi artıyor (momentum hızlanıyor). Kırmızı = yavaşlıyor, yakındaki SAR\'a temas beklenir.'],
   derin: ['Derin düşüş', '', 'Son 300 barın zirvesinden hissede %70+, kriptoda %85+ düşmüş. İdeal kesişme bu tür grafiklerde aranır.'],
 };
-const ORDER = ['kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'aylik_tepki', 'dip6a', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'birlesme', 'igne', 'lrc_alt', 'derin', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'kes_risk', 'lrc_pahali', 'med_alt', 'med_fark', 'med_test', 'cekim_ust', 'cekim_alt', 'lrc_ust', 'h_tukendi'];
+const ORDER = ['h_yaklasti', 'h_oyalama', 'kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'aylik_tepki', 'dip6a', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'birlesme', 'igne', 'lrc_alt', 'derin', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'kes_risk', 'lrc_pahali', 'med_alt', 'med_fark', 'med_test', 'cekim_ust', 'cekim_alt', 'lrc_ust', 'h_tukendi'];
 // Yön bazlı gruplar: Long giriş / Long onay / Kâr al / Short. '@' ile başlayan düğme grubun üyelerinden en az birini arar.
 const GRPS = [
-  ['@giris', '🟢 Long · giriş (dip / destek tepkisi)', ['alt_yana', 'igneli', 'cakisma', 'dip6a', 'aylik_tepki', 'lrc_alt', 'derin', 'birlesme', 'tek', 'igne'], 'Long için ucuz giriş aranan yerler: SAR desteği, destekten tepki, ucuz LRC bölgesi.'],
+  ['@giris', '🟢 Long · giriş (dip / destek tepkisi)', ['h_yaklasti', 'h_oyalama', 'alt_yana', 'igneli', 'cakisma', 'dip6a', 'aylik_tepki', 'lrc_alt', 'derin', 'birlesme', 'tek', 'igne'], 'Long için ucuz giriş aranan yerler: SAR desteği, destekten tepki, ucuz LRC bölgesi.'],
   ['@onay', '🟢 Long · onay (kesişme / momentum)', ['kes_kural', 'kes_teyitli', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'med_ust', 'cekim_ust', 'direnc_asildi'], 'Hareket başlamış: LRC kesişmeleri, TSI yeşil, medyan üstü, direnç aşımı. Geç ama daha güvenli katılım.'],
   ['@kar', '🟡 Kâr al / dikkat', ['lrc_ust', 'lrc_pahali', 'h_tukendi', 'med_fark', 'kes_risk'], 'Yorulma ve pahalı bölge: eldekiler için kâr alma, yeni long için bekleme yeri.'],
   ['@short', '🔴 Short / uzak dur', ['ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt', 'cekim_alt'], 'Zayıflık: direnç SAR\'ı, kaybedilen destek, SAR ve medyan altı. Long için uzak dur, short için aday bölge.']
@@ -460,6 +462,8 @@ function basit(r) {
   const ustA = AL.filter(x => x.tf === 'A' && x.side === 'ust').sort((a, b) => a.v - b.v), bUst = ustA.find(x => x.flatRecent) || ustA[0];
   if (bAlt && bUst) { const yer = (P - bAlt.v) / (bUst.v - bAlt.v) * 100;
     out.push(['Ana bant', `<b>${fmt(bAlt.v)} – ${fmt(bUst.v)}</b> (alt: ${lvName(bAlt)}, üst: ${lvName(bUst)}${bUst.flatRecent ? ', yana atmış' : ''}). Fiyat bandın %${fmt(yer, 0)}'inde. Kural: geniş bant kırılmadıkça yön tartışılmaz; bant içinde fiyat ne çok çıkar ne çok düşer, yatay oyalanır.`]); }
+  if (has('h_yaklasti')) out.push(['Oyalama bitiyor', 'Alttaki haftalık SAR fiyata yaklaştı. Kural: temas ederse tepki, etmezse yükseliş; iki durumda da yön yukarı. Süre yaklaşık bir hafta.']);
+  else if (has('h_oyalama')) out.push(['Haftalık SAR’da oyalama', 'Fiyat haftalık SAR’a temas etti: burada oyalama beklenir. Haftalık SAR’lar yaklaşınca oyalama biter.']);
   if (has('h_tukendi')) out.push(['Ara destek tükendi', 'Bu hafta birden çok haftalık SAR\'a iğnesiz temas edildi. Buradan gelecek tepki ara tepkidir; iyi bir dönüş için fiyatın tükenen seviyelerin üstüne hızla atması gerekir.']);
   if (has('igneli')) out.push(['İğneli temas', 'Destek SAR\'ına iğne atıldı, kapanış üstte kaldı. Tepki uzun sürer ve aynı yere geri dönülmez: olumlu.']);
   { const mo = new Date().getMonth(); const u3 = AL.filter(x => x.tf === '3A' && x.side === 'alt' && !x.flipped).sort((a, b) => b.v - a.v);
@@ -595,7 +599,7 @@ function clustersP(levels, price) {
   }
   return out;
 }
-const POSP = ['kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'dip6a', 'aylik_tepki', 'kes_ideal', 'tsi_yesil'], NEGP = ['h_tukendi', 'lrc_ust', 'med_alt', 'med_fark', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'lrc_pahali', 'kes_risk'];
+const POSP = ['h_yaklasti', 'kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'dip6a', 'aylik_tepki', 'kes_ideal', 'tsi_yesil'], NEGP = ['h_tukendi', 'lrc_ust', 'med_alt', 'med_fark', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'lrc_pahali', 'kes_risk'];
 // ULUDAĞ kesişme şartları (27.08.2025): 1) en az iki kesişme 2) kesişen bantların yönü yukarı, en kötü yatay 3) TSI günlük ve haftalık yeşil
 // 4) ETH ve BTC medyan üstünde (altındaysa kesişmeye bakılmaz). Medyan: haftalık (H).
 function bmMed() { const oz = (DATA.kripto && DATA.kripto.piyasaOzet) || {}, f = k => oz[k] && oz[k].med && oz[k].med.H; return { btc: f('BTCUSDT'), eth: f('ETHUSDT') }; }
@@ -644,6 +648,10 @@ function profSig(r) {
   each(p.ana.filter(t => t !== 'G'), x => { if (x.igneli) s.add('igneli'); });
   { const w = r.tf && r.tf.H; if (w && act.filter(k => w.s[k] && w.s[k].flipped && w.s[k].side === 'ust' && !w.s[k].igneli).length >= 2) s.add('h_tukendi'); }
   { const kk = kesKural(r); if (kk && kk.ok) s.add('kes_kural'); }
+  // ULUDAĞ haftalık SAR kuralları (30.12.2024): 1) düşen fiyat haftalık SAR'a temas ederse oyalar 2) oyalamada haftalık SAR'lar yaklaşırsa oyalama biter, yön yukarı
+  { const w = r.tf && r.tf.H; if (w) { const S2 = ['lin', 'slow'].map(k => w.s[k]).filter(x => x && x.side === 'alt');
+    if (S2.some(x => x.igneli || x.dist >= -1.5)) s.add('h_oyalama');
+    if (S2.some(x => x.next && x.next > x.v && (r.price / x.next - 1) * 100 <= 4)) s.add('h_yaklasti'); } }
   if ((s.has('kes_turuncu') || s.has('kes_ideal')) && s.has('tsi_yesil') && (M === 'makro' || r.sig0.includes('kes_usd') || r.sig0.includes('kes_btc'))) s.add('kes_teyitli');
   { const ck = cekim(r); if (ck && ck.kuvvet === 'güçlü') s.add(ck.side === 'alt' ? 'cekim_alt' : 'cekim_ust'); }
   const MD = r.med && r.med[p.med]; if (MD) { s.add(MD.ust ? 'med_ust' : 'med_alt'); if (Math.abs(MD.fark) >= 10) s.add('med_fark'); if (Math.abs(MD.dist) <= 2) s.add('med_test'); }

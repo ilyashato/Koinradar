@@ -211,7 +211,7 @@ async function runBorsa() {
   return { kind: 'sar', piyasa: 'borsa', generated: Date.now(), piyasaOzet: piyasa, rows };
 }
 async function runKripto() {
-  const cfg = CFG.kripto; let list; const bad = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|PAX|EUR|TRY|GBP|AEUR|USDE|BFUSD|XUSD|USD1|RLUSD|PAXG|WBTC|WBETH)USDT$|(UP|DOWN|BULL|BEAR)USDT$/;
+  const cfg = CFG.kripto; let list; const bad = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|PAX|EUR|EURI|TRY|GBP|AEUR|USDE|USDS|USDD|PYUSD|U|BFUSD|XUSD|USD1|RLUSD|PAXG|WBTC|WBETH)USDT$|(UP|DOWN|BULL|BEAR)USDT$/;
   if (opt('list')) list = String(opt('list')).split(',');
   else {
     const t = await bn('/api/v3/ticker/24hr');
