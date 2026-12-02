@@ -206,9 +206,16 @@ async function runBorsa() {
     let kesUsd = false; if (usd) { const u = lrc(ratio(d, usd)); const k = (u.kesisme || []).at(-1); kesUsd = !!(k && k.ago <= 20); a.usdKes = k || null; }
     const s = signals(a, cfg, { kesUsd });
     if (ok % 50 === 0) console.log('borsa', ok);
-    return { k: kod, ...a, ...s };
+    return { k: kod, zirve: zirveOf(d), ...a, ...s };
   })).filter(Boolean);
   return { kind: 'sar', piyasa: 'borsa', generated: Date.now(), piyasaOzet: piyasa, rows };
+}
+// Zirveden düşüş (ULUDAĞ 68·95·99,7 kuralı): ATH = Binance'teki tüm geçmişin en yükseği; dip = ATH'den sonraki en düşük.
+function zirveOf(d) {
+  let hi = -Infinity, hiI = 0; for (let i = 0; i < d.h.length; i++) if (d.h[i] > hi) { hi = d.h[i]; hiI = i; }
+  let lo = Infinity, loI = hiI; for (let i = hiI; i < d.l.length; i++) if (d.l[i] < lo) { lo = d.l[i]; loI = i; }
+  const c = d.c[d.c.length - 1], r2 = v => +v.toFixed(2), n = d.c.length - 1;
+  return { ath: +hi.toPrecision(6), athT: d.t[hiI], dip: +lo.toPrecision(6), dipT: d.t[loI], dd: r2((1 - c / hi) * 100), mdd: r2((1 - lo / hi) * 100), rb: r2((c / lo - 1) * 100), athAgo: n - hiI, dipAgo: n - loI, ilk: d.t[0] };
 }
 async function runKripto() {
   const cfg = CFG.kripto; let list; const bad = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|PAX|EUR|EURI|TRY|GBP|AEUR|USDE|USDS|USDD|PYUSD|U|BFUSD|XUSD|USD1|RLUSD|PAXG|WBTC|WBETH)USDT$|(UP|DOWN|BULL|BEAR)USDT$/;
@@ -236,7 +243,8 @@ async function runKripto() {
     if (eth && sym !== 'ETHUSDT' && sym !== 'BTCUSDT') { const r = lrc(ratio(d, eth)); a.ethKes = (r.kesisme || []).at(-1) || null; }
     const s = signals(a, cfg, { kesBtc });
     if (ok % 50 === 0) console.log('kripto', ok);
-    return { k: sym.replace(/USDT$/, ''), pz: isFut.has(sym) ? 'v' : futOf.has(sym) ? 'sv' : 's', ...(isFut.has(sym) ? { src: 'gate' } : {}), ...a, ...s };
+    const zirve = zirveOf(d);
+    return { k: sym.replace(/USDT$/, ''), zirve, pz: isFut.has(sym) ? 'v' : futOf.has(sym) ? 'sv' : 's', ...(isFut.has(sym) ? { src: 'gate' } : {}), ...a, ...s };
   })).filter(Boolean);
   return { kind: 'sar', piyasa: 'kripto', generated: Date.now(), piyasaOzet: piyasa, rows };
 }

@@ -160,6 +160,11 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
 .fbar.on{background:color-mix(in srgb,var(--accent) 18%,var(--panel));color:var(--ink)} .fbar .ft{flex:1;min-width:0;line-height:1.4}
 .fbar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 .pzt{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink2);vertical-align:2px}
+.zg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px} .zg div{background:var(--line2);border-radius:9px;padding:7px 9px} .zg small{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em} .zg b{display:block;font-size:15px} .zg span{font-size:12px}
+.zr{position:relative;height:38px;margin:6px 8px 2px} .zbar{position:absolute;left:0;right:0;top:10px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--bad-soft) 0%,var(--bad-soft) 65%,var(--good-soft) 65%,var(--good-soft) 99.7%,var(--line) 99.7%)}
+.zm{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;font-family:var(--f-num);color:var(--ink2)} .zm::before{content:'';position:absolute;left:50%;top:-14px;height:12px;border-left:1px dashed var(--ink2)}
+.zp{position:absolute;top:5px;width:14px;height:20px;border-radius:4px;transform:translateX(-50%);border:2px solid var(--panel)} .znow{background:var(--accent)} .zmdd{background:var(--ink2)}
+.zl{display:flex;gap:14px;font-size:12px;margin-top:8px} .zl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .lnk{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 
 .fdet{margin-top:6px} .fdet>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;background:var(--panel)} .fdet>summary::-webkit-details-marker{display:none}
@@ -212,6 +217,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
       <div class="chips" id="lrc-yon" style="margin-top:6px"></div>
       </div>
       <p class="note" id="lrc-note"></p>
+      <div id="zd-box"><p class="ph" style="margin-top:14px">Zirveden <b>düşüş</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· şu anki fiyat ATH’nin ne kadar altında</span></p><div class="chips" id="zd"></div></div>
       <div id="dongu-box">
         <p class="ph" style="margin-top:14px">SAR <b>döngüsü</b></p>
         <div class="chips" id="dongu"></div>
@@ -225,6 +231,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
           <option value="sup">Sırala: Desteğe en yakın</option>
           <option value="lrc">Sırala: LRC alt banda en yakın</option>
           <option value="lrcd">Sırala: Seçili LRC bandına uzaklık</option>
+          <option value="zd">Sırala: Zirveden düşüş (çoktan aza)</option>
           <option value="kod">Sırala: Kod</option>
           <option value="grp">Sırala: Gruba göre</option>
         </select>
@@ -290,6 +297,12 @@ const SIG = {
   kes_turuncu: ['Turuncu kesişme', 'pos', 'Son 20 barda orta üst çizgi yeniden orta altın üstüne çıktı: aralık genişliyor, hareket başlıyor. Turuncu yeşilden etkilidir.'],
   h_oyalama: ['Haftalık SAR’da oyalama', 'pos', 'Fiyat düşüp haftalık SAR’a temas etti (ya da %1,5 yakınında): ULUDAĞ kuralı 1 — haftalık SAR’a temas eden fiyat oyalama yapar.'],
   h_yaklasti: ['Haftalık SAR yaklaştı: oyalama bitiyor', 'pos', 'Alttaki haftalık SAR yükselerek fiyata %4’ten fazla yaklaştı (gelecek haftanın değeri). ULUDAĞ kuralı 2: oyalamada haftalık SAR’lar yaklaşırsa oyalama biter; temas ederse tepki, etmezse yükseliş — iki durumda da yön yukarı (tek SAR kalsa bile yeter). Süre: yaklaşık bir hafta.'],
+  z_kes: ['68·95 + turuncu kesişme', 'pos', '68·95·99,7 kuralı: zirveden %65–99,7 düşmüş ve son günlük kesişme turuncu. ULUDAĞ: “%68 ve %95 düşüp kesişme yapanların tepkilerine bakın.”'],
+  z95: ['%95 bölgesi: asıl alım yeri', 'pos', 'Zirveden en derin düşüş kriptoda %92–99,7 (hissede %70–90) ve fiyat hâlâ dibe yakın. “İkinci ve en etkili tepki %95 düşmüş coinlerde olur; kesişmeler özellikle %85–95 düşenlerde.” Eski zirveye dönüş oranı düşük (~%5): hedef ATH değil.'],
+  z68: ['%68 bölgesi: ilk tepki', 'pos', 'Zirveden en derin düşüş kriptoda %65–92 (hissede %50–70). “Fenomen bir coin paylaştığında ilk tepkiye oynamak için %68 düşmesini bekleyin.” 2–3 puan üstü/altı da olur.'],
+  z_erken: ['Zirveye yakın: henüz %68 düşmedi', 'neg', '68·95·99,7 kuralı: zirveden düşüş kriptoda %65’in (hissede %50’nin) altında. İlk tepki yeri bile gelmedi; bekle / uzak dur.'],
+  z997: ['%99,7+ düşmüş: görmezden gel', 'neg', '“%99,7’den fazla düşen coinleri görmezden gelin. Çok ucuzlamış, illa ki tepki yapar demeyin.” Hissede %95+.'],
+  z_yeni: ['Yeni coin: kural henüz geçerli değil', 'neg', '“Yeni coinler büyük ihtimalle bir yıl sonra bu kurallara uyar.” Binance’te 1 yıldan kısa geçmiş.'],
   kes_kural: ['4 şartlı kesişme', 'pos', 'ULUDAĞ’ın kesişme şartlarının hepsi var: (1) en az iki kesişme, (2) kesişen bantların yönü yukarı ya da yatay, (3) Linear TSI günlük ve haftalık yeşil, (4) kriptoda BTC ve ETH haftalık medyanın üstünde.'],
   kes_ideal: ['İdeal kesişme', 'pos', 'Yeşil → test düşüşü → turuncu sırası, arada mesafe var ve orta bant yukarı dönmüş (V formasyonu).'],
   kes_risk: ['Riskli kesişme', 'neg', 'Arka arkaya yeşil+turuncu (vur-kaç), çoklu kesişme, yeni oluşan bant, düzeltmesiz hızlı yükseliş ya da kesişmeden sonra %20+ kaçmış fiyat.'],
@@ -298,10 +311,12 @@ const SIG = {
   tsi_yesil: ['Linear TSI yeşil (G+H)', 'pos', 'Günlük ve haftalık Linear TSI yeşil: TSI regresyon eğimi artıyor (momentum hızlanıyor). Kırmızı = yavaşlıyor, yakındaki SAR\'a temas beklenir.'],
   derin: ['Derin düşüş', '', 'Son 300 barın zirvesinden hissede %70+, kriptoda %85+ düşmüş. İdeal kesişme bu tür grafiklerde aranır.'],
 };
-const ORDER = ['h_yaklasti', 'h_oyalama', 'kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'aylik_tepki', 'dip6a', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'birlesme', 'igne', 'lrc_alt', 'derin', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'kes_risk', 'lrc_pahali', 'med_alt', 'med_fark', 'med_test', 'cekim_ust', 'cekim_alt', 'lrc_ust', 'h_tukendi'];
+const ORDER = ['z_kes', 'z95', 'z68', 'h_yaklasti', 'h_oyalama', 'kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'aylik_tepki', 'dip6a', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'birlesme', 'igne', 'lrc_alt', 'derin', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'kes_risk', 'lrc_pahali', 'med_alt', 'med_fark', 'med_test', 'cekim_ust', 'cekim_alt', 'lrc_ust', 'h_tukendi'];
 // Yön bazlı gruplar: Long giriş / Long onay / Kâr al / Short. '@' ile başlayan düğme grubun üyelerinden en az birini arar.
 const GRPS = [
   ['@giris', '🟢 Long · giriş (dip / destek tepkisi)', ['h_yaklasti', 'h_oyalama', 'alt_yana', 'igneli', 'cakisma', 'dip6a', 'aylik_tepki', 'lrc_alt', 'derin', 'birlesme', 'tek', 'igne'], 'Long için ucuz giriş aranan yerler: SAR desteği, destekten tepki, ucuz LRC bölgesi.'],
+  ['@zal', '🎯 68·95·99,7 · alım bölgesi', ['z_kes', 'z95', 'z68'], 'Zirveden düşüşe göre tepki yerleri: %68 ilk tepki, %95 asıl alım, en güçlüsü bu bölgede turuncu kesişme. Majörler (BTC, ETH) bu kuralın dışında.'],
+  ['@zuz', '⛔ 68·95·99,7 · uzak dur', ['z997', 'z_yeni', 'z_erken'], 'Kuralın uzak dur tarafı: zirveye hâlâ yakın olanlar, %99,7’den fazla düşenler ve 1 yıldan yeni coinler.'],
   ['@onay', '🟢 Long · onay (kesişme / momentum)', ['kes_kural', 'kes_teyitli', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'med_ust', 'cekim_ust', 'direnc_asildi'], 'Hareket başlamış: LRC kesişmeleri, TSI yeşil, medyan üstü, direnç aşımı. Geç ama daha güvenli katılım.'],
   ['@kar', '🟡 Kâr al / dikkat', ['lrc_ust', 'lrc_pahali', 'h_tukendi', 'med_fark', 'kes_risk'], 'Yorulma ve pahalı bölge: eldekiler için kâr alma, yeni long için bekleme yeri.'],
   ['@short', '🔴 Short / uzak dur', ['ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt', 'cekim_alt'], 'Zayıflık: direnç SAR\'ı, kaybedilen destek, SAR ve medyan altı. Long için uzak dur, short için aday bölge.']
@@ -599,10 +614,41 @@ function clustersP(levels, price) {
   }
   return out;
 }
-const POSP = ['h_yaklasti', 'kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'dip6a', 'aylik_tepki', 'kes_ideal', 'tsi_yesil'], NEGP = ['h_tukendi', 'lrc_ust', 'med_alt', 'med_fark', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'lrc_pahali', 'kes_risk'];
+const POSP = ['z_kes', 'z95', 'z68', 'h_yaklasti', 'kes_kural', 'igneli', 'kes_teyitli', 'med_ust', 'alt_yana', 'tek', 'direnc_asildi', 'cakisma', 'dip6a', 'aylik_tepki', 'kes_ideal', 'tsi_yesil'], NEGP = ['z997', 'z_yeni', 'z_erken', 'h_tukendi', 'lrc_ust', 'med_alt', 'med_fark', 'ust_yana', 'destek_kayip', 'trend_bozuk', 'lrc_pahali', 'kes_risk'];
 // ULUDAĞ kesişme şartları (27.08.2025): 1) en az iki kesişme 2) kesişen bantların yönü yukarı, en kötü yatay 3) TSI günlük ve haftalık yeşil
 // 4) ETH ve BTC medyan üstünde (altındaysa kesişmeye bakılmaz). Medyan: haftalık (H).
 function bmMed() { const oz = (DATA.kripto && DATA.kripto.piyasaOzet) || {}, f = k => oz[k] && oz[k].med && oz[k].med.H; return { btc: f('BTCUSDT'), eth: f('ETHUSDT') }; }
+// ULUDAĞ 68·95·99,7 kuralı (zirveden düşüş). Kripto: %68 ilk tepki, %95 asıl alım (%85–95 kesişme bölgesi), %99,7+ görmezden gel, yeni coinler ~1 yıl sonra uyar, majörlere bakılmaz.
+// Hisse: ideal kesişmeden önce %70–85 düzeltme; “zirveden değil, %50 düştükten sonra alırız”. Eşikler: 2–3 puan tolerans.
+const ZE = { kripto: { erken: 65, b1: 65, b2: 92, son: 99.7, ad1: '%68', ad2: '%95' }, borsa: { erken: 50, b1: 50, b2: 70, son: 95, ad1: '%50', ad2: '%70–85' } };
+const MAJOR = new Set(['BTC', 'ETH']);
+function zirveSig(r) {
+  const z = r.zirve, E = ZE[M]; if (!z || !E || MAJOR.has(r.k)) return [];
+  const out = [], yeni = M === 'kripto' && Date.now() - z.ilk < 365 * 864e5;
+  if (yeni) out.push('z_yeni');
+  if (z.mdd >= E.son) { out.push('z997'); return out; }
+  if (z.dd < E.erken) { out.push('z_erken'); return out; }
+  if (yeni) return out;
+  const dipte = z.dd >= z.mdd - 15; // fiyat hâlâ en derin noktaya yakın (tepki henüz kaçmamış)
+  if (z.mdd >= E.b2 && dipte) out.push('z95'); else if (z.mdd >= E.b1 && dipte) out.push('z68');
+  const LG = (r.lrc || {}).G || {}, k = (LG.kesisme || []).at(-1);
+  if (k && k.tip === 'turuncu' && k.ago <= 30 && z.mdd >= E.b1) out.push('z_kes');
+  return out;
+}
+function zirvePanel(r) {
+  const z = r.zirve, E = ZE[M]; if (!z || !E) return '';
+  const d = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }), sg = zirveSig(r);
+  const marks = M === 'kripto' ? [[68, '68'], [95, '95'], [99.7, '99,7']] : [[50, '50'], [70, '70'], [85, '85']];
+  const pos = v => Math.min(100, Math.max(0, v));
+  const ver = MAJOR.has(r.k) ? ['mut', 'Majör coin: 68·95·99,7 kuralı majörlere uygulanmaz.'] : sg.includes('z997') ? ['neg', 'Uzak dur: %99,7’den fazla düşmüş; “illa ki tepki yapar” denmez.'] : sg.includes('z_yeni') ? ['neg', 'Yeni coin: kurala genelde bir yıl sonra uyar; bekle.'] : sg.includes('z_erken') ? ['neg', `Bekle: zirveden düşüş ${E.ad1}’e gelmedi; ilk tepki yeri bile oluşmadı.`] : sg.includes('z_kes') ? ['pos', 'En güçlü kurulum: kural bölgesinde turuncu kesişme var. TSI ve SAR ile teyit et.'] : sg.includes('z95') ? ['pos', `Asıl alım bölgesi (${E.ad2}). Kesişme ve TSI yeşili beklenir; eski zirveye dönüş olasılığı düşük.`] : sg.includes('z68') ? ['pos', `İlk tepki bölgesi (${E.ad1}). Asıl alım yeri ${E.ad2} bölgesi.`] : ['mut', 'Dipten tepki gelmiş, fiyat en derin noktadan uzaklaştı: bölge sinyali yok.'];
+  return `<div class="panel"><p class="ph">Zirve ve <b>dip</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· 68·95·99,7 kuralı</span></p>
+    <div class="zg"><div><small>Zirve (ATH)</small><b class="num">${fmt(z.ath)}</b><span class="mut">${d(z.athT)}</span></div><div><small>Zirveden sonraki dip</small><b class="num">${fmt(z.dip)}</b><span class="mut">${d(z.dipT)}</span></div>
+    <div><small>Şu an zirveden</small><b class="num neg">−%${fmt(z.dd)}</b></div><div><small>En derin düşüş</small><b class="num">−%${fmt(z.mdd)}</b></div><div><small>Dipten yükseliş</small><b class="num ${z.rb > 0 ? 'pos' : ''}">+%${fmt(z.rb)}</b></div></div>
+    <div class="zr" role="img" aria-label="Zirveden düşüş cetveli: şu an yüzde ${fmt(z.dd)}, en derin yüzde ${fmt(z.mdd)}"><div class="zbar"></div>${marks.map(([v, t]) => `<span class="zm" style="left:${v}%">${t}</span>`).join('')}<i class="zp zmdd" style="left:${pos(z.mdd)}%" title="En derin"></i><i class="zp znow" style="left:${pos(z.dd)}%" title="Şu an"></i></div>
+    <div class="zl"><span><i class="znow"></i>şu an</span><span><i class="zmdd"></i>en derin</span><span class="mut">0 = zirve · 100 = sıfır</span></div>
+    <p class="note" style="color:var(--${ver[0] === 'pos' ? 'good' : ver[0] === 'neg' ? 'bad' : 'ink2'});font-weight:600">${ver[1]}</p>
+    <p class="note">Zirve, ${M === 'kripto' ? 'Binance’teki' : 'Yahoo’daki'} tüm günlük geçmişten (ilk veri ${d(z.ilk)}); daha önce başka borsada yapılan zirve görünmeyebilir. Kural: ${M === 'kripto' ? '%68 ilk tepki, %95 asıl alım (2–3 puan tolerans), %85–95 kesişme bölgesi, %99,7+ görmezden gel, yeni coinler ~1 yıl sonra uyar, majörlere bakılmaz.' : 'hissede ideal kesişmeden önce %70–85 düzeltme; %50 düşmeden alınmaz.'} Son kesişme turuncu olmalı.</p></div>`;
+}
 function kesPanel(r) {
   const k = kesKural(r); if (!k) return '';
   return `<div class="panel" style="border-color:${k.ok ? 'var(--good)' : 'var(--warn)'}"><p class="ph">Kesişme <b>şartları</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ${k.son.tip === 'yesil' ? 'yeşil' : 'turuncu'} kesişme, ${k.son.ago} bar önce</span></p>
@@ -648,6 +694,7 @@ function profSig(r) {
   each(p.ana.filter(t => t !== 'G'), x => { if (x.igneli) s.add('igneli'); });
   { const w = r.tf && r.tf.H; if (w && act.filter(k => w.s[k] && w.s[k].flipped && w.s[k].side === 'ust' && !w.s[k].igneli).length >= 2) s.add('h_tukendi'); }
   { const kk = kesKural(r); if (kk && kk.ok) s.add('kes_kural'); }
+  for (const z of zirveSig(r)) s.add(z);
   // ULUDAĞ haftalık SAR kuralları (30.12.2024): 1) düşen fiyat haftalık SAR'a temas ederse oyalar 2) oyalamada haftalık SAR'lar yaklaşırsa oyalama biter, yön yukarı
   { const w = r.tf && r.tf.H; if (w) { const S2 = ['lin', 'slow'].map(k => w.s[k]).filter(x => x && x.side === 'alt');
     if (S2.some(x => x.igneli || x.dist >= -1.5)) s.add('h_oyalama');
@@ -675,6 +722,9 @@ function drawVade() {
 }
 
 /* ---------- tarama ---------- */
+const ZDO = [[null, 'Hepsi (filtre yok)'], ['<50', 'Zirveye yakın (<%50)'], [50, '%50+'], [68, '%68+'], [85, '%85+'], [95, '%95+'], [99.7, '%99,7+']];
+let ZF = LS.get('zf', null);
+const zdOk = r => { if (ZF == null) return true; const z = r.zirve; if (!z) return false; return ZF === '<50' ? z.dd < 50 : z.dd >= ZF; };
 const pzOf = r => r.pz || 's', pzOk = (r, z) => z === 'spot' ? pzOf(r).includes('s') : z === 'vadeli' ? pzOf(r).includes('v') : z === 'yv' ? pzOf(r) === 'v' : true;
 const PZN = { hepsi: 'Hepsi', spot: 'Spot', vadeli: 'Vadeli', yv: 'Yalnız vadeli' };
 function rows() { const d = DATA[M]; return d ? d.rows : []; }
@@ -684,9 +734,11 @@ function filtered() {
   let L = rows().filter(r => (!q || r.k.includes(q)) && s.chips.every(c => chipOk(r, c)) && (s.durum === 'hepsi' || (s.durum === 'fav' ? isFav(r.k) : r.durum === s.durum)));
   if (M === 'makro' && s.grp !== 'hepsi') L = L.filter(r => r.grp === s.grp);
   if (M === 'kripto' && s.pz !== 'hepsi') L = L.filter(r => pzOk(r, s.pz));
+  if (M !== 'makro' && ZF != null) L = L.filter(zdOk);
   if (LF.p != null) L = L.filter(r => { const d = lrcDist(r); if (d == null) return false; return LF.yon === 'alt' ? d <= -LF.p : d >= LF.p; });
   const by = { puan: (a, b) => b.puan - a.puan || (b.chg || 0) - (a.chg || 0), chg: (a, b) => (b.chg || 0) - (a.chg || 0), kod: (a, b) => a.k.localeCompare(b.k, 'tr'),
     sup: (a, b) => supDist(a) - supDist(b), grp: (a, b) => Object.keys(GRP).indexOf(a.grp) - Object.keys(GRP).indexOf(b.grp) || b.puan - a.puan, lrc: (a, b) => ((a.lrc.G && a.lrc.G.altUzak) ?? 999) - ((b.lrc.G && b.lrc.G.altUzak) ?? 999),
+    zd: (a, b) => ((b.zirve || {}).dd ?? -1) - ((a.zirve || {}).dd ?? -1),
     lrcd: (a, b) => { const x = lrcDist(a), y = lrcDist(b); if (x == null) return 1; if (y == null) return -1; return LF.yon === 'alt' ? x - y : y - x; } }[s.sort];
   return L.sort((a, b) => (isFav(b.k) - isFav(a.k)) || by(a, b));
 }
@@ -702,6 +754,7 @@ function aktifFiltre() {
   if (LF.p != null) L.push(`${TFN[LF.tf]} LRC ${BN[LF.band]} ${LF.yon === 'alt' ? 'altında' : 'üstünde'} %${LF.p}+`);
   if (M === 'makro' && s.grp !== 'hepsi') L.push(GRP[s.grp]);
   if (M === 'kripto' && s.pz !== 'hepsi') L.push(PZN[s.pz]);
+  if (M !== 'makro' && ZF != null) L.push('Zirveden ' + ZDO.find(x => x[0] === ZF)[1]);
   if ($('#q').value.trim()) L.push('Arama: ' + $('#q').value.trim());
   return L;
 }
@@ -710,7 +763,7 @@ function drawFbar() {
   $('#fcnt').textContent = L.length ? `· ${L.length} açık` : '· kapalıyken tüm liste';
   el.innerHTML = L.length ? `<span class="ft"><b>${L.length} filtre açık:</b> ${L.map(esc).join(' · ')}</span><button type="button" data-clearall="1">✕ Hepsini temizle</button>` : `<span class="ft">Filtre yok: tüm liste gösteriliyor. Aşağıdan seçerek daralt.</span>`;
 }
-function clearAll() { LF.p = null; LS.set('lrcf', LF); ST[M].chips = []; ST[M].durum = 'hepsi'; if (M === 'makro') ST.makro.grp = 'hepsi'; if (M === 'kripto') { ST.kripto.pz = 'hepsi'; LS.set('pz', 'hepsi'); } LS.set('chips_' + M, []); $('#q').value = ''; shown = 60; drawChips(); drawList(); }
+function clearAll() { ZF = null; LS.set('zf', null); LF.p = null; LS.set('lrcf', LF); ST[M].chips = []; ST[M].durum = 'hepsi'; if (M === 'makro') ST.makro.grp = 'hepsi'; if (M === 'kripto') { ST.kripto.pz = 'hepsi'; LS.set('pz', 'hepsi'); } LS.set('chips_' + M, []); $('#q').value = ''; shown = 60; drawChips(); drawList(); }
 function drawChips() {
   const s = ST[M], cnt = k => rows().filter(r => r.sig.includes(k)).length;
   const okK = k => SIG[k] && (M === 'borsa' ? k !== 'kes_btc' : M === 'makro' ? k !== 'kes_btc' && k !== 'kes_usd' : k !== 'kes_usd' && k !== 'aylik_tepki');
@@ -733,6 +786,8 @@ function drawChips() {
   $('#dongu-box').hidden = !(M === 'borsa' && V === 'uzun');
   $('#grp-box').hidden = M !== 'makro';
   $('#pz-box').hidden = M !== 'kripto';
+  $('#zd-box').hidden = M === 'makro';
+  $('#zd').innerHTML = ZDO.map(([v, t]) => `<button class="chip" data-zd="${v}" aria-pressed="${ZF === v}">${t}${v != null ? ` <span class="mut">${rows().filter(r => { const o = ZF; ZF = v; const k = zdOk(r); ZF = o; return k; }).length}</span>` : ''}</button>`).join('');
   if (M === 'kripto') { const has = rows().some(r => r.pz), n = z => rows().filter(r => pzOk(r, z)).length;
     $('#pz').innerHTML = ['hepsi', 'spot', 'vadeli', 'yv'].map(z => `<button class="chip" data-pz="${z}" aria-pressed="${s.pz === z}">${PZN[z]} <span class="mut">${has || z === 'hepsi' || z === 'spot' ? n(z) : '–'}</span></button>`).join('');
     $('#pz-note').textContent = has ? 'Spot: Binance spotta işlem görenler. Vadeli: Binance USDT vadelide (perpetual) olanlar. Yalnız vadeli: spotta olmayanlar; bunların grafiği Gate.io vadeli fiyatından. Vadelideki hisse, emtia ve ETF kontratları (AAPL, XAU…) dahil değil.' : 'Vadeli coin listesi bir sonraki SAR veri güncellemesiyle gelecek.'; }
@@ -803,6 +858,7 @@ function openCard(k, src) {
   const stats = DATA[M].stats || {}, stTxt = r.sig.map(k => { const s = stats[k]; const g = s && (s.g30 || s.g10); return g ? `<li>${esc(SIG[k][0])}: ${s.g30 ? '30' : '10'} günde ort. ${pct(g.ort)}, kazanma %${g.kaz} (${g.n} sinyal)</li>` : ''; }).join('');
   $('#kart').innerHTML = `<div class="hero"><div class="row1"><div><div class="eyebrow">${cfg.ad}${r.grp ? ' · ' + GRP[r.grp] : ''}${M === 'kripto' ? ' · ' + ({ s: 'Spot', sv: 'Spot + Vadeli', v: 'Yalnız vadeli (fiyat: Gate.io)' })[pzOf(r)] : ''} · SAR</div><div class="nm">${star(r.k)} ${esc(r.k)}</div>${r.ad ? `<div class="mut" style="font-size:13px;margin:-2px 0 6px">${esc(r.ad)}</div>` : ''}<span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]} · puan ${r.puan > 0 ? '+' : ''}${r.puan}</span></div></div>
      <div class="row2"><div class="price num">${fmt(P)}</div><div class="num ${sgn(r.chg)}">${pct(r.chg)}</div></div><div class="sigs">${ORDER.filter(k => r.sig.includes(k)).map(k => `<button class="sg ${SIG[k][1]}" data-info="${k}">${esc(SIG[k][0])} ⓘ</button>`).join('')}</div></div>
+   ${zirvePanel(r)}
    ${kesPanel(r)}
    ${notPanel(r)}
    ${basit(r)}
@@ -910,6 +966,7 @@ $('#list').onclick = e => { const f = e.target.closest('[data-fav]'); if (f) { t
 $('#ozet').onclick = e => { const c = e.target.closest('[data-oz]'); if (!c) return; const r = DATA[M].piyasaOzet[c.dataset.oz]; openCard(c.dataset.oz, { ...r, k: c.dataset.oz.replace('USDT', '') }); };
 $('#kart').onclick = e => { const f = e.target.closest('[data-fav]'); if (f) { togFav(f.dataset.fav); f.classList.toggle('on', isFav(f.dataset.fav)); f.textContent = isFav(f.dataset.fav) ? '★' : '☆'; return; } const b = e.target.closest('[data-info]'); if (b) { const s = SIG[b.dataset.info]; sheet('Sinyal', s[0], `<div class="sh-sec"><p>${esc(s[2])}</p></div>`); } };
 $('#chips').onclick = e => { if (e.target.closest('[data-cnone]')) { ST[M].chips = []; LS.set('chips_' + M, []); shown = 60; drawChips(); drawList(); return; } const b = e.target.closest('[data-c]'); if (!b) return; const s = ST[M], k = b.dataset.c; s.chips = s.chips.includes(k) ? s.chips.filter(x => x !== k) : [...s.chips, k]; LS.set('chips_' + M, s.chips); shown = 60; drawChips(); drawList(); };
+$('#zd').onclick = e => { const b = e.target.closest('[data-zd]'); if (!b) return; const v = b.dataset.zd; ZF = v === 'null' ? null : v === '<50' ? '<50' : +v; LS.set('zf', ZF); shown = 60; drawChips(); drawList(); };
 $('#pz').onclick = e => { const b = e.target.closest('[data-pz]'); if (!b) return; ST.kripto.pz = b.dataset.pz; LS.set('pz', b.dataset.pz); shown = 60; drawChips(); drawList(); };
 $('#durum').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; ST[M].durum = b.dataset.d; shown = 60; drawChips(); drawList(); };
 $('#dongu').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; ST.borsa.dongu = b.dataset.g; LS.set('dongu', b.dataset.g); applyProfile(); drawChips(); drawList(); };
