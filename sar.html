@@ -165,6 +165,9 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
 .zm{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;font-family:var(--f-num);color:var(--ink2)} .zm::before{content:'';position:absolute;left:50%;top:-14px;height:12px;border-left:1px dashed var(--ink2)}
 .zp{position:absolute;top:5px;width:14px;height:20px;border-radius:4px;transform:translateX(-50%);border:2px solid var(--panel)} .znow{background:var(--accent)} .zmdd{background:var(--ink2)}
 .zl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:8px} .zl span{white-space:nowrap} .zl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.st .sb{border-top:1px solid var(--line2);padding:4px 0} .st .sb>summary{cursor:pointer;padding:6px 0;font-size:14px;list-style:none} .st .sb>summary::-webkit-details-marker{display:none} .st .sb>summary::before{content:'▸ ';color:var(--mute)} .st .sb[open]>summary::before{content:'▾ '}
+.srow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line2);background:none;padding:8px 2px;font-size:13.5px} .srow b{font-size:15px;min-width:64px}
+.srow .se{flex-basis:100%;font-size:12px;color:var(--warn)} .srow .ok{flex-basis:100%;font-size:12px;color:var(--good);font-weight:700}
 .lnk{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 
 .fdet{margin-top:6px} .fdet>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;background:var(--panel)} .fdet>summary::-webkit-details-marker{display:none}
@@ -199,6 +202,7 @@ footer{margin:16px 0 4px;color:var(--mute);font-size:12px;line-height:1.55}
 
   <section id="view-tara">
     <div class="panel" id="ozet"></div>
+    <div class="panel st" id="strat" hidden></div>
     <div class="panel" id="scalp" hidden></div>
     <div class="panel">
       <div class="fbar" id="fbar"></div>
@@ -798,7 +802,28 @@ function drawChips() {
   }
   $('#sort').value = s.sort;
 }
+// Hazır liste: 68·95 bölgesi + turuncu kesişme + 4 kesişme şartı (ULUDAĞ). Tam uyanlar, bir şartı eksik olanlar.
+function stratRows() {
+  return rows().map(r => { const zs = zirveSig(r), kk = kesKural(r); if (!kk || kk.son.tip !== 'turuncu' || !(zs.includes('z95') || zs.includes('z68') || zs.includes('z_kes'))) return null;
+    const eksik = kk.L.filter(x => !x[1]).map(x => x[0]); return { r, zs, kk, eksik }; }).filter(Boolean)
+    .sort((a, b) => a.eksik.length - b.eksik.length || (b.r.zirve.mdd >= 92) - (a.r.zirve.mdd >= 92) || a.kk.son.ago - b.kk.son.ago);
+}
+function drawStrat() {
+  const el = $('#strat'); if (M === 'makro') { el.hidden = true; return; }
+  const L = stratRows(), tam = L.filter(x => !x.eksik.length), kapi = L.filter(x => x.eksik.length === 1 && x.eksik[0].startsWith('BTC')), bir = L.filter(x => x.eksik.length === 1 && !x.eksik[0].startsWith('BTC')), diger = L.filter(x => x.eksik.length >= 2);
+  const row = x => { const z = x.r.zirve; return `<button class="srow" data-sk="${esc(x.r.k)}"><b>${esc(x.r.k)}</b><span class="num neg">−%${fmt(z.mdd)}</span><span class="mut">${x.zs.includes('z95') ? ZE[M].ad2 + ' bölgesi' : ZE[M].ad1 + ' bölgesi'} · turuncu ${x.kk.son.ago} bar önce</span>${x.eksik.length ? `<span class="se">eksik: ${x.eksik.map(e => e.replace('BTC ve ETH medyan üstünde', 'BTC/ETH medyan').replace('Bant yönü yukarı / yatay', 'bant yönü').replace('TSI günlük ve haftalık yeşil', 'TSI').replace('En az iki kesişme', '2 kesişme')).join(', ')}</span>` : '<span class="ok">✓ tüm şartlar</span>'}</button>`; };
+  const blk = (t, arr, not, acik) => `<details class="sb"${acik ? ' open' : ''}><summary><b>${t}</b> <span class="mut">${arr.length}</span></summary>${arr.length ? arr.slice(0, 40).map(row).join('') : `<p class="note" style="margin:4px 0 8px">${not}</p>`}</details>`;
+  const b = M === 'kripto' ? bmMed() : null, kapali = b && b.btc && b.eth && !(b.btc.ust && b.eth.ust);
+  el.hidden = false;
+  el.innerHTML = `<p class="ph">Hazır <b>liste</b> <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· 68·95 düşüş + turuncu kesişme + 4 kesişme şartı · ${PR().kes === 'G' ? 'günlük' : 'haftalık'} kesişme</span></p>
+    ${blk('⭐ Kurala tam uyanlar', tam, kapali ? 'Şu an yok: BTC ve ETH haftalık medyanın altında, kurala göre kesişmelere bakılmıyor. Aşağıda yalnız bu şart eksik olanlar var.' : 'Şu an dört şartın hepsini ve düşüş kuralını sağlayan yok.', true)}
+    ${M === 'kripto' ? blk('⏳ Yalnız BTC/ETH medyan şartı eksik', kapi, 'Yok.', kapali) : ''}
+    ${blk('🟡 Bir şartı eksik', bir, 'Yok.', !tam.length)}
+    ${blk('⚪ İki ya da daha fazla şartı eksik', diger, 'Yok.', !tam.length && !bir.length && !(kapali && kapi.length))}
+    <p class="note">Satıra dokununca kartı açılır. Kural: ${M === 'kripto' ? 'zirveden %68 (ilk tepki) ya da %95 (asıl alım) düşmüş' : 'zirveden %50+ düşmüş (ideal %70–85)'}, son günlük kesişme turuncu, en az iki kesişme, bant yönü yukarı/yatay, TSI günlük ve haftalık yeşil${M === 'kripto' ? ', BTC ve ETH medyan üstünde' : ''}. ${M === 'kripto' ? 'Majörler, 1 yıldan yeni coinler ve %99,7+ düşenler hariç.' : '%95+ düşenler hariç.'}</p>`;
+}
 function drawOzet() {
+  drawStrat();
   const d = DATA[M]; if (!d) return; const P = d.piyasaOzet || {};
   const keys = M === 'borsa' ? ['XU100', 'XU030', 'XBANK'] : M === 'makro' ? ['DXY', 'US10Y', 'ALTIN'] : ['BTCUSDT', 'ETHUSDT'];
   const it = keys.filter(k => P[k]).map(k => { const r = P[k]; if (!r.k) r.k = k; return `<button class="krow" data-oz="${k}"><div class="t"><b>${k.replace('USDT', '')}${r.ad ? ` <span class="mut" style="font-weight:500">${esc(r.ad)}</span>` : ''}</b><em><span class="num">${fmt(r.price)}</span> <span class="${sgn(r.chg)}">${pct(r.chg)}</span> <span class="badge b-${r.durum}">${({ olumlu: 'Olumlu', olumsuz: 'Olumsuz', notr: 'Nötr' })[r.durum]}</span></em></div><div class="sigs">${sigChips(r, 5)}</div></button>`; }).join('');
@@ -963,6 +988,7 @@ new MutationObserver(() => addInfo(document.body)).observe(document.body, { chil
 function setTab(t) { for (const x of ['tara', 'kart', 'rehber']) { $('#tab-' + x).setAttribute('aria-selected', x === t); $('#view-' + x).hidden = x !== t; } if (t === 'rehber') drawRehber(); }
 $('#tab-tara').onclick = () => setTab('tara'); $('#tab-kart').onclick = () => { setTab('kart'); }; $('#tab-rehber').onclick = () => setTab('rehber');
 $('#list').onclick = e => { const f = e.target.closest('[data-fav]'); if (f) { togFav(f.dataset.fav); drawChips(); drawList(); return; } const c = e.target.closest('.sc'); if (c) openCard(c.dataset.k); };
+$('#strat').onclick = e => { const c = e.target.closest('[data-sk]'); if (c) openCard(c.dataset.sk); };
 $('#ozet').onclick = e => { const c = e.target.closest('[data-oz]'); if (!c) return; const r = DATA[M].piyasaOzet[c.dataset.oz]; openCard(c.dataset.oz, { ...r, k: c.dataset.oz.replace('USDT', '') }); };
 $('#kart').onclick = e => { const f = e.target.closest('[data-fav]'); if (f) { togFav(f.dataset.fav); f.classList.toggle('on', isFav(f.dataset.fav)); f.textContent = isFav(f.dataset.fav) ? '★' : '☆'; return; } const b = e.target.closest('[data-info]'); if (b) { const s = SIG[b.dataset.info]; sheet('Sinyal', s[0], `<div class="sh-sec"><p>${esc(s[2])}</p></div>`); } };
 $('#chips').onclick = e => { if (e.target.closest('[data-cnone]')) { ST[M].chips = []; LS.set('chips_' + M, []); shown = 60; drawChips(); drawList(); return; } const b = e.target.closest('[data-c]'); if (!b) return; const s = ST[M], k = b.dataset.c; s.chips = s.chips.includes(k) ? s.chips.filter(x => x !== k) : [...s.chips, k]; LS.set('chips_' + M, s.chips); shown = 60; drawChips(); drawList(); };
