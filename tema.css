@@ -1,0 +1,131 @@
+/* hatofinancial ortak tema — tüm sayfaların kendi stilinden SONRA yüklenir, yalnız görünümü değiştirir.
+   Fikir: gece radar ekranı. Derin lacivert zemin, fosfor-camgöbeği vurgu, geniş gövdeli Unbounded başlıklar,
+   okunaklı Geologica gövde, rakamlarda IBM Plex Mono. Hiçbir öğe gizlenmez ya da silinmez. */
+
+:root{
+  --bg:#EDF1F6; --panel:#FFFFFF; --ink:#0C1626; --ink2:#43536D; --mute:#6C7C96; --line:#D3DCE8; --line2:#E7ECF3;
+  --accent:#0A7C93; --accent-soft:#DDF0F4; --on-accent:#FFFFFF;
+  --good:#0E8A5B; --good-soft:#DDF3E9; --bad:#C63D2D; --bad-soft:#FBE4E0; --warn:#9A6400; --warn-soft:#F8EDD6;
+  --glow:rgba(10,124,147,.10); --panel-hi:rgba(255,255,255,.9); --shadow:0 1px 2px rgba(12,22,38,.05),0 6px 18px -10px rgba(12,22,38,.18);
+  --f-body:"Geologica",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-disp:"Unbounded","Geologica",ui-sans-serif,system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root,:root:not([data-theme="light"]){
+    --bg:#0B1526; --panel:#122039; --ink:#ECF1F9; --ink2:#A6B3CA; --mute:#7083A3; --line:#223559; --line2:#192A48;
+    --accent:#62D6E8; --accent-soft:#123449; --on-accent:#04202B;
+    --good:#43DA97; --good-soft:#0E3A2D; --bad:#FF7D70; --bad-soft:#431F1E; --warn:#F4BA4C; --warn-soft:#3B2D12;
+    --glow:rgba(98,214,232,.10); --panel-hi:rgba(255,255,255,.035); --shadow:none;
+    --hatch:#5A6B8A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1526; --panel:#122039; --ink:#ECF1F9; --ink2:#A6B3CA; --mute:#7083A3; --line:#223559; --line2:#192A48;
+  --accent:#62D6E8; --accent-soft:#123449; --on-accent:#04202B;
+  --good:#43DA97; --good-soft:#0E3A2D; --bad:#FF7D70; --bad-soft:#431F1E; --warn:#F4BA4C; --warn-soft:#3B2D12;
+  --glow:rgba(98,214,232,.10); --panel-hi:rgba(255,255,255,.035); --shadow:none; --hatch:#5A6B8A; color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#EDF1F6; --panel:#FFFFFF; --ink:#0C1626; --ink2:#43536D; --mute:#6C7C96; --line:#D3DCE8; --line2:#E7ECF3;
+  --accent:#0A7C93; --accent-soft:#DDF0F4; --on-accent:#FFFFFF;
+  --good:#0E8A5B; --good-soft:#DDF3E9; --bad:#C63D2D; --bad-soft:#FBE4E0; --warn:#9A6400; --warn-soft:#F8EDD6;
+  --glow:rgba(10,124,147,.10); --panel-hi:rgba(255,255,255,.9); --shadow:0 1px 2px rgba(12,22,38,.05),0 6px 18px -10px rgba(12,22,38,.18);
+  color-scheme:light;
+}
+
+/* zemin: üstte radar ekranının soluk ışığı, gerisi düz */
+html,body{font-family:var(--f-body);font-feature-settings:"ss01","tnum" 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:radial-gradient(900px 420px at 12% -120px,var(--glow),transparent 70%),var(--bg);background-attachment:scroll;letter-spacing:-.003em}
+
+/* ───── marka ───── */
+.hf{position:relative;gap:13px;margin:4px 0 16px}
+.hfw{font-family:var(--f-disp);font-size:23px;font-weight:300;letter-spacing:-.03em;color:var(--accent)}
+.hfw b{font-weight:700;color:var(--ink)}
+.hfs{font-family:var(--f-body);font-size:12.5px;letter-spacing:.01em;text-transform:none;font-weight:500;color:var(--mute);margin-top:5px}
+.hfm{filter:drop-shadow(0 6px 16px var(--glow))}
+/* tek hareket: logoda bir kez dönen radar taraması */
+.hf::before{content:"";position:absolute;left:0;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:11px;pointer-events:none;z-index:1;
+  background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 290deg,rgba(150,240,255,.55) 360deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0 19px,transparent 19.5px);mask:radial-gradient(circle at 50% 50%,#000 0 19px,transparent 19.5px);
+  animation:hfTara 1.8s cubic-bezier(.45,.05,.3,1) .25s 1 both;opacity:0}
+@keyframes hfTara{0%{transform:rotate(0);opacity:0}12%{opacity:1}85%{opacity:.9}100%{transform:rotate(360deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hf::before{animation:none;display:none}}
+
+/* ───── üst menü ───── */
+.mkt{background:transparent;padding:0;gap:2px;margin:6px 0 4px;border-bottom:1px solid var(--line);border-radius:0;width:100%;max-width:100%}
+.mkt a{position:relative;padding:10px 14px 11px;border-radius:0;font-family:var(--f-body);font-weight:600;font-size:15px;color:var(--mute);background:none!important;box-shadow:none!important;transition:color .15s}
+.mkt a:hover{color:var(--ink)}
+.mkt a[aria-current="page"]{color:var(--ink)}
+.mkt a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent);box-shadow:0 0 12px var(--glow)}
+.mkt a.lo{margin-left:auto;font-size:13px;font-weight:500}
+.sub{margin:12px 0 2px;gap:6px}
+.sub a{background:transparent;border:1px solid var(--line);color:var(--ink2);font-weight:600;padding:5px 14px}
+.sub a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* ───── başlıklar ───── */
+h1{font-family:var(--f-disp);font-weight:600;font-size:27px;letter-spacing:-.035em;line-height:1.05}
+h2{font-family:var(--f-disp);font-weight:600;letter-spacing:-.025em}
+.top{margin:16px 0 14px}
+.status{font-size:13px;color:var(--mute)}
+/* bölüm başlıkları: büyük harf ve harf aralığı yerine düz, koyu, okunur */
+.ph,.sect{font-family:var(--f-body);font-size:14px;font-weight:650;letter-spacing:-.005em;text-transform:none;color:var(--ink);margin-bottom:10px}
+.ph b,.sect b{color:inherit;font-weight:inherit}
+.ph .mut,.sect .mut{font-weight:400}
+.tfsel .tfl{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--mute)}
+.eyebrow{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;color:var(--mute)!important}
+
+/* ───── yüzeyler ───── */
+.panel,.card,.feed,.adv{background:linear-gradient(180deg,var(--panel-hi),transparent 120px),var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card{padding:16px}
+.panel{padding:16px}
+.coin{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:border-color .15s,background-color .15s}
+.coin:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.coin[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px -12px var(--glow)}
+.cname{font-family:var(--f-body);font-weight:700;letter-spacing:-.01em;font-size:16.5px}
+
+/* puan: değer kadar dolu halka (sayfa --p verir; vermeyen yerde düz daire kalır) */
+.score{font-family:var(--f-disp);font-weight:600;letter-spacing:-.04em;--sc:var(--ink2)}
+.score.s-gp{--sc:var(--good)} .score.s-p{--sc:var(--good)} .score.s-n{--sc:var(--mute)} .score.s-z{--sc:var(--warn)} .score.s-k,.score.s-b,.score.s-n2{--sc:var(--bad)}
+.score[style*="--p"]{background:radial-gradient(closest-side,var(--panel) 80%,transparent 81% 100%),conic-gradient(var(--sc) calc(var(--p) * 1%),var(--line2) 0)!important;color:var(--sc)!important}
+
+/* ───── kontroller ───── */
+.tabs{background:var(--line2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tab{border-radius:10px;font-weight:600;color:var(--mute)}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px 12px -8px rgba(0,0,0,.35)}
+.btn{border-radius:12px;font-weight:600;border-color:var(--line)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.view{border-width:1px;font-weight:600}
+.view[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.view[aria-pressed="true"] b{color:var(--accent)}
+.seg{border-radius:11px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+button.chip[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
+button.chip{transition:background-color .12s,border-color .12s}
+.fbar button{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.fbar.on{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.pzrow button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+input.search,select.search,.search,#q,select#sort,select#sortk{border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fdet>summary{border-radius:12px;font-weight:650}
+.fdet>summary::after{color:var(--accent)}
+.totop{background:var(--panel);border-color:var(--line);color:var(--accent)}
+
+/* ───── makro akışı ───── */
+.sh{background:transparent;border-bottom:1px solid var(--line2);text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:650;color:var(--ink);padding:11px 14px}
+.sh .c{font-family:var(--f-num);font-size:12px}
+.ic{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.nm b{font-family:var(--f-body);font-weight:700}
+.uy{border-left-width:3px}
+
+/* ───── yazdırma / küçük ekran ───── */
+@media (max-width:420px){h1{font-size:24px}.hfw{font-size:21px}.mkt a{padding:9px 11px 10px;font-size:14.5px}}
+
+/* seçili segmentler: dolu parlak blok yerine ince çerçeveli yumuşak zemin */
+.stab{border-radius:12px;font-weight:600}
+.stab[aria-selected="true"],.seg button[aria-selected="true"]{background:var(--accent-soft)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+.seg{background:var(--line2);border-color:var(--line)}
+.seg button{border-radius:9px}
+.sigbox summary::after{background:var(--accent);color:var(--on-accent)}
+.switch[aria-pressed="true"]{background:var(--accent)}

@@ -1,7 +1,7 @@
 <title>Coin Radarı · hatofinancial</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Unbounded:wght@300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Düzen: telefonda tek sütun coin kartları, dokununca tam ekran coin sayfası; masaüstünde liste + sağda detay */
 :root{
@@ -273,10 +273,11 @@ body.fs-on{overflow:hidden}
 .sub{display:flex;gap:6px;margin:8px 0 0} .sub a{padding:4px 13px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink2);text-decoration:none;border:1px solid var(--line);background:var(--panel)} .sub a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .mkt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .mkt::-webkit-scrollbar{display:none} .mkt a{white-space:nowrap;flex:none}
 </style>
+<link rel="stylesheet" href="tema.css">
 
 <div class="wrap">
   <a class="hf" href="/" aria-label="hatofinancial">
-    <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16213f"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2236"/><stop offset="1" stop-color="#1fb3c9"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="hft"><span class="hfw"><b>hato</b>financial</span><span class="hfs">kişisel piyasa radarı</span></span>
   </a>
   <nav class="mkt" aria-label="Piyasa"><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
@@ -940,7 +941,7 @@ function renderMarket() {
   el.hidden = false;
   let idx = '';
   if (MODE === 'borsa') { const d = S.btc.d, n = d.c.length - 1, lv = S.btc.live, p = lv ? lv.p : d.c[n], ch = lv ? lv.chg : d.c[n] / d.c[n - 1] - 1;
-    idx = `<div class="mkidx" data-idx="1" role="button" tabindex="0"><span class="mkl"><span class="score s-${b.label.k}">${b.score.toFixed(0)}</span><span><span class="small muted">BIST 100 endeksi</span><br><span class="small" style="font-weight:700;color:var(--ink)">${VERDICT[b.label.k]} ›</span></span></span><span class="mkrow"><b class="mkv">${fmt(p)}</b><span class="mkc chg ${ch >= 0 ? 'up' : 'dn'}">${pc(ch)}</span></span></div>`; }
+    idx = `<div class="mkidx" data-idx="1" role="button" tabindex="0"><span class="mkl"><span class="score s-${b.label.k}" style="--p:${Math.max(0, Math.min(100, b.score)).toFixed(0)}">${b.score.toFixed(0)}</span><span><span class="small muted">BIST 100 endeksi</span><br><span class="small" style="font-weight:700;color:var(--ink)">${VERDICT[b.label.k]} ›</span></span></span><span class="mkrow"><b class="mkv">${fmt(p)}</b><span class="mkc chg ${ch >= 0 ? 'up' : 'dn'}">${pc(ch)}</span></span></div>`; }
   el.innerHTML = idx + `<div class="mkmain"><span class="light" style="background:${col}"></span><div><b>${txt}.</b> <span class="small" style="color:var(--ink2)">Bitcoin uzun vadeli ortalamasının ${up ? 'üstünde' : 'altında'}, kısa vadeli trendi ${ema ? 'yukarı' : 'aşağı'}. ${above}/${n.length} coin uzun vadeli ortalamasının üstünde.</span></div></div>`;
 }
 
@@ -1127,7 +1128,7 @@ function renderList() {
     const low = x.qv != null && x.qv < 1e6 ? '<span class="tag bad">Düşük hacim</span>' : '';
     const tag = low + (S.view !== 'dip' && S.listTF === '1d' && r.dipStage >= 1 && r.dipStage <= 3 ? `<span class="tag">${STAGE_SHORT[r.dipStage]}</span>` : r.badges.some(b => b.k === 'kar') ? '<span class="tag warn">Kâr al uyarısı</span>' : '');
     return `<button class="coin" type="button" data-sym="${esc(x.sym)}" aria-current="${x.sym === S.sel}">
-      <span class="score ${scoreCls(k)}">${val.toFixed(0)}</span>
+      <span class="score ${scoreCls(k)}" style="--p:${Math.max(0, Math.min(100, val)).toFixed(0)}">${val.toFixed(0)}</span>
       <span class="cmain"><span class="cname">${esc(x.sym.replace(/USDT$/, ''))}<span class="star ${isFav(x.sym) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(x.sym)}" aria-label="Favori">${isFav(x.sym) ? '★' : '☆'}</span>${tag}${x.pz === 'v' ? '<span class="pzt">Vadeli</span>' : ''}</span>
         <span class="verdict v-${S.view === 'dip' ? 'p' : r.label.k}">${S.view === 'dip' ? 'Dip kurulum puanı' : VERDICT[r.label.k]}</span>
         <span class="why">${esc(why)}</span>${S.sig.length ? (() => { const a = sigAge(x, S.sig, S.listTF); return a ? `<span class="why sage">⏱ ${esc(sigAgeTxt(a, S.listTF, 1))}</span>` : ''; })() : ''}</span>
@@ -1359,7 +1360,7 @@ function renderDetail() {
     const noMA = !isFinite(I.sma200[i]) ? `<p class="small muted" style="margin:8px 0 0">Bu zaman diliminde MA200 için yeterli mum yok (${d.c.length}); ilgili kurallar devre dışı.</p>` : '';
     body = `
     <div class="card">
-      <div class="hero"><span class="score ${scoreCls(r.label.k)}">${r.score.toFixed(0)}</span>
+      <div class="hero"><span class="score ${scoreCls(r.label.k)}" style="--p:${Math.max(0, Math.min(100, r.score)).toFixed(0)}">${r.score.toFixed(0)}</span>
         <div><div class="v v-${r.label.k}">${VERDICT[r.label.k]} ${ib('_skor')}</div><div class="p"><span class="lv-p">${fmt(x.live ? x.live.p : r.close)}</span> <span class="lv-c ${(x.live ? x.live.chg : chg) >= 0 ? 'up' : 'dn'}">${pc(x.live ? x.live.chg : chg)}</span></div><div class="small muted">${when}</div></div></div>
       <div class="meter"><i style="left:${Math.max(1, Math.min(99, r.score))}%"></i></div>
       <div class="meterlab"><span>Uzak dur</span><span>Zayıf</span><span>Kararsız</span><span>Olumlu</span></div>${noMA}
