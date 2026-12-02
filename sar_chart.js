@@ -1,6 +1,6 @@
 /* ---------- SAR Radar grafiği: mumlar + SAR noktaları + üst dilim SAR Ort. + LRC kanal ve kesişme ---------- */
 // sar_engine.mjs içindeki fonksiyonları kullanır (build_sar.mjs sayfaya gömer).
-const CH = { view: 120, key: null, daily: null, tf: 'G', on: Object.assign({ med: true, sar: true, ort: true, lrc: true, kes: true, uyari: true }, LS.get('ch_on', {})), pick: null };
+const CH = { view: 120, key: null, daily: null, tf: 'G', on: Object.assign({ med: true, sar: true, ort: true, lrc: true, kes: true, uyari: true, zfib: true }, LS.get('ch_on', {})), pick: null };
 const SCOL = { psar: '#2962FF', lin: '#22c55e', luc: '#b821f3', slow: '#8b1a1a', mod: '#16a34a', fast: '#ef4444', ort: '#f97316' };
 const OCOL = { '3G': '#ec4899', '5G': '#f43f5e', '2H': '#475569', G: '#a855f7', H: '#64748b', A: '#0d9488', '3A': '#06b6d4', '6A': '#f59e0b', '12A': '#dc2626' };
 const NBAR = { '15m': 600, '4S': 600, G: 700, '3G': 500, '5G': 450, H: 400, '2H': 300, A: 200 };
@@ -110,6 +110,13 @@ function drawChart(m0, O = {}) {
   if (CH.on.uyari && CH.lv) for (const L of CH.lv) if (Math.abs(L.v / P0 - 1) <= 0.3) { lo = Math.min(lo, L.v); hi = Math.max(hi, L.v); }
   const inc = arr => { for (const v of arr || []) if (v != null && isFinite(v) && Math.abs(v / P0 - 1) <= 0.6) { lo = Math.min(lo, v); hi = Math.max(hi, v); } };
   if (CH.on.lrc && m.lrc) { inc(m.lrc.mh); inc(m.lrc.ml); }
+  // Zirve fibi: ATH'den %68 / %85 / %95 / %99,7 düşüş seviyeleri (destek) + dipten ATH'ye Fibonacci düzeltmeleri (tepki hedefi)
+  const ZL = []; { const rr = typeof rows === 'function' && curKod ? rows().find(q => q.k === curKod) : null, z = rr && rr.zirve;
+    if (CH.on.zfib && z && z.ath > 0) {
+      for (const [p, t] of [[68, '%68'], [85, '%85'], [95, '%95'], [99.7, '%99,7']]) ZL.push({ v: z.ath * (1 - p / 100), ad: 'Zirve −' + t, col: '#16a34a', dest: true });
+      if (z.dip > 0 && z.ath > z.dip) for (const f of [0.236, 0.382, 0.5, 0.618, 0.786]) ZL.push({ v: z.dip + (z.ath - z.dip) * f, ad: 'Fib ' + String(f).replace('.', ','), col: '#d97706' });
+      for (const L of ZL) if (Math.abs(L.v / P0 - 1) <= 0.45) { lo = Math.min(lo, L.v); hi = Math.max(hi, L.v); }
+    } }
   if (CH.on.med) inc(m.medS);
   const sp = hi - lo; lo -= sp * 0.08; hi += sp * 0.08;
   const y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB), x = i => i * cw + cw / 2;
@@ -160,6 +167,11 @@ function drawChart(m0, O = {}) {
       g.fillRect(W - padR, yy - 7, padR, 14); g.fillStyle = '#fff'; g.font = 'bold 9.5px ' + css('--f-num'); g.fillText(fmt(L.v), W - padR + 3, yy + 3);
     }
   }
+  if (ZL.length) { const used2 = []; g.font = 'bold 10px ' + css('--f-body');
+    for (const L of [...ZL].sort((p, q) => q.v - p.v)) { const yy = y(L.v); if (yy < padT + 6 || yy > H - padB - 4) continue;
+      g.strokeStyle = L.col; g.globalAlpha = 0.85; g.lineWidth = (L.dest ? 1.5 : 1.1) * K; g.setLineDash(L.dest ? [2, 3] : [10, 4, 2, 4]); g.beginPath(); g.moveTo(0, yy); g.lineTo(W - padR, yy); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      const ly = yy - 3; if (used2.some(u => Math.abs(u - ly) < 12)) continue; used2.push(ly); // çakışan etiketi yazma, çizgi kalsın
+      const txt = L.ad + ' · ' + fmt(L.v), tw = g.measureText(txt).width; g.fillStyle = css('--panel'); g.globalAlpha = 0.85; g.fillRect(4, ly - 9, tw + 6, 12); g.globalAlpha = 1; g.fillStyle = L.col; g.fillText(txt, 7, ly); } }
   chartStrip(m);
   // kesişme etiketleri
   if (CH.on.kes && m.lrc) for (const k of m.lrc.kes) { const xx = x(k.i), yy = Math.min(y(m.l[k.i]) + 14, H - padB - 14);
@@ -194,7 +206,7 @@ function readout(m, i) {
 function chartPanel() {
   return `<div class="panel" id="chpanel"><p class="ph">Grafik · <b>SAR ve LRC</b></p>
     <div class="chips" id="chtf">${(M === 'kripto' ? ['15m', '4S', 'G', '3G', '5G', 'H', '2H', 'A'] : ['G', '3G', '5G', 'H', '2H', 'A']).map(t => `<button class="chip" data-tf="${t}" aria-pressed="${CH.tf === t}">${TFN[t]}</button>`).join('')}</div>
-    <div class="chips" id="chon" style="margin-top:6px">${[['uyari', 'Uyarılar'], ['med', 'Medyan'], ['sar', 'SAR\'lar'], ['ort', 'Üst dilim SAR Ort.'], ['lrc', 'LRC kanal'], ['kes', 'Kesişme']].map(([k, t]) => `<button class="chip" data-on="${k}" aria-pressed="${!!CH.on[k]}">${t}</button>`).join('')}</div>
+    <div class="chips" id="chon" style="margin-top:6px">${[['uyari', 'Uyarılar'], ['med', 'Medyan'], ['sar', 'SAR\'lar'], ['ort', 'Üst dilim SAR Ort.'], ['lrc', 'LRC kanal'], ['kes', 'Kesişme'], ['zfib', 'Zirve fibi']].map(([k, t]) => `<button class="chip" data-on="${k}" aria-pressed="${!!CH.on[k]}">${t}</button>`).join('')}</div>
     <div class="sigs" id="chstrip" style="margin-top:10px"></div>
     <div style="position:relative;margin-top:8px"><button class="btn small" id="chbig" style="position:absolute;left:6px;bottom:24px;z-index:2;opacity:.9">⤢ Büyüt</button><canvas id="sarcv" style="display:block;width:100%;touch-action:pan-y"></canvas><div id="chmsg" class="note" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">Grafik yükleniyor…</div></div>
     <div id="chread" class="ro"></div>
