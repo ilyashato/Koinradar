@@ -210,6 +210,9 @@ canvas.chart{width:100%;height:280px;display:block;cursor:zoom-in}
 .arzin label{font-size:12px;color:var(--mute);width:100%}
 .arzin input{flex:1;min-width:110px;font:inherit;font-family:var(--f-num);padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink)}
 .arzl{margin:6px 0;padding-left:18px;font-size:13px;line-height:1.55}
+.pzrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px} .pzrow button{border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600}
+.pzrow button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff} .pzrow .n{opacity:.7;margin-left:4px;font-family:var(--f-num);font-size:12px}
+.pzt{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--ink2);margin-left:6px;vertical-align:2px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile{border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
 .tile .k{font-size:12px;color:var(--mute)} .tile .v{font-family:var(--f-num);font-weight:600;font-size:14px}
@@ -309,6 +312,7 @@ body.fs-on{overflow:hidden}
         <details class="sigbox" id="sigbox"><summary><span class="sigt">Sinyaller</span><span class="sign" id="sigN"></span><span class="small muted sigsub">puandan bağımsız · seçili zaman dilimine göre</span><span class="sighint">Dokun ve aç: MA 9/20 kesişimi, dip uyumsuzluğu, kırılım, para girişi gibi 17 hazır filtre</span></summary><div id="sigs"></div><div class="sgcard" id="sgcard"><span class="small muted">Seçili sinyal için özet kartı indir:</span><button type="button" class="btn small" data-sc="1d">Günlük</button><button type="button" class="btn small" data-sc="1w">Haftalık</button><button type="button" class="btn small" data-sc="1m">Aylık</button></div></details>
         <p class="viewhelp" id="viewhelp"></p>
         <select class="search" id="sek" aria-label="Sektör / endeks" hidden></select>
+        <div class="pzrow" id="pzrow" role="group" aria-label="Piyasa türü" hidden></div>
         <input class="search" id="q" type="search" placeholder="Hisse ara (ör. THYAO)" aria-label="Hisse ara">
         <div class="list" id="list"></div>
 
@@ -1517,7 +1521,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const store = { get(k, d) { try { const v = localStorage.getItem('br_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('br_' + k, JSON.stringify(v)); } catch {} } };
 
-const S = { coins: [], source: 'none', flt: store.get('flt', []), listTF: store.get('listTF', '1d'), sort: store.get('sort', 'score'), wS: store.get('wS', 0.6), gates: store.get('gates', true), useW: false, q: '', sel: null, bt: null, top: store.get('top', 0), btc: null, young: 0, total: 0, loading: false, fav: store.get('fav', []), tcTF: store.get('tcTF', '1d'), btH: store.get('btH', 7), btAdj: store.get('btAdj', true), sig: store.get('sig', []), liveT: 0, fullT: 0, wSar: store.get('wSar', 0.5), sar: null, sek: null, sekF: store.get('sekF', '') };
+const S = { coins: [], source: 'none', flt: store.get('flt', []), listTF: store.get('listTF', '1d'), sort: store.get('sort', 'score'), wS: store.get('wS', 0.6), gates: store.get('gates', true), useW: false, q: '', sel: null, bt: null, top: store.get('top', 0), btc: null, young: 0, total: 0, loading: false, fav: store.get('fav', []), tcTF: store.get('tcTF', '1d'), btH: store.get('btH', 7), btAdj: store.get('btAdj', true), sig: store.get('sig', []), liveT: 0, fullT: 0, wSar: store.get('wSar', 0.5), sar: null, sek: null, sekF: store.get('sekF', ''), pz: store.get('pz', 'hepsi'), futSet: new Set() };
 
 // ───────── Sade dil ─────────
 const VERDICT = { gp: 'Güçlü görünüm', p: 'Olumlu', n: 'Kararsız', z: 'Zayıf', k: 'Uzak dur' };
@@ -1766,6 +1770,18 @@ async function get(path) {
   }
   throw last;
 }
+// Vadeli (USDⓈ-M perpetual): yalnız vadelide olan coinlerin mumları fapi'den. Tarayıcı Türkiye'den eriştiği için çalışır; erişilemezse sessizce spot'la devam.
+const FHOST = 'https://fapi.binance.com';
+async function getF(path) { const r = await fetch(FHOST + path); if (!r.ok) throw new Error(r.status); return r.json(); }
+const kl = (sym, q) => S.futSet.has(sym) ? getF(`/fapi/v1/klines?symbol=${sym}&${q}`) : get(`/api/v3/klines?symbol=${sym}&${q}`);
+async function futInfo() {
+  try {
+    const [ei, tk] = await Promise.all([getF('/fapi/v1/exchangeInfo'), getF('/fapi/v1/ticker/24hr')]);
+    const ok = new Set(ei.symbols.filter(z => z.quoteAsset === 'USDT' && z.status === 'TRADING' && z.contractType === 'PERPETUAL' && (z.underlyingType || 'COIN') === 'COIN').map(z => z.symbol));
+    return tk.filter(z => ok.has(z.symbol));
+  } catch (e) { return null; }
+}
+const stripK = b => { const m = b.match(/^(1000000|1000|1M)(.+)$/); return m ? m[2] : b; };
 const toSeries = rows => ({ t: rows.map(r => r[0]), o: rows.map(r => +r[1]), h: rows.map(r => +r[2]), l: rows.map(r => +r[3]), c: rows.map(r => +r[4]), v: rows.map(r => +r[5]) });
 // Tüm USDT pariteleri: işlem gören (son 2 günde fiyatı oluşmuş), hacmi olan, stabil/kaldıraçlı olmayanlar; hacme göre sıralı
 async function loadLive() {
@@ -1775,6 +1791,13 @@ async function loadLive() {
   let list = t.filter(x => x.symbol.endsWith('USDT') && !/(UP|DOWN|BULL|BEAR)USDT$/.test(x.symbol) && !STABLE.test(x.symbol.replace(/USDT$/, ''))
       && +x.quoteVolume > 0 && +x.lastPrice > 0 && x.closeTime > now - 2 * 864e5)
     .sort((a, b) => +b.quoteVolume - +a.quoteVolume);
+  // Vadeli: spotta olanlar işaretlenir, yalnız vadelide olanlar listeye eklenir (hacme göre aynı sırada)
+  const fut = await futInfo(), pzOf = {}; S.futOk = !!fut; S.futSet = new Set();
+  if (fut) { const spot = new Set(list.map(x => x.symbol));
+    for (const z of fut) { const b = z.symbol.replace(/USDT$/, ''), s2 = stripK(b) + 'USDT';
+      if (spot.has(z.symbol)) pzOf[z.symbol] = 'sv'; else if (spot.has(s2)) pzOf[s2] = 'sv';
+      else if (!STABLE.test(stripK(b)) && +z.quoteVolume > 0 && +z.lastPrice > 0 && z.closeTime > now - 2 * 864e5) { pzOf[z.symbol] = 'v'; S.futSet.add(z.symbol); list.push(z); } }
+    list.sort((a, b) => +b.quoteVolume - +a.quoteVolume); }
   if (S.top > 0) list = list.slice(0, S.top);
   const qv = Object.fromEntries(list.map(x => [x.symbol, +x.quoteVolume]));
   const tk = Object.fromEntries(list.map(x => [x.symbol, { p: +x.lastPrice, chg: +x.priceChangePercent / 100 }]));
@@ -1787,11 +1810,11 @@ async function loadLive() {
     while (k < syms.length) {
       const sym = syms[k++];
       try {
-        const a = await get(`/api/v3/klines?symbol=${sym}&interval=1d&limit=1000`);
+        const a = await kl(sym, 'interval=1d&limit=1000');
         if (a.length < 212) { S.young++; } // MA200 için en az ~7 aylık geçmiş gerekir
         else {
-          const b = await get(`/api/v3/klines?symbol=${sym}&interval=4h&limit=400`).catch(() => null);
-          const x = { sym, d: toSeries(a), d4: b ? toSeries(b) : null, qv: qv[sym], live: tk[sym] };
+          const b = await kl(sym, 'interval=4h&limit=400').catch(() => null);
+          const x = { sym, d: toSeries(a), d4: b ? toSeries(b) : null, qv: qv[sym], live: tk[sym], pz: pzOf[sym] || 's' };
           x.I = CR.indicators(x.d); x.J = x.d4 && x.d4.c.length > 220 ? CR.indicators(x.d4) : null; x.res = evalCoin(x);
           if (x.res) S.coins.push(x);
         }
@@ -2065,7 +2088,8 @@ function sekSel() {
   el.value = S.sekF; el.hidden = false;
 }
 function sekTxt(sym) { const a = sekOf(sym), alt = SEKG.slice(1).flatMap(g => g[1].slice(1)).filter(k => a.includes(k)); return alt.map(k => SEKAD[k] || k).join(' · '); }
-const listCoins = () => S.coins.filter(x => x.res && rOf(x));
+const pzOk = x => MODE !== 'kripto' || S.pz === 'hepsi' || (S.pz === 'spot' ? (x.pz || 's').includes('s') : S.pz === 'vadeli' ? (x.pz || '').includes('v') : x.pz === 'v');
+const listCoins = () => S.coins.filter(x => x.res && rOf(x) && pzOk(x));
 function dipRank(r) { return r.dipStage === 0 ? -1 : r.dipStage === -1 ? -0.5 : r.dip + (r.dipStage === 2 || r.dipStage === 3 ? 5 : 0); }
 const isFav = s => S.fav.includes(s);
 function inView(x, v) { const r = rOf(x); if (!r) return false; if (v === 'fav') return isFav(x.sym); if (v === 'guclu') return r.score >= 60; if (v === 'dip') return S.listTF === '1d' && r.dipStage >= 1 && r.dipStage <= 3; return true; }
@@ -2199,8 +2223,15 @@ function toggleFav(sym) {
   renderViews(); renderList(); const x = S.coins.find(c => c.sym === S.sel);
   document.querySelectorAll('#detail [data-fav]').forEach(b => { const on = isFav(b.dataset.fav); b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; });
 }
+function pzRow() {
+  const el = $('#pzrow'); if (!el) return; if (MODE !== 'kripto' || !S.coins.length) { el.hidden = true; return; }
+  const all = S.coins.filter(x => x.res && rOf(x)), n = z => all.filter(x => z === 'hepsi' || (z === 'spot' ? (x.pz || 's').includes('s') : z === 'vadeli' ? (x.pz || '').includes('v') : x.pz === 'v')).length;
+  const L = [['hepsi', 'Tümü'], ['spot', 'Spot'], ['vadeli', 'Vadeli'], ['yv', 'Yalnız vadeli']];
+  el.innerHTML = L.map(([z, t]) => `<button type="button" data-pz="${z}" aria-pressed="${S.pz === z}">${t}<span class="n">${S.futOk || z === 'hepsi' || z === 'spot' ? n(z) : '–'}</span></button>`).join('') + (S.futOk === false ? '<span class="small muted" style="align-self:center">Vadeli verisine erişilemedi</span>' : '');
+  el.hidden = false;
+}
 function renderList() {
-  if (MODE === 'borsa') sekSel();
+  if (MODE === 'borsa') sekSel(); else pzRow();
   const el = $('#list'), rs = rows();
   if (!S.coins.length) { el.innerHTML = '<div class="empty">Coinler taranıyor, ilk sonuçlar birkaç saniye içinde gelecek…</div>'; return; }
   if (!rs.length) {
@@ -2214,7 +2245,7 @@ function renderList() {
     const tag = low + (S.view !== 'dip' && S.listTF === '1d' && r.dipStage >= 1 && r.dipStage <= 3 ? `<span class="tag">${STAGE_SHORT[r.dipStage]}</span>` : r.badges.some(b => b.k === 'kar') ? '<span class="tag warn">Kâr al uyarısı</span>' : '');
     return `<button class="coin" type="button" data-sym="${esc(x.sym)}" aria-current="${x.sym === S.sel}">
       <span class="score ${scoreCls(k)}">${val.toFixed(0)}</span>
-      <span class="cmain"><span class="cname">${esc(x.sym.replace(/USDT$/, ''))}<span class="star ${isFav(x.sym) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(x.sym)}" aria-label="Favori">${isFav(x.sym) ? '★' : '☆'}</span>${tag}</span>
+      <span class="cmain"><span class="cname">${esc(x.sym.replace(/USDT$/, ''))}<span class="star ${isFav(x.sym) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(x.sym)}" aria-label="Favori">${isFav(x.sym) ? '★' : '☆'}</span>${tag}${x.pz === 'v' ? '<span class="pzt">Vadeli</span>' : ''}</span>
         <span class="verdict v-${S.view === 'dip' ? 'p' : r.label.k}">${S.view === 'dip' ? 'Dip kurulum puanı' : VERDICT[r.label.k]}</span>
         <span class="why">${esc(why)}</span>${S.sig.length ? (() => { const a = sigAge(x, S.sig, S.listTF); return a ? `<span class="why sage">⏱ ${esc(sigAgeTxt(a, S.listTF, 1))}</span>` : ''; })() : ''}</span>
       <span class="cside"><span class="price lv-p">${fmt(x.live ? x.live.p : r.close)}</span><span class="chg lv-c ${(x.live ? x.live.chg : chg) >= 0 ? 'up' : 'dn'}">${pc(x.live ? x.live.chg : chg)}</span></span>
@@ -2268,7 +2299,7 @@ async function ensureTF(x, tf) {
   if (S.source !== 'live' || !lazyTF(tf)) return;
   if (!needTF(x, tf) || x['T' + tf]) return; x['T' + tf] = true;
   try {
-    const rows = await get(`/api/v3/klines?symbol=${x.sym}&interval=${tf === '1m' ? '1M' : tf}&limit=1000`);
+    const rows = await kl(x.sym, `interval=${tf === '1m' ? '1M' : tf}&limit=1000`);
     if (rows && rows.length > 10) {
       const s = toSeries(rows); if (tf === '1w') x.dw = s; else if (tf === '1m') x.dm = s; else (x.dH = x.dH || {})[tf] = s;
       if (x.models) delete x.models[tf]; if (x.tfres) for (const kk of Object.keys(x.tfres)) if (kk.startsWith(tf)) delete x.tfres[kk];
@@ -3164,7 +3195,7 @@ document.addEventListener('click', e => {
   if (!t.hidden && (e.target.closest('.tipx') || !e.target.closest('#tip'))) t.hidden = true;
 }, true);
 $('#list').addEventListener('click', e => {
-  const go = e.target.closest('[data-go]'); if (go) { S.flt = []; store.set('flt', S.flt); S.q = ''; $('#q').value = ''; S.sekF = ''; store.set('sekF', ''); if (S.sek) $('#sek').value = ''; renderViews(); renderList(); renderDetail(); return; }
+  const go = e.target.closest('[data-go]'); if (go) { S.flt = []; store.set('flt', S.flt); S.q = ''; $('#q').value = ''; S.pz = 'hepsi'; store.set('pz', 'hepsi'); S.sekF = ''; store.set('sekF', ''); if (S.sek) $('#sek').value = ''; renderViews(); renderList(); renderDetail(); return; }
   const fv = e.target.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); return; }
   const b = e.target.closest('.coin'); if (!b) return; S.sel = b.dataset.sym;
   document.querySelectorAll('.coin').forEach(c => c.setAttribute('aria-current', c.dataset.sym === S.sel)); renderDetail();
@@ -3172,6 +3203,7 @@ $('#list').addEventListener('click', e => {
 });
 $('#market').addEventListener('click', e => { if (!e.target.closest('[data-idx]') || !S.btc) return; S.sel = S.btc.sym; document.querySelectorAll('.coin').forEach(c => c.setAttribute('aria-current', c.dataset.sym === S.sel)); renderDetail(); if (window.innerWidth < 960) openSheet(); });
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+$('#pzrow').addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (!b) return; S.pz = b.dataset.pz; store.set('pz', S.pz); renderList(); });
 $('#sek').addEventListener('change', e => { S.sekF = e.target.value; store.set('sekF', S.sekF); renderList(); });
 $('#btnBT').addEventListener('click', runBT);
 $('#btHseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.bt) return; S.btH = +b.dataset.h; store.set('btH', S.btH); renderBT(); });
@@ -3219,6 +3251,7 @@ async function liveTick() {
   try {
     if (MODE === 'kripto') {
       const t = await get('/api/v3/ticker/24hr'), m = new Map(t.map(z => [z.symbol, z]));
+      if (S.futSet.size) { const f = await getF('/fapi/v1/ticker/24hr').catch(() => []); for (const z of f) if (S.futSet.has(z.symbol)) m.set(z.symbol, z); }
       for (const x of S.coins) { const z = m.get(x.sym); if (!z) continue; x.live = { p: +z.lastPrice, chg: +z.priceChangePercent / 100 }; const n = x.d.c.length - 1; x.d.c[n] = x.live.p; x.d.h[n] = Math.max(x.d.h[n], x.live.p); x.d.l[n] = Math.min(x.d.l[n], x.live.p); }
     } else if (bistOpen()) {
       const syms = S.coins.map(x => x.sym), batches = []; for (let k = 0; k < syms.length; k += 10) batches.push(syms.slice(k, k + 10)); let b = 0;
