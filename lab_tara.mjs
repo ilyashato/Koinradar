@@ -43,12 +43,27 @@ if (!only || only === 'kripto') {
   rows.push(...res.filter(Boolean)); done.add('kripto'); console.log('kripto bitti', Math.round((Date.now() - t0) / 1000) + 's');
 }
 if (!only || only === 'borsa') {
-  let c = 0; const res = await pool(BIST.slice(0, max), 4, async k => { const d = await yahoo(k + '.IS'); if (!d || Date.now() - d.t[d.t.length - 1] > 10 * 864e5) return null; const r = test(d, false, { taban: true, sig: 2e7 }); if (++c % 50 === 0) console.log('borsa', c); return r && { k, ad: k, tur: 'bist', grp: 'hisse', ...r }; });
+  let c = 0; const HS = {}; const res = await pool(BIST.slice(0, max), 4, async k => { const d = await yahoo(k + '.IS'); if (!d || Date.now() - d.t[d.t.length - 1] > 10 * 864e5) return null; HS[k] = d; const r = test(d, false, { taban: true, sig: 2e7 }); if (++c % 50 === 0) console.log('borsa', c); return r && { k, ad: k, tur: 'bist', grp: 'hisse', ...r }; });
   rows.push(...res.filter(Boolean));
-  let ad = {}; try { ad = JSON.parse(readFileSync('data/sektor.json', 'utf8')).ad; } catch (e) {}
+  let ad = {}, uye = {}; try { const sj = JSON.parse(readFileSync('data/sektor.json', 'utf8')); ad = sj.ad; uye = sj.map; } catch (e) {}
   const tc = s => s.toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, x => x.toLocaleUpperCase('tr-TR')).replace(/^Bist/, 'BIST');
-  const er = await pool(ENDEKSLER, 4, async k => { const d = await yahoo(k + '.IS'); if (!d || Date.now() - d.t[d.t.length - 1] > 10 * 864e5) return null; const r = test(d, false); return r && { k, ad: ad[k] ? tc(ad[k]) : k, tur: 'endeks', grp: 'bist', ...r }; });
-  rows.push(...er.filter(Boolean)); console.log('endeks', er.filter(Boolean).length);
+  // Resmî endeks verisi Yahoo'da yalnız birkaçında var (XU030, XU100, XUSIN, XBANK). Diğerleri için üye hisselerden
+  // eşit ağırlıklı, günlük dengelenen sepet kurulur (bölünme düzeltmeli getirilerin ortalaması). Sepet serileri data/lab_sepet.json'a da yazılır.
+  const RESMI = ['XU030', 'XU100', 'XUSIN', 'XBANK'], SEP = {}, dk = t => Math.floor((t + 108e5) / 864e5);
+  function sepet(k) {
+    const uy = Object.keys(HS).filter(h => (uye[h] || []).includes(k)); if (uy.length < 5) return null;
+    const M = uy.map(h => { const d = HS[h], m = new Map(); for (let i = 1; i < d.c.length; i++) m.set(dk(d.t[i]), d.c[i] / d.c[i - 1] - 1); return m; });
+    const days = [...new Set(uy.flatMap(h => HS[h].t.map(dk)))].sort((a, b) => a - b), o = { t: [], o: [], h: [], l: [], c: [], v: [] }; let lv = 100;
+    for (const g of days) { let s = 0, n = 0; for (const m of M) { const x = m.get(g); if (x != null && isFinite(x) && Math.abs(x) < 0.5) { s += x; n++; } } if (n < 3) continue; lv *= 1 + s / n; o.t.push(g * 864e5); o.o.push(lv); o.h.push(lv); o.l.push(lv); o.c.push(lv); o.v.push(0); }
+    return { d: o, n: uy.length };
+  }
+  const er = await pool(ENDEKSLER, 2, async k => {
+    let d = null, sp = 0; if (RESMI.includes(k)) d = await yahoo(k + '.IS');
+    if (!d || d.c.length < 750) { const b = sepet(k); if (!b) return null; d = b.d; sp = b.n; const L = Math.min(d.c.length, MAXBAR), s0 = d.c.length - L; SEP[k] = { t0: dk(d.t[s0]), d: d.t.slice(s0).map(dk).map((x, i, a) => i ? x - a[i - 1] : x - dk(d.t[s0])), c: d.c.slice(s0).map(x => +x.toPrecision(6)) }; }
+    const r = test(d, false); return r && { k, ad: (ad[k] ? tc(ad[k]) : k) + (sp ? ' (sepet)' : ''), tur: 'endeks', grp: sp ? 'sepet' : 'resmi', ...(sp ? { sp } : {}), ...r };
+  });
+  rows.push(...er.filter(Boolean)); console.log('endeks', er.filter(Boolean).length, 'sepet', Object.keys(SEP).length);
+  writeFileSync('data/lab_sepet.json', JSON.stringify({ generated: Date.now(), not: 'Eşit ağırlıklı, günlük dengelenen sepet; t0 gün sayısı (UTC+3), d gün farkları, c kapanış', s: SEP }));
   done.add('borsa'); console.log('borsa bitti', Math.round((Date.now() - t0) / 1000) + 's');
 }
 const TUR = { makro: ['makro'], kripto: ['coin'], borsa: ['bist', 'endeks'] };

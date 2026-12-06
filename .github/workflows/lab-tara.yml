@@ -31,6 +31,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          git add data/lab_tara.json
-          git commit -m "Lab tarama güncellendi: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "değişiklik yok"; exit 0; }
-          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+          mkdir -p /tmp/out && cp data/lab_tara.json /tmp/out/ && cp data/lab_sepet.json /tmp/out/ 2>/dev/null || true
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/out/*.json data/
+            git add data/lab_tara.json data/lab_sepet.json 2>/dev/null || git add data/lab_tara.json
+            git commit -q -m "Lab tarama güncellendi: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "değişiklik yok"; exit 0; }
+            git push -q origin HEAD:main && break; sleep 5
+          done
