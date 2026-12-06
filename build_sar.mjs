@@ -18,3 +18,10 @@ writeFileSync('makro.html', mk); console.log('makro ok', mk.length);
   let kp = readFileSync('kokpit.html', 'utf8'); const A2 = '/*SIG-BASLA*/', B2 = '/*SIG-BITIR*/';
   kp = kp.slice(0, kp.indexOf(A2)) + `${A2}\n${sh.slice(i, j)}\n${B2}` + kp.slice(kp.indexOf(B2) + B2.length);
   writeFileSync('kokpit.html', kp); console.log('kokpit ok', kp.length); }
+
+// Strateji Lab: MAKRO listesi + makroBuild (motor) ve lab_motor.js
+{ let lb = readFileSync('lab.html', 'utf8'); const lm = readFileSync('lab_motor.js', 'utf8').replace('/*LAB-MOTOR-BASLA*/', '').replace('/*LAB-MOTOR-BITIR*/', '');
+  lb = lb.slice(0, lb.indexOf(A)) + `${A}\n${eng}\n${B}` + lb.slice(lb.indexOf(B) + B.length);
+  const A3 = '/*LAB-MOTOR-BASLA*/', B3 = '/*LAB-MOTOR-BITIR*/';
+  lb = lb.slice(0, lb.indexOf(A3)) + `${A3}\n${lm.trim()}\n${B3}` + lb.slice(lb.indexOf(B3) + B3.length);
+  writeFileSync('lab.html', lb); console.log('lab ok', lb.length); }
