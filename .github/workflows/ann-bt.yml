@@ -1,0 +1,34 @@
+name: ann-bt
+on:
+  push:
+    branches: [backtest-hp]
+    paths: ['arastirma/hp/ann_backtest.py', 'arastirma/hp/strategies/ann.py']
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: arastirma/hp } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q ccxt pandas
+      - run: python ann_veri.py
+      - uses: actions/upload-artifact@v4
+        with: { name: btc15, path: arastirma/hp/btc15.csv }
+  bt:
+    needs: veri
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ['3 uc1 a', '3 uc1 b', '5 uc1 a', '5 uc1 b', '5 uc2 a', '5 uc2 b']
+    defaults: { run: { working-directory: arastirma/hp } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q pandas numpy scikit-learn
+      - uses: actions/download-artifact@v4
+        with: { name: btc15, path: arastirma/hp }
+      - run: python ann_backtest.py ${{ matrix.v }}
