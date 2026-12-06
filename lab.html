@@ -163,18 +163,20 @@ details.rh dl{margin:0 0 10px} details.rh dt{font-weight:700;color:var(--ink);ma
     <p class="note" id="tr-ust" style="margin:0 0 10px">Yükleniyor…</p>
     <div class="fg"><small>Karar</small><div class="tools" data-f="kr"></div></div>
     <div class="fg"><small>Tür</small><div class="tools" data-f="tur"></div></div>
+    <div class="fg"><small>Büyüklük</small><div class="tools" data-f="bk"></div></div>
+    <div class="fg"><small>Güvenlik</small><div class="tools" data-f="gv"></div></div>
     <div class="fg"><small>Strateji</small><div class="tools" data-f="s"></div></div>
     <div class="fg"><small>Bugün ne diyor?</small><div class="tools" data-f="bg"></div></div>
     <div class="fg"><small>Sinyal ne zaman değişti?</small><div class="tools" data-f="dg"></div></div>
     <div class="clr" id="tr-clr" hidden><span id="tr-clr-t"></span><button id="tr-clr-b">✕ Hepsini temizle</button></div>
     <div class="tl" id="tr-list"></div>
-    <p class="note">Her gece makrodaki tüm varlıklar, SAR Radar'daki coinler ve BIST hisseleri 4 stratejiyle otomatik test edilir. Bir satıra dokununca o varlığın ayrıntılı testi aşağıda açılır. Dikkat: binlerce deneme yapınca bazıları şans eseri geçer; KEEP olanı da para koymadan önce birkaç hafta kağıt üzerinde izle.</p>
+    <p class="note">Her gece makrodaki tüm varlıklar, SAR Radar'daki coinler, BIST hisseleri ve BIST endeksleri 4 stratejiyle otomatik test edilir. Bir satıra dokununca o varlığın ayrıntılı testi aşağıda açılır. Dikkat: binlerce deneme yapınca bazıları şans eseri geçer; KEEP olanı da para koymadan önce birkaç hafta kağıt üzerinde izle.</p>
   </div>
   <div class="panel" id="test"><p class="ph">Kendi testini yap</p>
-    <div class="ty" role="group" aria-label="Varlık türü"><button data-ty="makro" aria-pressed="true">Makro</button><button data-ty="coin" aria-pressed="false">Coin</button><button data-ty="bist" aria-pressed="false">BIST hissesi</button></div>
+    <div class="ty" role="group" aria-label="Varlık türü"><button data-ty="makro" aria-pressed="true">Makro</button><button data-ty="coin" aria-pressed="false">Coin</button><button data-ty="bist" aria-pressed="false">BIST</button></div>
     <label class="fl" id="f-makro">Varlık<select id="mk"></select></label>
     <label class="fl" id="f-coin" hidden>Coin (Binance ya da OKX spot, USDT)<input id="cn" list="cnl" placeholder="SOL" autocapitalize="characters" autocomplete="off"><datalist id="cnl"></datalist></label>
-    <label class="fl" id="f-bist" hidden>Hisse kodu<input id="bs" placeholder="THYAO" autocapitalize="characters" autocomplete="off"></label>
+    <label class="fl" id="f-bist" hidden>Hisse ya da endeks kodu (THYAO, XU030, XBANK…)<input id="bs" list="bsl" placeholder="THYAO" autocapitalize="characters" autocomplete="off"><datalist id="bsl"></datalist></label>
     <div class="tools" role="group" aria-label="Stratejiler" id="sts"></div>
     <div class="fr"><label><input type="checkbox" id="sh"> Açığa satışa (short) izin ver</label><label>Ücret % <input type="number" id="fee" step="0.01" min="0" value="0.06"></label></div>
     <button class="go" id="go">Testi çalıştır</button>
@@ -807,10 +809,12 @@ function card(R, D) {
 }
 
 // ---- Tarama sonuçları ----
-const TF = { kr: [['', 'Hepsi'], ['KEEP', 'KEEP'], ['İZLE', 'İZLE'], ['KILL', 'KILL']], tur: [['', 'Hepsi'], ['makro', 'Makro'], ['coin', 'Coin'], ['bist', 'BIST']],
+const TF = { kr: [['', 'Hepsi'], ['KEEP', 'KEEP'], ['İZLE', 'İZLE'], ['KILL', 'KILL']], tur: [['', 'Hepsi'], ['makro', 'Makro'], ['coin', 'Coin'], ['bist', 'BIST hisse'], ['endeks', 'BIST endeksi']],
+  bk: [['', 'Hepsi'], ['b30', 'BIST 30'], ['b50', 'BIST 50'], ['b100', 'BIST 100'], ['c20', 'Coin ilk 20'], ['c50', 'Coin ilk 50'], ['c100', 'Coin ilk 100']],
+  gv: [['', 'Hepsi'], ['ok', 'Uyarısı olmayanlar']],
   s: [['', 'Hepsi'], ...Object.entries(LAB.STRAT).map(([k, v]) => [k, v.ad.replace(' (en yakın komşu)', '')])], bg: [['', 'Hepsi'], ['al', 'AL diyenler'], ['bos', 'Nakitte'], ['sat', 'SAT diyenler']],
   dg: [['', 'Hepsi'], ['d1', 'Bugün döndü'], ['d5', 'Son 5 işlem günü'], ['d20', 'Son 20 işlem günü'], ['yk', 'Dönmek üzere']] };
-const TDEF = { kr: ['KEEP', 'İZLE'], tur: [], s: [], bg: [], dg: [] };
+const TDEF = { kr: ['KEEP', 'İZLE'], tur: [], bk: [], gv: [], s: [], bg: [], dg: [] };
 const tf = Object.assign(JSON.parse(JSON.stringify(TDEF)), LS.get('tf', {}));
 let TR = [], trN = 40;
 function trChips() {
@@ -825,6 +829,14 @@ q('#tr-clr-b').addEventListener('click', () => { for (const f in TDEF) tf[f] = [
 const yon = (k, x) => k === 'vol' ? (x > 0.01 ? 'al' : 'bos') : x > 0 ? 'al' : x < 0 ? 'sat' : 'bos';
 const yad = (k, x) => k === 'vol' ? (x > 0.01 ? `%${Math.round(x * 100)} içeride` : 'Nakitte') : x > 0 ? 'AL' : x < 0 ? 'SAT' : 'Nakitte';
 const KO = { KEEP: 0, 'İZLE': 1, KILL: 2 };
+let UYE = {}, RANK = {};
+fetch('data/sektor.json').then(r => r.json()).then(j => { UYE = j.map || {}; q('#bsl').innerHTML = Object.keys(UYE).filter(k => /^[A-Z0-9]+$/.test(k) && k !== 'CONSTITUENT').map(k => `<option value="${k}">`).join('') + ENDK.map(k => `<option value="${k}">${esc(j.ad[k] || '')}</option>`).join(''); if (TR.length) trList(); }).catch(() => {});
+fetch('data/arz.json').then(r => r.json()).then(j => { for (const [k, L] of Object.entries(j.coins || {})) { const rk = Math.min(...(Array.isArray(L) ? L : [L]).map(x => x.rk || 1e9)); RANK[k] = rk; } if (TR.length) trList(); }).catch(() => {});
+const ENDK = 'XU030 XU050 XU100 XU500 XUTUM XLBNK XYUZO XTUMY XYLDZ XBANA XHARZ XKOBI XTMTU XKTUM XK100 XK050 XK030 XUSRD XUSIN XGIDA XKMYA XMADN XMANA XMESY XKAGT XTAST XTEKS XUHIZ XELKT XILTM XINSA XSPOR XTCRT XTRZM XULAS XUMAL XBANK XSGRT XFINK XHOLD XGMYO XAKUR XYORT XGSYO XUTEK XBLSM'.split(' ');
+const BKX = { b30: 'XU030', b50: 'XU050', b100: 'XU100' }, BKC = { c20: 20, c50: 50, c100: 100 };
+const bkOk = r => tf.bk.some(b => BKX[b] ? r.tur === 'bist' && (UYE[r.k] || []).includes(BKX[b]) : r.tur === 'coin' && (RANK[r.k] || 1e9) <= BKC[b]);
+const bkAd = r => r.tur === 'bist' ? ((UYE[r.k] || []).includes('XU030') ? 'BIST 30' : (UYE[r.k] || []).includes('XU050') ? 'BIST 50' : (UYE[r.k] || []).includes('XU100') ? 'BIST 100' : '') : r.tur === 'coin' && RANK[r.k] < 1e9 ? `#${RANK[r.k]}` : '';
+const UYA = { taban: 'Taban serisi yaşadı: gerçekte satamayabilirdin', sig: 'İşlem hacmi düşük: büyük tutarla girip çıkmak zor' };
 const gun = (r, v) => v.xg != null ? v.xg : Math.round((r.t1 - v.xt) / 864e5);
 const dgOk = (r, v) => tf.dg.some(d => d === 'yk' ? v.yk != null && v.yk <= 3 && gun(r, v) > 0 : gun(r, v) <= { d1: 0, d5: 4, d20: 19 }[d]);
 const YA = { al: "AL'a", sat: "SAT'a", bos: 'nakite' };
@@ -834,19 +846,19 @@ function degisim(r, k, v) { const g = gun(r, v), y = yon(k, v.x);
   return [a, b].filter(Boolean).join(' · '); }
 function trList() {
   const L = []; for (const r of TR) for (const [k, v] of Object.entries(r.s)) {
-    if (tf.kr.length && !tf.kr.includes(v.kr)) continue; if (tf.tur.length && !tf.tur.includes(r.tur)) continue; if (tf.s.length && !tf.s.includes(k)) continue; if (tf.bg.length && !tf.bg.includes(yon(k, v.x))) continue; if (tf.dg.length && (k === 'vol' || !dgOk(r, v))) continue;
+    if (tf.kr.length && !tf.kr.includes(v.kr)) continue; if (tf.tur.length && !tf.tur.includes(r.tur)) continue; if (tf.bk.length && !bkOk(r)) continue; if (tf.gv.length && (r.uy || []).length) continue; if (tf.s.length && !tf.s.includes(k)) continue; if (tf.bg.length && !tf.bg.includes(yon(k, v.x))) continue; if (tf.dg.length && (k === 'vol' || !dgOk(r, v))) continue;
     L.push([r, k, v]); }
   if (tf.dg.includes('yk') && tf.dg.length === 1) L.sort((a, b) => a[2].yk - b[2].yk); else if (tf.dg.length) L.sort((a, b) => gun(a[0], a[2]) - gun(b[0], b[2]) || KO[a[2].kr] - KO[b[2].kr] || b[2].sh - a[2].sh);
   else L.sort((a, b) => KO[a[2].kr] - KO[b[2].kr] || b[2].sh - a[2].sh);
   const vd = { KILL: 'kill', 'İZLE': 'wait', KEEP: 'keep' }, d = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
   q('#tr-list').innerHTML = (L.length ? `<p class="note" style="margin:0 0 4px">${L.length} sonuç</p>` : '<p class="note">Bu filtrelere uyan sonuç yok. Karar filtresini genişletmeyi dene.</p>') +
-    L.slice(0, trN).map(([r, k, v]) => `<button class="tr" data-k="${esc(r.k)}" data-tur="${r.tur}" data-s="${k}"><span><b>${esc(r.ad)}</b> · ${esc(LAB.STRAT[k].ad.replace(' (en yakın komşu)', ''))}<br><span class="m">Testte ${LAB.pc(v.g)} (elde tutmak ${LAB.pc(v.bg)}) · Sharpe ${LAB.nf(v.sh)} · düşüş ${LAB.pc(v.dd)}${degisim(r, k, v) ? `<br><b style="font-size:12.5px;color:var(--accent)">${degisim(r, k, v)}</b>` : ''}</span></span>
+    L.slice(0, trN).map(([r, k, v]) => `<button class="tr" data-k="${esc(r.k)}" data-tur="${r.tur}" data-s="${k}"><span><b>${esc(r.ad)}</b>${bkAd(r) ? ` <span class="m">${bkAd(r)}</span>` : ''} · ${esc(LAB.STRAT[k].ad.replace(' (en yakın komşu)', ''))}<br><span class="m">Testte ${LAB.pc(v.g)} (elde tutmak ${LAB.pc(v.bg)}) · Sharpe ${LAB.nf(v.sh)} · düşüş ${LAB.pc(v.dd)}${degisim(r, k, v) ? `<br><b style="font-size:12.5px;color:var(--accent)">${degisim(r, k, v)}</b>` : ''}${(r.uy || []).map(u => `<br><b style="font-size:12.5px;color:var(--warn)">⚠ ${UYA[u]}</b>`).join('')}</span></span>
     <span class="r"><span class="vd ${vd[v.kr]}">${v.kr}</span><span class="y ${yon(k, v.x)}" title="${d(v.xt)} tarihinden beri">${yad(k, v.x)}</span></span></button>`).join('') +
     (L.length > trN ? `<button class="more" id="tr-more">${Math.min(40, L.length - trN)} tane daha göster</button>` : '');
   const m = q('#tr-more'); if (m) m.addEventListener('click', () => { trN += 40; trList(); });
 }
 q('#tr-list').addEventListener('click', e => { const b = e.target.closest('.tr'); if (!b) return; const ty = b.dataset.tur, k = b.dataset.k;
-  st.sh = null; setTy(ty === 'bist' ? 'bist' : ty === 'coin' ? 'coin' : 'makro');
+  st.sh = null; setTy(ty === 'bist' || ty === 'endeks' ? 'bist' : ty === 'coin' ? 'coin' : 'makro');
   if (ty === 'makro') q('#mk').value = k; else if (ty === 'coin') q('#cn').value = k; else q('#bs').value = k;
   document.querySelectorAll('#sts [data-s]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === b.dataset.s)));
   q('#test').scrollIntoView({ behavior: 'smooth' }); q('#go').click(); });
@@ -865,10 +877,12 @@ q('#go').addEventListener('click', async () => {
     const A = await load(), raw = dropOpen(A.raw);
     if (raw.c.length < 750) throw new Error(`Yalnız ${raw.c.length} günlük veri var; güvenilir bir test için en az 3 yıl (750 mum) gerekiyor.`);
     const D = LAB.prep(raw), sp = Math.floor(D.c.length * 0.6); const html = [];
+    let uyar = ''; if (st.ty === 'bist') { let run = 0, mx = 0; for (let t = sp; t < D.c.length - 1; t++) { if (D.r[t] <= -0.095) { run++; mx = Math.max(mx, run); } else run = 0; }
+      if (mx >= 2) uyar = `<p class="ksa" style="border-left:4px solid var(--warn)">⚠ Bu hisse test döneminde art arda ${mx} gün taban yaptı. Test, her gün kapanıştan satabildiğini varsayar; taban serisinde alıcı olmaz. Buradaki sonuçlar gerçekte tekrarlanmayabilir.</p>`; }
     let kc = 0;
     for (const [i, k] of st.s.entries()) { msg.textContent = `${LAB.STRAT[k].ad} test ediliyor (${i + 1}/${st.s.length})…`; await new Promise(r => setTimeout(r, 30));
       const R = LAB.run(D, k, { fee: st.fee / 100, short: st.sh }); if (!R) { html.push(`<div class="rs"><h3>${esc(LAB.STRAT[k].ad)}</h3><p class="msg">Veri bu stratejinin pencereleri için kısa.</p></div>`); continue; }
-      if (R.karar === 'KEEP') kc++; html.push(card(R, D)); out.innerHTML = html.join(''); }
+      if (R.karar === 'KEEP') kc++; html.push(card(R, D)); out.innerHTML = uyar + html.join(''); }
     msg.innerHTML = `<b>${esc(A.ad)}</b> · ${esc(A.kaynak)}, ${D.c.length} günlük mum. Eğitim ${dt(D.t[0])} → ${dt(D.t[sp - 1])}, test ${dt(D.t[sp])} → ${dt(D.t[D.c.length - 1])}. ${kc ? `${kc} strateji tüm kapılardan geçti.` : 'Hiçbir strateji tüm kapılardan geçemedi.'}`;
   } catch (e) { msg.className = 'msg err'; msg.textContent = e.message || 'Bir hata oluştu.'; }
   q('#go').disabled = false;
