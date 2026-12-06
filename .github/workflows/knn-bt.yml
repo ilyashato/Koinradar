@@ -1,0 +1,23 @@
+name: knn-bt
+on:
+  push:
+    branches: [backtest-hp]
+    paths: ['arastirma/hp/knn_backtest.py', 'arastirma/hp/strategies/knn.py']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: arastirma/hp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q ccxt pandas numpy scikit-learn
+      - run: python knn_backtest.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: knn
+          path: arastirma/hp/knn_sonuc.json

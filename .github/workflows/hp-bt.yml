@@ -2,6 +2,7 @@ name: hp-bt
 on:
   push:
     branches: [backtest-hp]
+    paths: ['arastirma/hp/backtest.py', 'arastirma/hp/strategies/hp_filter.py']
 jobs:
   run:
     runs-on: ubuntu-latest
