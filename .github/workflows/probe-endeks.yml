@@ -1,0 +1,11 @@
+name: probe-endeks
+on: { push: { branches: [probe-endeks2] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for s in XU030 XU050 XU100 XUSIN XBANK XGMYO XUTEK XHOLD XELKT XUMAL XKTUM XTMTU; do
+            curl -s -A 'Mozilla/5.0' "https://query1.finance.yahoo.com/v8/finance/chart/$s.IS?period1=946684800&period2=$(date +%s)&interval=1d" | python3 -c "import json,sys,datetime;j=json.load(sys.stdin)['chart']['result'][0];t=j.get('timestamp') or [];c=[x for x in j['indicators']['quote'][0]['close'] if x];print('$s',len(t),len(c),datetime.datetime.utcfromtimestamp(t[0]).date() if t else '-')"
+            sleep 1
+          done
