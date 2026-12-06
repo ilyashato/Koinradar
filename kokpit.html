@@ -1,0 +1,315 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kokpit · hatofinancial</title>
+<meta name="description" content="Kripto ve Borsa İstanbul tek ekranda: SAR puanları, puan artış/azalışları, gösterge nabzı ve yeni sinyaller.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Unbounded:wght@300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#EDF1F6;--panel:#fff;--ink:#0C1626;--ink2:#43536D;--mute:#6C7C96;--line:#D3DCE8;--line2:#E7ECF3;--accent:#0A7C93;--accent-soft:#DDF0F4;--on-accent:#fff;--good:#0E8A5B;--good-soft:#DDF3E9;--bad:#C63D2D;--bad-soft:#FBE4E0;--warn:#9A6400;--warn-soft:#F8EDD6;--f-body:"Geologica",system-ui,sans-serif;--f-disp:"Unbounded","Geologica",sans-serif;--f-num:"IBM Plex Mono",ui-monospace,monospace;--r:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1526;--panel:#122039;--ink:#ECF1F9;--ink2:#A6B3CA;--mute:#7083A3;--line:#223559;--line2:#192A48;--accent:#62D6E8;--accent-soft:#123449;--on-accent:#04202B;--good:#43DA97;--good-soft:#0E3A2D;--bad:#FF7D70;--bad-soft:#431F1E;--warn:#F4BA4C;--warn-soft:#3B2D12;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.hf{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;margin:2px 0 14px}.hfm{flex:none}.hft{display:flex;flex-direction:column;line-height:1.05}.hfw{font-size:26px}.hfs{font-size:12px;color:var(--mute);margin-top:4px}
+.mkt{display:flex;gap:4px;margin:10px 0 2px;overflow-x:auto;scrollbar-width:none}.mkt a{padding:6px 14px;font-weight:700;font-size:14px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.pos{color:var(--good)}.neg{color:var(--bad)}.mut{color:var(--mute)}
+/* üst */
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 12px}
+h1{margin:0;font-family:var(--f-disp);font-weight:600;font-size:30px;letter-spacing:-.04em;line-height:1}
+.status{font-size:13px;color:var(--mute);margin-top:6px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:1px}.dot.on{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+.seg{display:inline-flex;background:var(--line2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:7px 16px;border-radius:9px;font-weight:650;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+/* şerit */
+.tape{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-bottom:12px}
+.tape::-webkit-scrollbar{display:none}
+.tk{flex:none;padding:9px 16px;border-right:1px solid var(--line2);min-width:132px}.tk:last-child{border-right:0}
+.tk small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}.tk b{font-family:var(--f-num);font-size:15px;font-weight:600}.tk span{font-family:var(--f-num);font-size:12px;margin-left:6px}
+.tk.fl b{animation:fl 1s}@keyframes fl{0%{color:var(--accent)}}
+/* ızgara */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.col{grid-column:span 12;display:flex;flex-direction:column;gap:12px;min-width:0}.col>.p{flex:1}
+.p{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 110px),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.grid{align-items:stretch}@media (min-width:900px){.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}}
+@media (min-width:600px) and (max-width:899px){.c3,.c4{grid-column:span 6}}
+.pt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:14px;font-weight:650}
+.pt .mut{font-weight:400;font-size:12.5px}
+.big{font-family:var(--f-disp);font-weight:600;font-size:36px;letter-spacing:-.04em;line-height:1}
+.kpi .d{font-size:13px;margin-top:6px;color:var(--ink2)}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line2);margin:10px 0 6px}.stack i{display:block}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.gate{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:13.5px;margin-top:6px}
+.gate.ok{background:var(--good-soft)}.gate.no{background:var(--bad-soft)}
+/* dağılım */
+.hist{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:6px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.hist i{display:block;width:100%;border-radius:5px 5px 2px 2px;min-height:2px}
+.hist b{font-family:var(--f-num);font-size:11px;color:var(--ink2);font-weight:500}.hist span{font-family:var(--f-num);font-size:11.5px;color:var(--mute)}
+/* gösterge barları */
+.ib{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr 48px;gap:10px;align-items:center;font-size:13.5px;padding:5px 0}
+.ib .tr{height:9px;border-radius:5px;background:var(--line2);overflow:hidden}.ib .tr i{display:block;height:100%;border-radius:5px}
+.ib .v{font-family:var(--f-num);font-size:12.5px;text-align:right}
+.grp{font-size:12px;color:var(--mute);font-weight:600;margin:10px 0 2px}.grp:first-of-type{margin-top:0}
+/* listeler */
+.ls{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line2);padding:8px 2px}
+.row:first-child{border-top:0}.row:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.row b{font-size:14.5px;font-weight:700}.row .sub{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pill{font-family:var(--f-num);font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.p1{background:var(--good-soft);color:var(--good)}.pill.p0{background:var(--line2);color:var(--ink2)}.pill.p_{background:var(--bad-soft);color:var(--bad)}
+.dl{font-family:var(--f-num);font-size:12.5px;font-weight:600;min-width:42px;text-align:right}
+svg.sp{display:block}
+.tabs{display:inline-flex;gap:4px;flex:none}.pt{flex-wrap:wrap}.tabs button{white-space:nowrap;border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--mute)}.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}@media (max-width:560px){.two{grid-template-columns:1fr}}
+.sh{font-size:12.5px;font-weight:650;margin:4px 0 2px}
+.empty{font-size:13px;color:var(--ink2);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;line-height:1.5}
+/* akış */
+.feed{max-height:430px;overflow:auto;scrollbar-width:thin}
+.fd{font-size:12px;color:var(--mute);font-weight:600;padding:8px 0 2px;position:sticky;top:0;background:var(--panel)}
+.fe{display:grid;grid-template-columns:8px minmax(56px,auto) 1fr auto;gap:10px;align-items:center;padding:6px 2px;border-top:1px solid var(--line2);font-size:13.5px;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0}
+.fe .m{width:8px;height:8px;border-radius:50%}.fe .m.pos{background:var(--good)}.fe .m.neg{background:var(--bad)}.fe .m.inf{background:var(--mute)}
+.fe b{font-weight:700}.fe .n{color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* sinyal istatistik */
+.sg{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:13px;align-items:center}
+.sg .h{font-size:11.5px;color:var(--mute);font-weight:600}
+/* coin bul */
+.find{display:flex;gap:8px}.find input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sug button{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.cc{margin-top:12px}
+.cch{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.cch .k{font-family:var(--f-disp);font-weight:600;font-size:26px;letter-spacing:-.03em}
+.mx{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.mx th{font-size:11.5px;color:var(--mute);font-weight:600;text-align:center;padding:4px}.mx th:first-child{text-align:left}
+.mx td{padding:6px 4px;border-top:1px solid var(--line2);text-align:center}.mx td:first-child{text-align:left;color:var(--ink2)}
+.cell{display:inline-block;min-width:68px;padding:3px 6px;border-radius:7px;font-size:12px;font-weight:650}
+.cell.g{background:var(--good-soft);color:var(--good)}.cell.b{background:var(--bad-soft);color:var(--bad)}.cell.n{background:var(--line2);color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:7px;border:1px solid var(--line)}
+.chip.pos{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}.chip.neg{border-color:color-mix(in srgb,var(--bad) 55%,transparent);color:var(--bad)}
+.go{display:inline-block;margin-top:12px;color:var(--accent);font-weight:700;text-decoration:none}
+.foot{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}
+@media (max-width:560px){h1{font-size:25px}.big{font-size:30px}.ib{grid-template-columns:112px 1fr 42px}}
+</style>
+<link rel="stylesheet" href="tema.css"><script src="nav.js" defer></script></head>
+<body>
+<div class="wrap">
+<a class="hf" href="/" aria-label="hatofinancial">
+    <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2236"/><stop offset="1" stop-color="#1fb3c9"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="hft"><span class="hfw"><b>hato</b>financial</span><span class="hfs">kişisel piyasa radarı</span></span>
+  </a>
+  <nav class="mkt" aria-label="Piyasa"><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="kokpit.html" data-m="kokpit" aria-current="page">Kokpit</a></nav>
+  <div class="head">
+    <div><h1>Kokpit</h1><div class="status" id="status"><span class="dot"></span>Veri yükleniyor…</div></div>
+    <div class="seg" role="group" aria-label="Piyasa"><button data-m="kripto" aria-pressed="true">Kripto</button><button data-m="borsa" aria-pressed="false">Borsa</button></div>
+  </div>
+  <div class="tape" id="tape" aria-label="Canlı fiyatlar"></div>
+  <div class="grid">
+    <section class="p c3 kpi" id="kOrt"></section>
+    <section class="p c3 kpi" id="kDur"></section>
+    <section class="p c3 kpi" id="kHiz"></section>
+    <section class="p c3 kpi" id="kKapi"></section>
+    <section class="p c7" id="pDeg"></section>
+    <section class="p c5" id="pGos"></section>
+    <div class="col c5"><section class="p" id="pDag"></section><section class="p" id="pZir"></section></div>
+    <section class="p c7" id="pTop"></section>
+    <section class="p c5" id="pBul"></section>
+    <section class="p c4" id="pAkis"></section>
+    <section class="p c3" id="pSig"></section>
+    <section class="p" id="pBas"></section>
+  </div>
+  <p class="foot">Puan: SAR Radar puanı (−5 ile +5 arası; olumlu sinyaller artı, olumsuzlar eksi), günlük kapanışa göre, her akşam güncellenir. Canlı şerit: Binance (anlık) ve makro verisi. Kişisel proje, yatırım tavsiyesi değildir.</p>
+</div>
+<script type="module">
+/*SIG-BASLA*/
+const SIG = {
+  igneli: ['İğneli temas', 'pos', 'Destek SAR\'ına bar içinde temas edildi ama kapanış SAR\'ın üstünde kaldı. Hoca: SAR iğnelenirse tepki daha uzun sürer ve aynı yere geri dönülmez; sert iğne dibin oluştuğuna dair daha güvenilir sinyaldir.'],
+  h_tukendi: ['Haftalık SAR desteği tükendi', 'neg', 'Aynı haftada birden çok haftalık SAR\'a iğnesiz temas edildi: ara destekler bir anda tükendi. Hoca: buradan gelen tepki ara tepkidir, asıl sıkıntı geride değil; iyi dönüş için fiyatın tükenen seviyenin üstüne hızla atması gerekir.'],
+  lrc_ust: ['Haftalık LRC üstünde', 'neg', 'Fiyat haftalık LRC üst bandının üstünde. Sistem: bant üstündeki enstrümandan uzak durulur; 1, 2 ya da 3 ayda bandın içine genelde sert gelir. Bandın üstüne çok çıkan çok düşer.'],
+  kes_teyitli: ['Teyitli kesişme', 'pos', 'Kesişme tek başına yetmez: turuncu/ideal kesişme + Linear TSI yeşil + dolar bazlı (BIST) ya da BTC paritesinde (kripto) teyit birlikte var.'],
+  cekim_alt: ['Güçlü çekim aşağıda', 'neg', 'Fiyatı alttaki bir SAR güçlü çekiyor (yakın, kümelenmiş ve/veya TSI kırmızı): önce o seviyeye düzeltme beklenir.'],
+  cekim_ust: ['Güçlü çekim yukarıda', 'pos', 'Fiyatı üstteki bir SAR güçlü çekiyor: önce o seviyeye tepki beklenir.'],
+  med_ust: ['Medyan üstünde', 'pos', 'Fiyat seçili vadenin medyanının üstünde (medyan "yeşil"). Sistem: medyan üstü yükseliş; üstünde kaldıkça medyan yukarı güncellenir. Anlık sarkmalarda renk değişebilir, gün sonu önemli.'],
+  med_alt: ['Medyan altında', 'neg', 'Fiyat medyanın altında (medyan "kırmızı"). Kriptoda medyan altı düşüş demek ("onsla eşitlenir"); BIST\'te düşüşten çok sıkışma. Kırılan medyan direnç olur.'],
+  med_fark: ['Medyan–ortalama farkı %10+', 'neg', 'Son 50 kapanışın aritmetik ortalaması ile medyanı arasındaki fark %10\'u geçmiş. Sistem: fark %10\'u geçerse derin düzeltme gelir.'],
+  med_test: ['Medyana yakın', '', 'Fiyat medyana %2\'den yakın: medyan hem destek hem direnç çalışır, kritik seviye.'],
+  alt_yana: ['Alttan yana atan SAR', 'pos', 'SAR fiyatın altında yatay kaldı (değeri önceki barla aynı). Destek; temas etmedikçe yükseliş beklenir. Sistemin verisi: 100 grafiğin 92\'sinde yana atan SAR\'a temas olmadan dönüş.'],
+  ust_yana: ['Üstten yana atan SAR', 'neg', 'SAR fiyatın üstünde yatay kaldı. Direnç; temas edilmedikçe düşüş sürer.'],
+  tek: ['TEK SAR', 'pos', 'Yükselişte SAR tek bar için fiyatın üstüne çıkıp hemen geri döndü (başarısız dönüş). Pine koşulu: SAR[1] > kapanış[1], tepe > SAR[1], SAR < kapanış, SAR[2] < kapanış[2]. "Tek nokta üstte ise yükseliş".'],
+  birlesme: ['SAR birleşmesi', 'pos', 'Parabolic, Triple Moderate ve Triple Fast aynı değerde (üçü aynı dibe sabitlendi). Birleşmeler genelde dönem başında görülür; önceden tahmin edilmesi gerekir.'],
+  igne: ['SAR\'a iğne', '', 'Fiyat bu barda SAR\'a %1\'den fazla yaklaşıp değmeden döndü. Sistem: "SAR\'a iğne gelince %90 yana atar".'],
+  direnc_asildi: ['Direnç SAR\'ı aşıldı', 'pos', 'Üstteki SAR\'a temas edildi ve SAR fiyatın altına geçti. Üstteki noktaya temas etmesi, etmemesinden iyidir.'],
+  destek_kayip: ['Destek SAR\'ı kaybedildi', 'neg', 'Alttaki SAR\'a temas edildi; o SAR iptal oldu, desteğini çekti. Bir alttaki daha uzun vadeli SAR\'a bakılır. Aynı SAR\'dan ikinci tepki beklenmez.'],
+  cakisma: ['3A+6A SAR çakışması', 'pos', '3 aylık ve 6 aylık SAR\'lar aynı bölgede (%3 içinde) üst üste binmiş: çok katmanlı, güçlü destek (Kural 3).'],
+  dip6a: ['6 aylık SAR yakın', 'pos', 'Fiyat 6 aylık SAR desteğine %5\'ten yakın. 6 aylık SAR\'lar hissenin dibi olur; kriptoda temas genelde %90–95 düşüş demektir.'],
+  aylik_tepki: ['Aylık SAR tepki adayı', 'pos', 'İki şart birlikte: yukarıdan inip fiyata yaklaşmış aylık SAR\'lar ve bunların en az 3\'ü günlük 21 EMA\'nın altında. Geçmişte %70–80 tepki örnekleri (02.08.2026).'],
+  trend_bozuk: ['Günlük SAR\'lar üstte', 'neg', 'Fiyat aktif günlük SAR\'ların hepsinin altında. Son günlük SAR altında kalan, alttaki haftalık SAR\'ın çekimine girer.'],
+  lrc_alt: ['Günlük LRC alt bandın altı', '', 'Fiyat 300 barlık regresyon kanalının alt bandının altında: ucuz bölge, sistem fiyatı bandın içine atmak için tepki üretir.'],
+  lrc_pahali: ['Haftalık LRC 2 katı (pahalı)', 'neg', 'Fiyat haftalık LRC orta seviyesinin 2 katı üstünde: pahalı/zirve. 3–4 katı balon. Alt bandı sıfırın altına inmiş (sert düşmüş) kanallarda hesaplanmaz.'],
+  kes_yesil: ['Yeşil kesişme', '', 'Son 20 barda LRC orta üst çizgisi (yüksekler) orta altın (düşükler) altına indi: mum aralıkları daralıyor, birikim başlangıcı. Sonrasında 1–2 ay ve test düşüşü olabilir.'],
+  kes_turuncu: ['Turuncu kesişme', 'pos', 'Son 20 barda orta üst çizgi yeniden orta altın üstüne çıktı: aralık genişliyor, hareket başlıyor. Turuncu yeşilden etkilidir.'],
+  h_oyalama: ['Haftalık SAR’da oyalama', 'pos', 'Fiyat düşüp haftalık SAR’a temas etti (ya da %1,5 yakınında): ULUDAĞ kuralı 1 — haftalık SAR’a temas eden fiyat oyalama yapar.'],
+  h_yaklasti: ['Haftalık SAR yaklaştı: oyalama bitiyor', 'pos', 'Alttaki haftalık SAR yükselerek fiyata %4’ten fazla yaklaştı (gelecek haftanın değeri). ULUDAĞ kuralı 2: oyalamada haftalık SAR’lar yaklaşırsa oyalama biter; temas ederse tepki, etmezse yükseliş — iki durumda da yön yukarı (tek SAR kalsa bile yeter). Süre: yaklaşık bir hafta.'],
+  z_kes: ['68·95 + turuncu kesişme', 'pos', '68·95·99,7 kuralı: zirveden %65–99,7 düşmüş ve son günlük kesişme turuncu. ULUDAĞ: “%68 ve %95 düşüp kesişme yapanların tepkilerine bakın.”'],
+  z95: ['%95 bölgesi: asıl alım yeri', 'pos', 'Zirveden en derin düşüş kriptoda %92–99,7 (hissede %70–90) ve fiyat hâlâ dibe yakın. “İkinci ve en etkili tepki %95 düşmüş coinlerde olur; kesişmeler özellikle %85–95 düşenlerde.” Eski zirveye dönüş oranı düşük (~%5): hedef ATH değil.'],
+  z68: ['%68 bölgesi: ilk tepki', 'pos', 'Zirveden en derin düşüş kriptoda %65–92 (hissede %50–70). “Fenomen bir coin paylaştığında ilk tepkiye oynamak için %68 düşmesini bekleyin.” 2–3 puan üstü/altı da olur.'],
+  z_erken: ['Zirveye yakın: henüz %68 düşmedi', 'neg', '68·95·99,7 kuralı: zirveden düşüş kriptoda %65’in (hissede %50’nin) altında. İlk tepki yeri bile gelmedi; bekle / uzak dur.'],
+  z997: ['%99,7+ düşmüş: görmezden gel', 'neg', '“%99,7’den fazla düşen coinleri görmezden gelin. Çok ucuzlamış, illa ki tepki yapar demeyin.” Hissede %95+.'],
+  z_yeni: ['Yeni coin: kural henüz geçerli değil', 'neg', '“Yeni coinler büyük ihtimalle bir yıl sonra bu kurallara uyar.” Binance’te 1 yıldan kısa geçmiş.'],
+  kes_kural: ['4 şartlı kesişme', 'pos', 'ULUDAĞ’ın kesişme şartlarının hepsi var: (1) en az iki kesişme, (2) kesişen bantların yönü yukarı ya da yatay, (3) Linear TSI günlük ve haftalık yeşil, (4) kriptoda BTC ve ETH haftalık medyanın üstünde.'],
+  kes_ideal: ['İdeal kesişme', 'pos', 'Yeşil → test düşüşü → turuncu sırası, arada mesafe var ve orta bant yukarı dönmüş (V formasyonu).'],
+  kes_risk: ['Riskli kesişme', 'neg', 'Arka arkaya yeşil+turuncu (vur-kaç), çoklu kesişme, yeni oluşan bant, düzeltmesiz hızlı yükseliş ya da kesişmeden sonra %20+ kaçmış fiyat.'],
+  kes_usd: ['Dolar bazlı kesişme', 'pos', 'Hissenin dolar fiyatında (TL/USDTRY) da son 20 barda kesişme var.'],
+  kes_btc: ['BTC paritesinde kesişme', 'pos', 'Coinin BTC paritesinde de son 20 barda kesişme var: tutma oranı artar.'],
+  tsi_yesil: ['Linear TSI yeşil (G+H)', 'pos', 'Günlük ve haftalık Linear TSI yeşil: TSI regresyon eğimi artıyor (momentum hızlanıyor). Kırmızı = yavaşlıyor, yakındaki SAR\'a temas beklenir.'],
+  derin: ['Derin düşüş', '', 'Son 300 barın zirvesinden hissede %70+, kriptoda %85+ düşmüş. İdeal kesişme bu tür grafiklerde aranır.'],
+};
+/*SIG-BITIR*/
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LS = { get(k, d) { try { const v = localStorage.getItem('kk_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kk_' + k, JSON.stringify(v)); } catch (e) {} } };
+const fmt = v => { if (v == null || !isFinite(v)) return '—'; const a = Math.abs(v), d = a >= 1e4 ? 0 : a >= 100 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 5 : 7; return v.toLocaleString('tr-TR', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }); };
+const pct = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0';
+const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : 'mut';
+const pc = p => p > 0 ? 'p1' : p < 0 ? 'p_' : 'p0';
+const TFN = { G: 'Günlük', H: 'Haftalık', A: 'Aylık' };
+const DUR = { olumlu: 'Olumlu', notr: 'Nötr', olumsuz: 'Olumsuz' };
+const sigAd = k => (SIG[k] || [k])[0], sigTip = k => (SIG[k] || [, 'inf'])[1];
+let M = LS.get('m', 'kripto'); const D = {}; let H = null, LOG = null, VIXR = null, MAKRO = null, gun = LS.get('gun', 1), q = '';
+
+async function J(u) { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? r.json() : null; } catch (e) { return null; } }
+async function load() {
+  const [k, b, m, h, l] = await Promise.all([J('data/sar_kripto.json'), J('data/sar_borsa.json'), J('data/sar_makro.json'), J('data/puan_gecmis.json'), J('data/sar_log.json')]);
+  D.kripto = k; D.borsa = b; MAKRO = m; H = h || {}; LOG = l || {};
+  draw(); tape();
+}
+const rows = () => (D[M] && D[M].rows) || [];
+const hist = sym => { const h = H[M]; if (!h || !h.rows[sym]) return null; return { days: h.days, p: h.rows[sym] }; };
+function delta(sym, n) { const h = hist(sym); if (!h) return null; const a = h.p, L = a.length - 1; if (L < 1 || a[L] == null) return null; const j = Math.max(0, L - n); for (let i = j; i < L; i++) if (a[i] != null) return a[L] - a[i]; return null; }
+function avgHist() { const h = H[M]; if (!h) return []; return h.days.map((_, i) => { let s = 0, n = 0; for (const k in h.rows) { const v = h.rows[k][i]; if (v != null) { s += v; n++; } } return n ? s / n : null; }); }
+function spark(arr, w = 72, hgt = 22) {
+  const v = (arr || []).filter(x => x != null); if (v.length < 2) return `<svg class="sp" width="${w}" height="${hgt}" aria-hidden="true"><line x1="0" x2="${w}" y1="${hgt / 2}" y2="${hgt / 2}" stroke="var(--line)" stroke-dasharray="3 3"/></svg>`;
+  const lo = Math.min(...v, -1), hi = Math.max(...v, 1), x = i => i / (v.length - 1) * (w - 4) + 2, y = t => hgt - 3 - (t - lo) / (hi - lo || 1) * (hgt - 6);
+  const d = v.map((t, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(t).toFixed(1)).join(' '), last = v.at(-1), col = last > v[0] ? 'var(--good)' : last < v[0] ? 'var(--bad)' : 'var(--mute)';
+  return `<svg class="sp" width="${w}" height="${hgt}" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-width="1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(v.length - 1)}" cy="${y(last)}" r="2.4" fill="${col}"/></svg>`;
+}
+const share = (L, f) => L.length ? L.filter(f).length / L.length * 100 : 0;
+
+function draw() {
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === M));
+  const R = rows(), d = D[M];
+  if (!R.length) { $('#status').innerHTML = '<span class="dot"></span>Veri alınamadı. Sayfayı yenileyin.'; return; }
+  $('#status').innerHTML = `<span class="dot on"></span>${R.length} ${M === 'kripto' ? 'coin' : 'hisse'} · SAR verisi ${new Date(d.generated).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`;
+  // KPI: ortalama puan
+  const ort = R.reduce((s, r) => s + r.puan, 0) / R.length, ah = avgHist(), dO = ah.length > 1 && ah.at(-2) != null ? ort - ah.at(-2) : null;
+  $('#kOrt').innerHTML = `<p class="pt">Ortalama puan <span class="mut">−5 … +5</span></p><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px"><div class="big ${cls(ort)}">${ort > 0 ? '+' : ''}${ort.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</div>${spark(ah, 96, 34)}</div><div class="d">${dO == null ? 'Günlük değişim yarından itibaren görünecek.' : `Dünden bu yana <b class="${cls(dO)}">${dO > 0 ? '+' : ''}${dO.toFixed(2)}</b>`}</div>`;
+  // durum dağılımı
+  const c = k => R.filter(r => r.durum === k).length, n = R.length;
+  $('#kDur').innerHTML = `<p class="pt">Durum <span class="mut">${n} ${M === 'kripto' ? 'coin' : 'hisse'}</span></p><div class="big">${Math.round(c('olumlu') / n * 100)}<span style="font-size:18px">%</span> <span style="font-size:14px;font-family:var(--f-body);font-weight:500;letter-spacing:0" class="mut">olumlu</span></div>
+    <div class="stack" role="img" aria-label="${c('olumlu')} olumlu, ${c('notr')} nötr, ${c('olumsuz')} olumsuz"><i style="width:${c('olumlu') / n * 100}%;background:var(--good)"></i><i style="width:${c('notr') / n * 100}%;background:var(--mute);opacity:.5"></i><i style="width:${c('olumsuz') / n * 100}%;background:var(--bad)"></i></div>
+    <div class="lg"><span><i style="background:var(--good)"></i>${c('olumlu')} olumlu</span><span><i style="background:var(--mute);opacity:.5"></i>${c('notr')} nötr</span><span><i style="background:var(--bad)"></i>${c('olumsuz')} olumsuz</span></div>`;
+  // puanı değişen sayısı
+  const ds = R.map(r => delta(r.k, gun)).filter(v => v != null), up = ds.filter(v => v > 0).length, dn = ds.filter(v => v < 0).length;
+  $('#kHiz').innerHTML = `<p class="pt">Puan hareketi <span class="mut">${gun === 1 ? 'dünden bugüne' : 'son 7 gün'}</span></p>${ds.length ? `<div style="display:flex;gap:18px;align-items:flex-end"><div><div class="big pos">▲${up}</div><div class="d">puanı artan</div></div><div><div class="big neg">▼${dn}</div><div class="d">puanı azalan</div></div></div>` : '<div class="empty">Puan geçmişi bu akşamki SAR güncellemesiyle birikmeye başlar; yarın ilk karşılaştırma görünür.</div>'}`;
+  // kapı
+  const oz = (D.kripto && D.kripto.piyasaOzet) || {}, bm = k => oz[k] && oz[k].med && oz[k].med.H, b1 = bm('BTCUSDT'), e1 = bm('ETHUSDT'), ok = b1 && e1 && b1.ust && e1.ust;
+  const vx = MAKRO && MAKRO.rows.find(r => r.k === 'VIX'), vp = vx && vx.price;
+  $('#kKapi').innerHTML = `<p class="pt">Kapılar</p>${b1 && e1 ? `<div class="gate ${ok ? 'ok' : 'no'}"><b>${ok ? '✓' : '✗'}</b><span>${ok ? 'Kesişmelere bakılabilir' : 'Kesişmeler takip edilmez'}: BTC, ETH haftalık medyan ${ok ? 'üstünde' : 'altında'}</span></div>` : ''}${vp ? `<div class="gate ${vp <= 15 ? 'no' : vp >= 50 ? 'ok' : ''}" style="${vp > 15 && vp < 50 ? 'background:var(--line2)' : ''}"><b class="num">VIX ${fmt(vp)}</b><span>${vp <= 15 ? 'çekim bölgesi, sert yükseliş riski' : vp >= 50 ? 'ortak direnç, düşenlerde alım fırsatı' : vp >= 18 && vp <= 25 ? 'haftalık SAR ara direnç bölgesi' : 'seviye uyarısı yok'}</span></div>` : ''}`;
+  drawDeg(); drawGos(R); drawDag(R); drawTop(R); drawBul(); drawAkis(); drawSig(); drawZir(R); drawBas(R);
+}
+function drawDeg() {
+  const R = rows(), L = R.map(r => ({ r, d: delta(r.k, gun) })).filter(x => x.d != null && x.d !== 0);
+  const ar = [...L].filter(x => x.d > 0).sort((a, b) => b.d - a.d || b.r.puan - a.r.puan).slice(0, 8), az = [...L].filter(x => x.d < 0).sort((a, b) => a.d - b.d || a.r.puan - b.r.puan).slice(0, 8);
+  const it = x => { const h = hist(x.r.k), was = x.r.puan - x.d; return `<button class="row" data-k="${esc(x.r.k)}"><b>${esc(x.r.k)}</b><span class="sub">${was > 0 ? '+' : ''}${was} → ${x.r.puan > 0 ? '+' : ''}${x.r.puan} · ${DUR[x.r.durum]}</span>${spark(h && h.p.slice(-14))}<span class="dl ${cls(x.d)}">${x.d > 0 ? '▲' : '▼'}${Math.abs(x.d)}</span></button>`; };
+  $('#pDeg').innerHTML = `<div class="pt">Puanı en çok değişenler <span class="tabs"><button data-g="1" aria-pressed="${gun === 1}">1 gün</button><button data-g="7" aria-pressed="${gun === 7}">7 gün</button><button data-g="30" aria-pressed="${gun === 30}">30 gün</button></span></div>
+    ${L.length ? `<div class="two"><div><p class="sh pos">▲ Artanlar</p><div class="ls">${ar.map(it).join('') || '<p class="mut" style="font-size:13px">Yok.</p>'}</div></div><div><p class="sh neg">▼ Azalanlar</p><div class="ls">${az.map(it).join('') || '<p class="mut" style="font-size:13px">Yok.</p>'}</div></div></div>`
+    : `<div class="empty">Henüz karşılaştırılacak gün yok. Her akşam SAR güncellemesinde puanlar kaydediliyor; ${gun === 1 ? 'yarından' : gun === 7 ? 'bir hafta sonra tam' : 'bir ay sonra tam'} hangi ${M === 'kripto' ? 'coinin' : 'hissenin'} puanı ne kadar arttı/azaldı burada görünecek. Şimdilik en yüksek puanlılar sağda.</div>`}`;
+}
+function drawGos(R) {
+  const bar = (ad, v, col) => `<div class="ib"><span>${ad}</span><span class="tr"><i style="width:${v.toFixed(1)}%;background:${col}"></i></span><span class="v">%${Math.round(v)}</span></div>`;
+  const tsi = t => share(R, r => r.tsi && r.tsi[t] && r.tsi[t].renk === 'yesil'), med = t => share(R, r => r.med && r.med[t] && r.med[t].ust);
+  const lrc = k => share(R, r => r.lrc && r.lrc.G && !r.lrc.G.yok && r.lrc.G.konum === k), sar = t => share(R, r => r.tf && r.tf[t] && r.tf[t].s && Object.values(r.tf[t].s).some(s => s.side === 'alt'));
+  $('#pGos').innerHTML = `<p class="pt">Gösterge nabzı <span class="mut">${M === 'kripto' ? 'coinlerin' : 'hisselerin'} yüzde kaçında</span></p>
+    <p class="grp">Linear TSI yeşil</p>${['G', 'H', 'A'].map(t => bar(TFN[t], tsi(t), 'var(--good)')).join('')}
+    <p class="grp">Medyanın üstünde</p>${['G', 'H', 'A'].map(t => bar(TFN[t], med(t), 'var(--accent)')).join('')}
+    <p class="grp">Altında SAR desteği var</p>${['G', 'H', 'A'].map(t => bar(TFN[t], sar(t), 'var(--warn)')).join('')}
+    <p class="grp">Günlük LRC bandına göre</p>${bar('Alt bandın altı', lrc('alt'), 'var(--bad)')}${bar('Bandın içinde', lrc('ic'), 'var(--mute)')}${bar('Üst bandın üstü', lrc('ust'), 'var(--good)')}`;
+}
+function drawDag(R) {
+  const P = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], c = P.map(p => R.filter(r => p === -5 ? r.puan <= -5 : p === 5 ? r.puan >= 5 : r.puan === p).length), mx = Math.max(...c, 1);
+  $('#pDag').innerHTML = `<p class="pt">Puan dağılımı <span class="mut">kaç ${M === 'kripto' ? 'coin' : 'hisse'} hangi puanda</span></p><div class="hist" role="img" aria-label="Puan dağılımı">${P.map((p, i) => `<div><b>${c[i] || ''}</b><i style="height:${c[i] / mx * 92}%;background:${p > 0 ? 'var(--good)' : p < 0 ? 'var(--bad)' : 'var(--mute)'};opacity:${0.45 + Math.min(Math.abs(p), 5) * 0.11}"></i><span>${sgn(p)}</span></div>`).join('')}</div>`;
+}
+function drawTop(R) {
+  const T = [...R].sort((a, b) => b.puan - a.puan || (delta(b.k, 7) ?? 0) - (delta(a.k, 7) ?? 0) || (b.chg ?? 0) - (a.chg ?? 0)).slice(0, 12);
+  const pos = r => r.sig.filter(k => sigTip(k) === 'pos').slice(0, 2).map(sigAd).join(' · ');
+  $('#pTop').innerHTML = `<p class="pt">En yüksek puan <span class="mut">ilk 12</span></p><div class="ls">${T.map(r => { const h = hist(r.k), d7 = delta(r.k, 7); return `<button class="row" data-k="${esc(r.k)}"><b>${esc(r.k)}</b><span class="sub">${esc(pos(r) || DUR[r.durum])}</span>${spark(h && h.p.slice(-30))}<span style="display:flex;gap:6px;align-items:center"><span class="pill ${pc(r.puan)}">${r.puan > 0 ? '+' : ''}${r.puan}</span><span class="dl ${cls(d7)}">${d7 == null ? '' : (d7 > 0 ? '▲' : d7 < 0 ? '▼' : '') + (d7 ? Math.abs(d7) : '=')}</span></span></button>`; }).join('')}</div>`;
+}
+function drawBul() {
+  const el = $('#pBul'), R = rows(), had = !!el.querySelector('#fq');
+  if (!had) el.innerHTML = `<p class="pt">${M === 'kripto' ? 'Coin' : 'Hisse'} bul <span class="mut">göstergeleri tek bakışta</span></p><div class="find"><input id="fq" type="search" placeholder="${M === 'kripto' ? 'BTC, SOL, PEPE…' : 'THYAO, ASELS…'}" autocomplete="off" aria-label="Sembol ara"></div><div class="sug" id="sug"></div><div class="cc" id="cc"></div>`;
+  const inp = $('#fq'); inp.placeholder = M === 'kripto' ? 'BTC, SOL, PEPE…' : 'THYAO, ASELS…';
+  const Q = q.trim().toUpperCase(), sug = Q ? R.filter(r => r.k.startsWith(Q)).slice(0, 8) : [];
+  $('#sug').innerHTML = sug.filter(r => r.k !== Q).map(r => `<button data-k="${esc(r.k)}">${esc(r.k)}</button>`).join('');
+  const r = R.find(x => x.k === Q) || (sug.length === 1 ? sug[0] : null) || (!Q ? R.find(x => x.k === (M === 'kripto' ? 'BTC' : 'THYAO')) : null);
+  $('#cc').innerHTML = r ? card(r) : Q ? `<div class="empty">“${esc(Q)}” bu piyasanın SAR listesinde yok.</div>` : '';
+}
+function cell(ok, yes, no) { return ok == null ? '<span class="cell n">—</span>' : `<span class="cell ${ok ? 'g' : 'b'}">${ok ? yes : no}</span>`; }
+function card(r) {
+  const h = hist(r.k), d1 = delta(r.k, 1), d7 = delta(r.k, 7), z = r.zirve, T = ['G', 'H', 'A'];
+  const sarS = t => { const s = r.tf && r.tf[t] && r.tf[t].s; if (!s) return null; const v = Object.values(s); return v.length ? v.filter(x => x.side === 'alt').length + '/' + v.length : null; };
+  const lrcK = t => { const L = r.lrc && r.lrc[t]; if (!L || L.yok) return '<span class="cell n">—</span>'; return `<span class="cell ${L.konum === 'alt' ? 'b' : L.konum === 'ust' ? 'g' : 'n'}">${L.konum === 'alt' ? 'alt bant altı' : L.konum === 'ust' ? 'üst bant üstü' : 'bant içi'}</span>`; };
+  const kes = r.lrc && r.lrc.G && (r.lrc.G.kesisme || []).at(-1);
+  return `<div class="cch"><span class="k">${esc(r.k)}</span><span class="num" style="font-size:17px">${fmt(r.price)}</span><span class="num ${cls(r.chg)}">${pct(r.chg)}</span><span class="pill ${pc(r.puan)}" style="font-size:14px">puan ${r.puan > 0 ? '+' : ''}${r.puan}</span><span class="mut" style="font-size:13px">${DUR[r.durum]}</span></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:8px;font-size:13px">${spark(h && h.p.slice(-30), 140, 34)}<span>1 gün <b class="num ${cls(d1)}">${d1 == null ? '—' : sgn(d1)}</b></span><span>7 gün <b class="num ${cls(d7)}">${d7 == null ? '—' : sgn(d7)}</b></span></div>
+    <table class="mx"><thead><tr><th>Gösterge</th>${T.map(t => `<th>${TFN[t]}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>Linear TSI</td>${T.map(t => `<td>${cell(r.tsi && r.tsi[t] ? r.tsi[t].renk === 'yesil' : null, 'yeşil', 'kırmızı')}</td>`).join('')}</tr>
+      <tr><td>Medyan</td>${T.map(t => `<td>${cell(r.med && r.med[t] ? r.med[t].ust : null, 'üstünde', 'altında')}</td>`).join('')}</tr>
+      <tr><td>Alttaki SAR</td>${T.map(t => { const v = sarS(t); return `<td>${v == null ? '<span class="cell n">—</span>' : `<span class="cell ${+v.split('/')[0] ? 'g' : 'b'}">${v} destek</span>`}</td>`; }).join('')}</tr>
+      <tr><td>LRC bandı</td><td>${lrcK('G')}</td><td>${lrcK('H')}</td><td><span class="cell n">—</span></td></tr>
+    </tbody></table>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--ink2)">${z ? `<span>Zirveden <b class="num neg">−%${fmt(z.dd)}</b> (en derin −%${fmt(z.mdd)})</span>` : ''}${kes ? `<span>Son kesişme: <b>${kes.tip === 'turuncu' ? 'turuncu' : 'yeşil'}</b>, ${kes.ago} gün önce</span>` : '<span>Yakın günlük kesişme yok</span>'}</div>
+    <div class="chips">${r.sig.map(k => `<span class="chip ${sigTip(k) === 'pos' ? 'pos' : sigTip(k) === 'neg' ? 'neg' : ''}">${esc(sigAd(k))}</span>`).join('')}</div>
+    <a class="go" href="sar.html?m=${M}&k=${encodeURIComponent(r.k)}">SAR Radar'da grafik ve tam yorum</a>`;
+}
+function drawAkis() {
+  const E = ((LOG[M] || {}).e || []), days = [...new Set(E.map(e => e.d))].sort((a, b) => b - a).slice(0, 4), R = new Set(rows().map(r => r.k));
+  const dn = d => { const t = new Date(d * 864e5), today = Math.floor(Date.now() / 864e5); return d === today ? 'Bugün' : d === today - 1 ? 'Dün' : t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); };
+  $('#pAkis').innerHTML = `<p class="pt">Yeni sinyaller <span class="mut">son ${days.length} gün</span></p><div class="feed">${days.map(d => { const L = E.filter(e => e.d === d && R.has(e.s)).sort((a, b) => (sigTip(a.k) === 'pos' ? 0 : 1) - (sigTip(b.k) === 'pos' ? 0 : 1)); return `<p class="fd">${dn(d)} · ${L.length}</p>${L.slice(0, 40).map(e => `<button class="fe" data-k="${esc(e.s)}"><span class="m ${sigTip(e.k) === 'pos' ? 'pos' : sigTip(e.k) === 'neg' ? 'neg' : 'inf'}"></span><b>${esc(e.s)}</b><span class="n">${esc(sigAd(e.k))}</span><span class="num mut" style="font-size:12px">${fmt(e.p)}</span></button>`).join('')}${L.length > 40 ? `<p class="mut" style="font-size:12px;margin:4px 0">+${L.length - 40} daha</p>` : ''}`; }).join('') || '<div class="empty">Kayıtlı sinyal yok.</div>'}</div>`;
+}
+function drawSig() {
+  const st = (D[M] && D[M].stats) || {}, L = Object.entries(st).filter(([k, v]) => v && v.g10 && v.g10.n >= 5).map(([k, v]) => ({ k, n: v.g10.n, ort: v.g10.ort, kaz: v.g10.kaz })).sort((a, b) => b.ort - a.ort).slice(0, 10);
+  $('#pSig').innerHTML = `<p class="pt">Sinyal karnesi <span class="mut">10 gün sonra</span></p>${L.length ? `<div class="sg"><span class="h">Sinyal</span><span class="h">Ort.</span><span class="h">Kazanan</span>${L.map(x => `<span>${esc(sigAd(x.k))} <span class="mut" style="font-size:11.5px">${x.n}</span></span><span class="num ${cls(x.ort)}">${pct(x.ort)}</span><span class="num">%${x.kaz}</span>`).join('')}</div><p class="mut" style="font-size:12px;margin:8px 0 0">Geçmişte bu sinyal çıktıktan 10 gün sonra fiyatın ortalama değişimi ve yükselenlerin oranı. Küçük sayı: örnek adedi.</p>` : '<div class="empty">Karne için yeterli geçmiş yok.</div>'}`;
+}
+function drawZir(R) {
+  const B = [['<%50', 0, 50], ['%50–68', 50, 68], ['%68–85', 68, 85], ['%85–95', 85, 95], ['%95–99,7', 95, 99.7], ['%99,7+', 99.7, 101]], Z = R.filter(r => r.zirve), c = B.map(([, a, b]) => Z.filter(r => r.zirve.dd >= a && r.zirve.dd < b).length), mx = Math.max(...c, 1);
+  const col = i => i === 0 ? 'var(--bad)' : i === 5 ? 'var(--mute)' : i >= 3 ? 'var(--good)' : 'var(--warn)';
+  $('#pZir').innerHTML = `<p class="pt">Zirveden düşüş <span class="mut">68·95·99,7 bölgeleri</span></p>${B.map(([ad], i) => `<div class="ib"><span>${ad}</span><span class="tr"><i style="width:${c[i] / mx * 100}%;background:${col(i)}"></i></span><span class="v">${c[i]}</span></div>`).join('')}<p class="mut" style="font-size:12px;margin:8px 0 0">Şu anki fiyatın tüm zamanların zirvesinden ne kadar aşağıda olduğu. Kural: %68 ilk tepki, %85–95 asıl alım ve kesişme bölgesi, %99,7+ uzak dur.</p>`;
+}
+function drawBas(R) {
+  const top = (f, n = 6) => [...R].filter(f.ok || (() => true)).sort(f.s).slice(0, n);
+  const L = [['Bugün en çok yükselen', (a, b) => (b.chg ?? -1e9) - (a.chg ?? -1e9), r => pct(r.chg)], ['Bugün en çok düşen', (a, b) => (a.chg ?? 1e9) - (b.chg ?? 1e9), r => pct(r.chg)]];
+  $('#pBas').innerHTML = `<p class="pt">Günün hareketlileri <span class="mut">günlük kapanış</span></p><div class="two">${L.map(([ad, s, v]) => `<div><p class="sh">${ad}</p><div class="ls">${[...R].sort(s).slice(0, 6).map(r => `<button class="row" data-k="${esc(r.k)}"><b>${esc(r.k)}</b><span class="sub">puan ${r.puan > 0 ? '+' : ''}${r.puan} · ${DUR[r.durum]}</span><span></span><span class="dl ${cls(r.chg)}">${v(r)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
+}
+// canlı şerit
+const TK = [['BTC', 'Bitcoin'], ['ETH', 'Ethereum'], ['SOL', 'Solana'], ['XRP', 'XRP'], ['BNB', 'BNB']], MK = [['BIST100', 'BIST 100'], ['USDTRY', 'Dolar/TL'], ['ALTIN', 'Altın ons'], ['GRAMALTIN', 'Gram altın'], ['DXY', 'DXY'], ['VIX', 'VIX'], ['SP500', 'S&P 500'], ['US10Y', 'ABD 10Y']];
+const LIVE = {};
+async function tape() {
+  for (const h of ['https://api.binance.com', 'https://data-api.binance.vision']) { try { const r = await fetch(`${h}/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(TK.map(t => t[0] + 'USDT')))}`); if (!r.ok) continue; for (const x of await r.json()) LIVE[x.symbol.replace(/USDT$/, '')] = { p: +x.lastPrice, c: +x.priceChangePercent }; break; } catch (e) {} }
+  const mrow = k => MAKRO && MAKRO.rows.find(r => r.k === k), kr = k => D.kripto && D.kripto.rows.find(r => r.k === k);
+  const old = Object.fromEntries([...document.querySelectorAll('.tk')].map(e => [e.dataset.k, e.dataset.v]));
+  $('#tape').innerHTML = [...TK.map(([k, ad]) => { const L = LIVE[k] || (kr(k) && { p: kr(k).price, c: kr(k).chg }); return L ? [k, ad, L.p, L.c] : null; }), ...MK.map(([k, ad]) => { const r = mrow(k); return r ? [k, ad, r.price, r.chg] : null; })].filter(Boolean)
+    .map(([k, ad, p, c]) => `<div class="tk${old[k] && old[k] !== String(p) ? ' fl' : ''}" data-k="${k}" data-v="${p}"><small>${ad}</small><b>${fmt(p)}</b><span class="${cls(c)}">${pct(c, 2)}</span></div>`).join('');
+}
+// olaylar
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; M = b.dataset.m; LS.set('m', M); q = ''; const i = $('#fq'); if (i) i.value = ''; draw(); });
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-g]'); if (g) { gun = +g.dataset.g; LS.set('gun', gun); draw(); return; }
+  const k = e.target.closest('[data-k]'); if (k && !k.closest('.seg')) { q = k.dataset.k; const i = $('#fq'); if (i) i.value = q; drawBul(); $('#pBul').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'fq') { q = e.target.value; drawBul(); } });
+await load();
+setInterval(() => { if (!document.hidden) tape(); }, 30000);
+</script>
+</body></html>

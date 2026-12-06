@@ -316,4 +316,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     } catch (e) { console.error(m + ' hata:', e.message); }
   }
   if (!opt('list')) writeFileSync('data/sar_log.json', JSON.stringify(log));
+  if (!opt('list')) puanGecmis(only, day);
+}
+// Kokpit için puan geçmişi: her piyasa, gün başına sembol → SAR puanı (son 90 gün). data/puan_gecmis.json
+function puanGecmis(only, day) {
+  const f = 'data/puan_gecmis.json', H = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+  for (const m of ['borsa', 'kripto', 'makro']) {
+    if (only && only !== m) continue; let j; try { j = JSON.parse(readFileSync(`data/sar_${m}.json`, 'utf8')); } catch (e) { continue; }
+    const h = H[m] ||= { days: [], rows: {} };
+    if (h.days.at(-1) !== day) { h.days.push(day); for (const k in h.rows) h.rows[k].push(null); }
+    const i = h.days.length - 1;
+    for (const r of j.rows) { const a = h.rows[r.k] ||= Array(h.days.length).fill(null); while (a.length < h.days.length) a.push(null); a[i] = r.puan; }
+    while (h.days.length > 90) { h.days.shift(); for (const k in h.rows) h.rows[k].shift(); }
+    for (const k in h.rows) if (h.rows[k].every(v => v == null)) delete h.rows[k];
+  }
+  writeFileSync(f, JSON.stringify(H));
 }

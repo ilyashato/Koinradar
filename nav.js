@@ -5,6 +5,7 @@
     kripto: '<circle cx="12" cy="12" r="9"/><path d="M9.5 7.5v9M9.5 7.5h3.6a2.2 2.2 0 0 1 0 4.4H9.5m0 0h4.1a2.3 2.3 0 0 1 0 4.6H9.5M11 6v1.5M11 16.5V18"/>',
     borsa: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/><path d="M5.5 11 10 6.5l3.5 3L19 4"/>',
     makro: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+    kokpit: '<rect x="3" y="3" width="7.5" height="9" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.6"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.6"/><rect x="3" y="15" width="7.5" height="6" rx="1.6"/>',
     sar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18.4 5.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'
   };
   const nav = document.createElement('nav'); nav.className = 'bnav'; nav.setAttribute('aria-label', 'Piyasa');

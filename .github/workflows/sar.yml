@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          git add data/sar_*.json data/vix_durum.json 2>/dev/null || git add data/sar_*.json
+          git add data/sar_*.json data/vix_durum.json data/puan_gecmis.json 2>/dev/null || git add data/sar_*.json
           git commit -m "SAR veri güncellendi: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "değişiklik yok"
           git pull --rebase origin ${GITHUB_REF_NAME} || true
           git push

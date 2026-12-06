@@ -12,3 +12,9 @@ writeFileSync('sar.html', html); console.log('ok', html.length);
 let mk = readFileSync('makro.html', 'utf8');
 mk = mk.slice(0, mk.indexOf(A)) + `${A}\n${eng}\n${B}` + mk.slice(mk.indexOf(B) + B.length);
 writeFileSync('makro.html', mk); console.log('makro ok', mk.length);
+
+// Kokpit: sinyal adları sar.html'deki SIG listesinden
+{ const sh = readFileSync('sar.html', 'utf8'), i = sh.indexOf('const SIG = {'), j = sh.indexOf('\n};', i) + 3;
+  let kp = readFileSync('kokpit.html', 'utf8'); const A2 = '/*SIG-BASLA*/', B2 = '/*SIG-BITIR*/';
+  kp = kp.slice(0, kp.indexOf(A2)) + `${A2}\n${sh.slice(i, j)}\n${B2}` + kp.slice(kp.indexOf(B2) + B2.length);
+  writeFileSync('kokpit.html', kp); console.log('kokpit ok', kp.length); }
