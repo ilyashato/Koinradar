@@ -89,6 +89,7 @@ svg.sp{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:7px;border:1px solid var(--line)}
 .chip.pos{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}.chip.neg{border-color:color-mix(in srgb,var(--bad) 55%,transparent);color:var(--bad)}
 .go{display:inline-block;margin-top:12px;color:var(--accent);font-weight:700;text-decoration:none}
+.netw{position:relative;width:100%;height:520px}@media (max-width:600px){.netw{height:460px}}#net{display:block;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
 .foot{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}
 @media (max-width:560px){h1{font-size:25px}.big{font-size:30px}.ib{grid-template-columns:112px 1fr 42px}}
 </style>
@@ -110,6 +111,7 @@ svg.sp{display:block}
     <section class="p c3 kpi" id="kDur"></section>
     <section class="p c3 kpi" id="kHiz"></section>
     <section class="p c3 kpi" id="kKapi"></section>
+    <section class="p" id="pNet"><div class="pt">Sinyal ağı <span class="mut" id="netNot">Soldan bir grup seç; noktaya dokun, kartı açılsın</span></div><div class="netw"><canvas id="net" aria-label="Sinyal ağı haritası: sinyal gruplarından coinlere bağlantılar"></canvas></div></section>
     <section class="p c7" id="pDeg"></section>
     <section class="p c5" id="pGos"></section>
     <div class="col c5"><section class="p" id="pDag"></section><section class="p" id="pZir"></section></div>
@@ -217,7 +219,7 @@ function draw() {
   const oz = (D.kripto && D.kripto.piyasaOzet) || {}, bm = k => oz[k] && oz[k].med && oz[k].med.H, b1 = bm('BTCUSDT'), e1 = bm('ETHUSDT'), ok = b1 && e1 && b1.ust && e1.ust;
   const vx = MAKRO && MAKRO.rows.find(r => r.k === 'VIX'), vp = vx && vx.price;
   $('#kKapi').innerHTML = `<p class="pt">Kapılar</p>${b1 && e1 ? `<div class="gate ${ok ? 'ok' : 'no'}"><b>${ok ? '✓' : '✗'}</b><span>${ok ? 'Kesişmelere bakılabilir' : 'Kesişmeler takip edilmez'}: BTC, ETH haftalık medyan ${ok ? 'üstünde' : 'altında'}</span></div>` : ''}${vp ? `<div class="gate ${vp <= 15 ? 'no' : vp >= 50 ? 'ok' : ''}" style="${vp > 15 && vp < 50 ? 'background:var(--line2)' : ''}"><b class="num">VIX ${fmt(vp)}</b><span>${vp <= 15 ? 'çekim bölgesi, sert yükseliş riski' : vp >= 50 ? 'ortak direnç, düşenlerde alım fırsatı' : vp >= 18 && vp <= 25 ? 'haftalık SAR ara direnç bölgesi' : 'seviye uyarısı yok'}</span></div>` : ''}`;
-  drawDeg(); drawGos(R); drawDag(R); drawTop(R); drawBul(); drawAkis(); drawSig(); drawZir(R); drawBas(R);
+  netDraw(); drawDeg(); drawGos(R); drawDag(R); drawTop(R); drawBul(); drawAkis(); drawSig(); drawZir(R); drawBas(R);
 }
 function drawDeg() {
   const R = rows(), L = R.map(r => ({ r, d: delta(r.k, gun) })).filter(x => x.d != null && x.d !== 0);
@@ -292,6 +294,79 @@ function drawBas(R) {
   const L = [['Bugün en çok yükselen', (a, b) => (b.chg ?? -1e9) - (a.chg ?? -1e9), r => pct(r.chg)], ['Bugün en çok düşen', (a, b) => (a.chg ?? 1e9) - (b.chg ?? 1e9), r => pct(r.chg)]];
   $('#pBas').innerHTML = `<p class="pt">Günün hareketlileri <span class="mut">günlük kapanış</span></p><div class="two">${L.map(([ad, s, v]) => `<div><p class="sh">${ad}</p><div class="ls">${[...R].sort(s).slice(0, 6).map(r => `<button class="row" data-k="${esc(r.k)}"><b>${esc(r.k)}</b><span class="sub">puan ${r.puan > 0 ? '+' : ''}${r.puan} · ${DUR[r.durum]}</span><span></span><span class="dl ${cls(r.chg)}">${v(r)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
 }
+
+// ───────── Sinyal ağı: sinyal grupları → coin küresi → en yüksek puanlılar ─────────
+const NG = [
+  ['onay', 'Long onay', 'pos', r => r.sig.some(k => ['kes_kural', 'kes_teyitli', 'kes_ideal', 'kes_turuncu', 'kes_yesil', 'kes_usd', 'kes_btc', 'tsi_yesil', 'med_ust', 'cekim_ust', 'direnc_asildi'].includes(k))],
+  ['giris', 'Long giriş', 'pos', r => r.sig.some(k => ['h_yaklasti', 'h_oyalama', 'alt_yana', 'igneli', 'cakisma', 'dip6a', 'aylik_tepki', 'lrc_alt', 'derin', 'birlesme', 'tek', 'igne'].includes(k))],
+  ['tsi', 'TSI yeşil G+H', 'pos', r => r.tsi && ['G', 'H'].every(t => r.tsi[t] && r.tsi[t].renk === 'yesil')],
+  ['med', 'Medyan üstü (H)', 'pos', r => r.med && r.med.H && r.med.H.ust],
+  ['kes', 'Günlük kesişme', 'pos', r => { const k = r.lrc && r.lrc.G && (r.lrc.G.kesisme || []).at(-1); return !!(k && k.ago <= 20); }],
+  ['z95', '68·95 bölgesi', 'pos', r => { const z = r.zirve; return !!(z && z.mdd >= 65 && z.mdd < 99.7 && z.dd >= z.mdd - 15); }],
+  ['kar', 'Kâr al', 'warn', r => r.sig.some(k => ['lrc_ust', 'lrc_pahali', 'h_tukendi', 'med_fark', 'kes_risk'].includes(k))],
+  ['short', 'Short / uzak dur', 'neg', r => r.sig.some(k => ['ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt', 'cekim_alt'].includes(k))]];
+let NSEL = LS.get('nsel', 'onay'), NROT = 0, NHOT = null, NRAF = 0;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hsh = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
+function netDraw() {
+  const cv = $('#net'); if (!cv) return; const R = rows(); if (!R.length) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, Hh = cv.clientHeight; if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = Hh * dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+  const narrow = W < 640, LW = narrow ? 96 : 168, RW = narrow ? 0 : 170, cx = LW + (W - LW - RW) / 2 + (narrow ? 8 : 0), cy = Hh / 2, rad = Math.min(Hh * 0.42, (W - LW - RW) * 0.42);
+  const C = { ink: css('--ink'), ink2: css('--ink2'), mute: css('--mute'), line: css('--line'), good: css('--good'), bad: css('--bad'), warn: css('--warn'), acc: css('--accent'), panel: css('--panel') };
+  const col = t => t === 'pos' ? C.good : t === 'neg' ? C.bad : C.warn, sel = NG.find(n => n[0] === NSEL) || NG[0];
+  // küre: enlem = puan (yukarı yüksek), boylam = sembolden sabit + dönüş
+  const P = R.map(r => { const lat = Math.max(-1.25, Math.min(1.25, (r.puan / 5) * 1.25 + (hsh(r.k + 'y') - .5) * .35)), lon = hsh(r.k) * Math.PI * 2 + NROT;
+    const x = Math.cos(lat) * Math.sin(lon), z = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat);
+    return { r, sx: cx + x * rad, sy: cy - y * rad, z, on: sel[3](r) }; });
+  // küre çerçevesi
+  g.strokeStyle = C.line; g.lineWidth = 1; g.globalAlpha = .7; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+  for (const la of [-.8, -.4, 0, .4, .8]) { g.globalAlpha = la ? .25 : .45; g.beginPath(); g.ellipse(cx, cy - Math.sin(la) * rad, Math.cos(la) * rad, Math.cos(la) * rad * .16, 0, 0, Math.PI * 2); g.stroke(); }
+  g.globalAlpha = 1; g.font = `600 10.5px ${css('--f-num') || 'monospace'}`; g.fillStyle = C.mute; g.textAlign = 'left';
+  g.fillText('+5', cx + 6, cy - rad - 6); g.fillText('0', cx + rad + 6, cy + 3); g.fillText('−5', cx + 6, cy + rad + 14);
+  // sol düğümler
+  const nY = i => 26 + i * ((Hh - 52) / (NG.length - 1)), nodes = NG.map((n, i) => ({ n, x: LW - 10, y: nY(i), c: R.filter(n[3]).length }));
+  // seçili gruptan bağlantılar (öndekiler önce görünür)
+  const on = P.filter(p => p.on).sort((a, b) => a.z - b.z), sn = nodes.find(d => d.n === sel);
+  for (const p of on) { const front = p.z > 0; g.strokeStyle = col(sel[2]); g.globalAlpha = front ? .22 : .07; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(sn.x, sn.y); g.bezierCurveTo(sn.x + (p.sx - sn.x) * .45, sn.y, sn.x + (p.sx - sn.x) * .55, p.sy, p.sx, p.sy); g.stroke(); }
+  g.globalAlpha = 1;
+  // noktalar
+  for (const p of [...P].sort((a, b) => a.z - b.z)) { const front = p.z > 0, pc2 = p.r.puan > 0 ? C.good : p.r.puan < 0 ? C.bad : C.mute;
+    g.globalAlpha = p.on ? (front ? 1 : .45) : (front ? .28 : .1); g.fillStyle = p.on ? pc2 : C.ink2;
+    g.beginPath(); g.arc(p.sx, p.sy, (p.on ? 2.6 : 1.6) * (front ? 1 : .75) + (NHOT && NHOT.r === p.r ? 3 : 0), 0, Math.PI * 2); g.fill(); }
+  g.globalAlpha = 1;
+  // düğüm etiketleri
+  g.textAlign = 'right';
+  for (const d of nodes) { const act = d.n === sel; g.fillStyle = act ? col(d.n[2]) : C.ink2; g.font = `${act ? 700 : 600} ${narrow ? 11.5 : 13}px ${css('--f-body') || 'sans-serif'}`;
+    g.fillText(narrow ? ({ onay: 'Onay', giris: 'Giriş', tsi: 'TSI yeşil', med: 'Medyan üstü', kes: 'Kesişme', z95: '68·95', kar: 'Kâr al', short: 'Short' })[d.n[0]] : d.n[1], d.x - 12, d.y + 1); g.font = `500 11px ${css('--f-num') || 'monospace'}`; g.fillStyle = C.mute; g.fillText(String(d.c), d.x - 12, d.y + 14);
+    g.beginPath(); g.arc(d.x, d.y - 3, act ? 5.5 : 3.5, 0, Math.PI * 2); g.fillStyle = act ? col(d.n[2]) : C.line; g.fill(); if (act) { g.strokeStyle = col(d.n[2]); g.globalAlpha = .3; g.lineWidth = 6; g.stroke(); g.globalAlpha = 1; } }
+  // sağ: seçili gruptaki en yüksek puanlılar
+  const outs = [];
+  if (RW) { const top = [...on].sort((a, b) => b.r.puan - a.r.puan || b.z - a.z).slice(0, 8), oy = i => 40 + i * ((Hh - 80) / 7);
+    g.textAlign = 'left'; g.font = `600 11px ${css('--f-body')}`; g.fillStyle = C.mute; g.fillText('En yüksek puan', W - RW + 18, 16);
+    top.forEach((p, i) => { const x = W - RW + 18, y = oy(i); g.strokeStyle = p.r.puan > 0 ? C.good : p.r.puan < 0 ? C.bad : C.mute; g.globalAlpha = .55; g.lineWidth = 1.3;
+      g.beginPath(); g.moveTo(p.sx, p.sy); g.bezierCurveTo(p.sx + (x - p.sx) * .5, p.sy, x - 40, y, x - 6, y - 4); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = C.ink; g.font = `700 13px ${css('--f-body')}`; g.fillText(p.r.k, x, y); g.font = `600 11.5px ${css('--f-num')}`; g.fillStyle = p.r.puan > 0 ? C.good : p.r.puan < 0 ? C.bad : C.mute;
+      g.fillText((p.r.puan > 0 ? '+' : '') + p.r.puan, x + g.measureText('XXXXXXXX').width + 8, y); outs.push({ r: p.r, x, y }); }); }
+  if (NHOT) { g.font = `700 12px ${css('--f-body')}`; const t = `${NHOT.r.k}  ${NHOT.r.puan > 0 ? '+' : ''}${NHOT.r.puan}`, tw = g.measureText(t).width;
+    g.fillStyle = C.panel; g.globalAlpha = .92; g.fillRect(NHOT.sx + 8, NHOT.sy - 20, tw + 12, 20); g.globalAlpha = 1; g.strokeStyle = C.line; g.strokeRect(NHOT.sx + 8, NHOT.sy - 20, tw + 12, 20); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText(t, NHOT.sx + 14, NHOT.sy - 6); }
+  cv._hit = { nodes, P, outs, LW };
+}
+function netLoop() { cancelAnimationFrame(NRAF); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { netDraw(); return; }
+  const step = () => { if (!document.hidden && $('#net').getBoundingClientRect().bottom > 0 && $('#net').getBoundingClientRect().top < innerHeight) { NROT += .0016; netDraw(); } NRAF = requestAnimationFrame(step); }; step(); }
+function netPick(e, click) {
+  const cv = $('#net'), h = cv._hit; if (!h) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  if (x < h.LW + 4) { const d = h.nodes.reduce((a, n) => Math.abs(n.y - y) < Math.abs(a.y - y) ? n : a); if (click && Math.abs(d.y - y) < 24) { NSEL = d.n[0]; LS.set('nsel', NSEL); netDraw(); } return; }
+  const o = h.outs.find(o => x >= o.x - 4 && Math.abs(o.y - 4 - y) < 12); if (o && click) { pick(o.r.k); return; }
+  let best = null, bd = 144; for (const p of h.P) { if (p.z < 0) continue; const dd = (p.sx - x) ** 2 + (p.sy - y) ** 2; if (dd < bd) { bd = dd; best = p; } }
+  NHOT = best; if (best && click) pick(best.r.k); netDraw();
+}
+function pick(k) { q = k; const i = $('#fq'); if (i) i.value = k; drawBul(); $('#pBul').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+$('#net').addEventListener('click', e => netPick(e, true));
+$('#net').addEventListener('mousemove', e => netPick(e, false));
+$('#net').addEventListener('mouseleave', () => { NHOT = null; });
+addEventListener('resize', () => netDraw());
 // canlı şerit
 const TK = [['BTC', 'Bitcoin'], ['ETH', 'Ethereum'], ['SOL', 'Solana'], ['XRP', 'XRP'], ['BNB', 'BNB']], MK = [['BIST100', 'BIST 100'], ['USDTRY', 'Dolar/TL'], ['ALTIN', 'Altın ons'], ['GRAMALTIN', 'Gram altın'], ['DXY', 'DXY'], ['VIX', 'VIX'], ['SP500', 'S&P 500'], ['US10Y', 'ABD 10Y']];
 const LIVE = {};
@@ -309,7 +384,7 @@ document.addEventListener('click', e => {
   const k = e.target.closest('[data-k]'); if (k && !k.closest('.seg')) { q = k.dataset.k; const i = $('#fq'); if (i) i.value = q; drawBul(); $('#pBul').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'fq') { q = e.target.value; drawBul(); } });
-await load();
+await load(); netLoop();
 setInterval(() => { if (!document.hidden) tape(); }, 30000);
 </script>
 </body></html>
