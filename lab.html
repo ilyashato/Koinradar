@@ -842,7 +842,7 @@ const ENDK = 'XU030 XU050 XU100 XU500 XUTUM XLBNK XYUZO XTUMY XYLDZ XBANA XHARZ 
 const BKX = { b30: 'XU030', b50: 'XU050', b100: 'XU100' }, BKC = { c20: 20, c50: 50, c100: 100 };
 const bkOk = r => tf.bk.some(b => BKX[b] ? r.tur === 'bist' && (UYE[r.k] || []).includes(BKX[b]) : r.tur === 'coin' && (RANK[r.k] || 1e9) <= BKC[b]);
 const bkAd = r => r.tur === 'bist' ? ((UYE[r.k] || []).includes('XU030') ? 'BIST 30' : (UYE[r.k] || []).includes('XU050') ? 'BIST 50' : (UYE[r.k] || []).includes('XU100') ? 'BIST 100' : '') : r.tur === 'coin' && RANK[r.k] < 1e9 ? `#${RANK[r.k]}` : '';
-const UYA = { taban: 'Taban serisi yaşadı: gerçekte satamayabilirdin', sig: 'İşlem hacmi düşük: büyük tutarla girip çıkmak zor' };
+const UYA = { taban: 'Taban serisi yaşadı: gerçekte satamayabilirdin', sig: 'İşlem hacmi düşük: büyük tutarla girip çıkmak zor', sepet: 'Resmî endeks verisi yok; üye hisselerden hesaplanan sepet. Birebir alınıp satılamaz, sonuç iyimser olabilir' };
 const gun = (r, v) => v.xg != null ? v.xg : Math.round((r.t1 - v.xt) / 864e5);
 const dgOk = (r, v) => tf.dg.some(d => d === 'yk' ? v.yk != null && v.yk <= 3 && gun(r, v) > 0 : gun(r, v) <= { d1: 0, d5: 4, d20: 19 }[d]);
 const YA = { al: "AL'a", sat: "SAT'a", bos: 'nakite' };
@@ -884,7 +884,8 @@ q('#go').addEventListener('click', async () => {
     if (raw.c.length < 750) throw new Error(`Yalnız ${raw.c.length} günlük veri var; güvenilir bir test için en az 3 yıl (750 mum) gerekiyor.`);
     const D = LAB.prep(raw), sp = Math.floor(D.c.length * 0.6); const html = [];
     let uyar = ''; if (st.ty === 'bist') { let run = 0, mx = 0; for (let t = sp; t < D.c.length - 1; t++) { if (D.r[t] <= -0.095) { run++; mx = Math.max(mx, run); } else run = 0; }
-      if (mx >= 2) uyar = `<p class="ksa" style="border-left:4px solid var(--warn)">⚠ Bu hisse test döneminde art arda ${mx} gün taban yaptı. Test, her gün kapanıştan satabildiğini varsayar; taban serisinde alıcı olmaz. Buradaki sonuçlar gerçekte tekrarlanmayabilir.</p>`; }
+      if (/sepet/.test(A.ad)) uyar = `<p class="ksa" style="border-left:4px solid var(--warn)">⚠ Bu endeksin resmî geçmiş verisi yok; üye hisselerin eşit ağırlıklı ortalamasından hesaplandı. Böyle bir sepeti birebir alıp satamazsın ve küçük hisselerin etkisiyle sonuçlar olduğundan iyi görünebilir. KEEP çıksa da yalnız fikir verir.</p>`;
+      if (mx >= 3) uyar += `<p class="ksa" style="border-left:4px solid var(--warn)">⚠ Bu hisse test döneminde art arda ${mx} gün taban yaptı. Test, her gün kapanıştan satabildiğini varsayar; taban serisinde alıcı olmaz. Buradaki sonuçlar gerçekte tekrarlanmayabilir.</p>`; }
     let kc = 0;
     for (const [i, k] of st.s.entries()) { msg.textContent = `${LAB.STRAT[k].ad} test ediliyor (${i + 1}/${st.s.length})…`; await new Promise(r => setTimeout(r, 30));
       const R = LAB.run(D, k, { fee: st.fee / 100, short: st.sh }); if (!R) { html.push(`<div class="rs"><h3>${esc(LAB.STRAT[k].ad)}</h3><p class="msg">Veri bu stratejinin pencereleri için kısa.</p></div>`); continue; }

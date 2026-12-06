@@ -21,7 +21,7 @@ function test(raw, short, opt2 = {}) {
   }
   // güvenlik uyarıları: art arda taban (−%9,5 ve altı) günleri, sığ işlem hacmi (son 60 gün ortalama, TL ya da USDT)
   const uy = []; let run = 0, mx = 0; for (let t = sp; t < n; t++) { if (D.r[t] <= -0.095) { run++; mx = Math.max(mx, run); } else run = 0; }
-  if (opt2.taban && mx >= 2) uy.push('taban');
+  if (opt2.taban && mx >= 3) uy.push('taban');
   let hc = 0, m = 0; for (let t = Math.max(0, n - 59); t <= n; t++) { hc += opt2.qv ? d.v[t] : D.c[t] * d.v[t]; m++; } hc /= m;
   if (opt2.sig && hc < opt2.sig) uy.push('sig');
   return { n: D.c.length, t0: D.t[0], ts: D.t[sp], t1: D.t[n], hc: Math.round(hc), uy, s: out };
@@ -60,7 +60,9 @@ if (!only || only === 'borsa') {
   const er = await pool(ENDEKSLER, 2, async k => {
     let d = null, sp = 0; if (RESMI.includes(k)) d = await yahoo(k + '.IS');
     if (!d || d.c.length < 750) { const b = sepet(k); if (!b) return null; d = b.d; sp = b.n; const L = Math.min(d.c.length, MAXBAR), s0 = d.c.length - L; SEP[k] = { t0: dk(d.t[s0]), d: d.t.slice(s0).map(dk).map((x, i, a) => i ? x - a[i - 1] : x - dk(d.t[s0])), c: d.c.slice(s0).map(x => +x.toPrecision(6)) }; }
-    const r = test(d, false); return r && { k, ad: (ad[k] ? tc(ad[k]) : k) + (sp ? ' (sepet)' : ''), tur: 'endeks', grp: sp ? 'sepet' : 'resmi', ...(sp ? { sp } : {}), ...r };
+    const r = test(d, false); if (!r) return null;
+    if (sp) { r.uy.push('sepet'); for (const v of Object.values(r.s)) if (v.kr === 'KEEP') { v.kr = 'İZLE'; v.ne = 'Sepet'; } } // sepet birebir alınıp satılamaz: en fazla İZLE
+    return { k, ad: (ad[k] || k) + (sp ? ' (sepet)' : ''), tur: 'endeks', grp: sp ? 'sepet' : 'resmi', ...(sp ? { sp } : {}), ...r };
   });
   rows.push(...er.filter(Boolean)); console.log('endeks', er.filter(Boolean).length, 'sepet', Object.keys(SEP).length);
   writeFileSync('data/lab_sepet.json', JSON.stringify({ generated: Date.now(), not: 'Eşit ağırlıklı, günlük dengelenen sepet; t0 gün sayısı (UTC+3), d gün farkları, c kapanış', s: SEP }));
