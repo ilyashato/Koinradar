@@ -1,0 +1,16 @@
+name: statarb-bt
+on:
+  push:
+    branches: [backtest-hp]
+    paths: ['arastirma/hp/statarb_backtest.py']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: arastirma/hp } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q ccxt pandas numpy
+      - run: python statarb_backtest.py
