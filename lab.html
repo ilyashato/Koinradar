@@ -1,0 +1,158 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Strateji Lab · hatofinancial</title>
+<meta name="description" content="151 Trading Strategies kitabındaki stratejilerin kripto testleri: geleceğe bakma, ücret, test dönemi ve risk yöneticisi kararı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Unbounded:wght@300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f1f3f7; --panel:#ffffff; --ink:#141c2f; --ink2:#4a556c; --mute:#7d879b; --line:#dde2ea; --line2:#eceff4;
+  --accent:#2c56c9; --accent-soft:#e4ebfb; --good:#16845a; --good-soft:#dff2e8; --bad:#c43c2c; --bad-soft:#f9e3df; --warn:#a56a07; --warn-soft:#f7ecd5;
+  --f-body:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1320; --panel:#161e30; --ink:#e8edf7; --ink2:#aeb8cb; --mute:#7f8aa0; --line:#283349; --line2:#1f293d;
+  --accent:#88a6ff; --accent-soft:#1f2b4d; --good:#41c78d; --good-soft:#15342a; --bad:#f2786a; --bad-soft:#3b1e1b; --warn:#e4ab43; --warn-soft:#3a2d13; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hf{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;margin:2px 0 14px}
+.hfm{flex:none;filter:drop-shadow(0 4px 10px rgba(47,107,255,.28))}
+.hft{display:flex;flex-direction:column;line-height:1.05}
+.hfw{font-size:26px;letter-spacing:-.04em;color:var(--accent);font-weight:400} .hfw b{font-weight:800;color:var(--ink)}
+.hfs{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px;font-weight:600}
+.mkt{display:flex;gap:4px;background:var(--line2);padding:3px;border-radius:12px;margin:10px 0 2px;width:max-content;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mkt::-webkit-scrollbar{display:none}
+.mkt a{padding:6px 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink2);text-decoration:none;white-space:nowrap;flex:none}
+.mkt a.lo{margin-left:6px;font-weight:600;font-size:13px}
+.mkt a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1}
+.top{margin:14px 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.status{font-size:13px;color:var(--ink2);margin-top:3px}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:5px;vertical-align:1px}
+.status .dot.on{background:var(--good)}
+.iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:19px;font-weight:700}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.mut{color:var(--mute)} .pos{color:var(--good)} .neg{color:var(--bad)}
+/* akış */
+.feed{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sec{border-top:1px solid var(--line)} .sec:first-child{border-top:0}
+.sh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--line2);padding:9px 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:left}
+.sh .c{margin-left:auto;font-size:11px;letter-spacing:0;text-transform:none;font-weight:600}
+.sh .ar{transition:transform .15s;font-size:11px} .sec.kapali .sh .ar{transform:rotate(-90deg)}
+.sec.kapali .rows{display:none}
+.r{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;width:100%;border:0;background:none;padding:11px 14px;text-align:left;border-top:1px solid var(--line2)}
+.r:first-child{border-top:0}
+.r:active{background:var(--line2)}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;letter-spacing:-.02em}
+.nm{min-width:0} .nm b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.nm span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px{text-align:right} .px b{display:block;font-family:var(--f-num);font-size:16px;font-weight:600}
+.px span{display:block;font-family:var(--f-num);font-size:13px;white-space:nowrap}
+.px .fl{animation:fl .9s} @keyframes fl{0%{background:var(--accent-soft)}100%{background:transparent}}
+.det{padding:4px 14px 14px 66px;font-size:13.5px;color:var(--ink2);border-top:1px dashed var(--line2)}
+.det .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.det .g div{background:var(--line2);border-radius:9px;padding:7px 9px} .det .g small{display:block;font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.b-olumlu{background:var(--good-soft);color:var(--good)} .b-olumsuz{background:var(--bad-soft);color:var(--bad)} .b-notr{background:var(--line2);color:var(--ink2)}
+.lnk{color:var(--accent);font-weight:700;text-decoration:none}
+.lnks{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px}
+.ph{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)} .ph b{color:var(--accent)}
+.note{font-size:12.5px;color:var(--ink2);margin:10px 0 0;line-height:1.5}
+.oz{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-size:13.5px;padding:5px 0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line2)} .bar i{display:block}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--ink2);margin-top:8px;flex-wrap:wrap} .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--panel)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.uy{margin:0 0 12px;border-left:4px solid var(--warn)} .uy.ok{border-left-color:var(--good)}
+.uy ul{margin:0;padding-left:0;list-style:none} .uy li{padding:7px 0;border-top:1px solid var(--line2);font-size:13.5px;line-height:1.45} .uy li:first-child{border-top:0}
+.uy li b{color:var(--ink)} .uy .t{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.t-k{background:var(--bad-soft);color:var(--bad)} .t-s{background:var(--warn-soft);color:var(--warn)} .t-b{background:var(--line2);color:var(--ink2)} .t-p{background:var(--good-soft);color:var(--good)}
+.vx .px .st{font-family:var(--f-num);font-size:12.5px;white-space:nowrap} .vx .px .st span,.vx .px .st i{display:inline;font-style:normal} .vx .px .st i{color:var(--mute)}
+.foot{font-size:12px;color:var(--mute);margin-top:18px;line-height:1.5}
+@media (max-width:380px){.det{padding-left:14px}.ic{width:34px;height:34px;font-size:12px}.r{grid-template-columns:34px 1fr auto;gap:10px}}
+</style>
+<style>
+.lab-int{font-size:14px;color:var(--ink2);margin:4px 0 14px;line-height:1.55;max-width:64ch}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.kv div{background:var(--line2);border-radius:10px;padding:9px 10px}
+.kv small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.kv b{font-family:var(--f-num);font-size:17px;font-weight:600;display:block;margin-top:2px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-top:12px;overflow:hidden}
+.st>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;padding:14px;cursor:pointer}
+.st>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.st h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.st .sub{font-size:12.5px;color:var(--mute);margin-top:2px}
+.vd{font-family:var(--f-num);font-weight:600;font-size:13px;border-radius:8px;padding:4px 10px}
+.vd.kill{background:var(--bad-soft);color:var(--bad)} .vd.wait{background:var(--line2);color:var(--ink2)} .vd.keep{background:var(--good-soft);color:var(--good)}
+.st .body{padding:0 14px 14px;font-size:13.8px;color:var(--ink2);line-height:1.55}
+.st[data-acik="0"] .body{display:none}
+.st .body h3{font-size:13px;color:var(--ink);margin:14px 0 4px}
+.st ul{margin:4px 0;padding-left:18px} .st li{margin:3px 0}
+.gt{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.gt th,.gt td{padding:7px 6px;text-align:center;border-top:1px solid var(--line2)}
+.gt th{font-size:11.5px;color:var(--mute);font-weight:600}
+.gt td:first-child,.gt th:first-child{text-align:left;font-weight:600;color:var(--ink)}
+.ok{color:var(--good);font-weight:700} .no{color:var(--bad);font-weight:700} .na{color:var(--mute)}
+.chart{margin-top:6px} .chart .row{display:grid;grid-template-columns:118px 1fr 52px;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+.chart .trk{position:relative;height:14px;background:var(--line2);border-radius:4px}
+.chart .zero{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--ink2)}
+.chart .b{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.chart .v{font-family:var(--f-num);text-align:right}
+.chart .ref .b{background:var(--accent)} .chart .row:not(.ref) .b.n{background:var(--bad)} .chart .row:not(.ref) .b.p{background:var(--good)}
+.aday li{margin:6px 0}
+@media (max-width:420px){.kv{grid-template-columns:1fr 1fr}.chart .row{grid-template-columns:96px 1fr 46px}}
+</style>
+<link rel="stylesheet" href="tema.css"><script src="nav.js" defer></script></head>
+<body>
+<div class="wrap">
+<body>
+<div class="wrap">
+  <a class="hf" href="/" aria-label="hatofinancial">
+    <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2236"/><stop offset="1" stop-color="#1fb3c9"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="hft"><span class="hfw"><b>hato</b>financial</span><span class="hfs">kişisel piyasa radarı</span></span>
+  </a>
+  <nav class="mkt" aria-label="Piyasa"><a href="kokpit.html" data-m="kokpit">Kokpit</a><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="lab.html" data-m="lab" aria-current="page">Lab</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
+  <div class="top"><div><h1>Strateji Lab</h1><div class="status">Son test: 6 Aralık 2026</div></div></div>
+  <p class="lab-int">"151 Trading Strategies" kitabından 6 strateji BTC ve büyük coinlerde test edildi. Kurallar: parametreler geçmişin ilk %60'ında seçildi, son %40'a en sonda bakıldı; her işlemde %0,06 ücret. Sonra her biri, onu reddetmeye çalışan bir risk yöneticisi gözüyle sınandı.</p>
+  <div class="panel"><p class="ph">Test dönemi Sharpe oranı</p><div class="chart"><div class="row ref"><span>BTC al-tut</span><span class="trk"><span class="zero" style="left:50%"></span><span class="b p" style="left:50%;width:25.5%"></span></span><span class="v">0,51</span></div><div class="row"><span>HP filtresi</span><span class="trk"><span class="zero" style="left:50%"></span><span class="b p" style="left:50%;width:5.5%"></span></span><span class="v">0,11</span></div><div class="row"><span>kNN</span><span class="trk"><span class="zero" style="left:50%"></span><span class="b p" style="left:50%;width:14.499999999999998%"></span></span><span class="v">0,29</span></div><div class="row"><span>Stat arb</span><span class="trk"><span class="zero" style="left:50%"></span><span class="b n" style="left:26.0%;width:24.0%"></span></span><span class="v">-0,48</span></div><div class="row"><span>Alpha combo</span><span class="trk"><span class="zero" style="left:50%"></span><span class="b n" style="left:10.5%;width:39.5%"></span></span><span class="v">-0,79</span></div><div class="row"><span>Eşit ağırlık</span><span class="trk"><span class="zero" style="left:50%"></span><span class="b p" style="left:50%;width:21.5%"></span></span><span class="v">0,43</span></div></div>
+  <p class="note">Sharpe: getirinin dalgalanmaya oranı, yıllık. 1 iyi, 0 yerinde saymak, eksi zarar. Hiçbir strateji BTC'yi elde tutmayı (0,51) geçemedi. Sinir ağı ayrı dönemde (son 2 yıl, 15 dk) test edildi, burada yok.</p></div>
+  <div class="panel"><p class="ph">Kapılar</p><table class="gt"><thead><tr><th>Strateji</th><th>Geleceğe bakma</th><th>Ücret sonrası</th><th>Test dönemi</th><th>Plato</th></tr></thead><tbody><tr><td>HP filtresi</td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td><td class="no">✗</td></tr><tr><td>kNN</td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td><td class="no">✗</td></tr><tr><td>Yapay sinir ağı</td><td class="ok">✓</td><td class="no">✗</td><td class="no">✗</td><td class="ok">✓</td></tr><tr><td>İstatistiksel arbitraj</td><td class="ok">✓</td><td class="no">✗</td><td class="no">✗</td><td class="ok">✓</td></tr><tr><td>Alpha combo</td><td class="ok">✓</td><td class="no">✗</td><td class="no">✗</td><td class="na">–</td></tr><tr><td>Tweet duygu analizi</td><td class="na">–</td><td class="na">–</td><td class="na">–</td><td class="na">–</td></tr></tbody></table><p class="note">Gerçek paraya geçmeden önce 6 kapı var; biri bile ✗ ise araştırmaya geri dönülür. Kalan iki kapı (kağıt hesapta birkaç hafta, küçük tutarla başlama) hiçbir strateji ilk dört kapıyı geçemediği için açılmadı.</p></div>
+  <section class="st" id="hp" data-acik="0"><button aria-expanded="false" aria-controls="hp-b"><div><h2>HP filtresi</h2><div class="sub">Kitap bölümü 8.1</div></div><span class="vd kill">KILL</span></button>
+<div class="body" id="hp-b"><p style="margin:0">Fiyatın uzun vadeli trendini Hodrick–Prescott filtresiyle çıkarıp trendin kısa ve uzun ortalaması kesişince yön değiştirir.</p><div class="kv"><div><small>Test getirisi</small><b class="neg">−18,6%</b></div><div><small>Test Sharpe</small><b class="">0,11</b></div><div><small>BTC al-tut</small><b class="pos">+58,5%</b></div></div>
+<h3>Veri</h3><p style="margin:0">OKX BTC/USDT günlük, 2018–2026. Eğitim Mar 2020 → May 2023, test May 2023 → Ara 2026.</p><h3>Bulgular</h3><ul><li>Formül kitapla birebir aynı; filtre her gün yalnız geçmiş pencereye bakıyor, canlı bot ile toplu hesap 25/25 aynı karar.</li><li>Eğitimde en iyi ayar (pencere 365, λ = 100·365², 5/60) Sharpe 1,03 verdi; testte aynı ayar −18,6%, en büyük düşüş −63%.</li><li>Eğitim ve test sıralaması ters yönde (−0,54): eğitimde iyi olan, testte kötü.</li><li>Ayarların yalnız %40'ı testte al-tutu geçti.</li><li>λ = 14400 olan ayarlarda pencere sonucu değiştirmiyor; bunlardan biri testte +207% yaptı ama eğitime bakan biri onu seçmezdi.</li></ul>
+<h3>Risk yöneticisi</h3><p style="margin:0">Eğitimdeki kazanç 2020–21 boğasından; testte 11 işlem var, plato yok. En iyi ayar şans noktası.</p></div></section><section class="st" id="knn" data-acik="0"><button aria-expanded="false" aria-controls="knn-b"><div><h2>kNN (en yakın komşu)</h2><div class="sub">Kitap bölümü 3.17</div></div><span class="vd kill">KILL</span></button>
+<div class="body" id="knn-b"><p style="margin:0">Bugüne en çok benzeyen geçmiş k günü bulur, onlardan sonra fiyatın ortalama ne yaptığına bakarak al/sat kararı verir.</p><div class="kv"><div><small>Test getirisi</small><b class="pos">+7,5%</b></div><div><small>Test Sharpe</small><b class="">0,29</b></div><div><small>Piyasada</small><b class="">%4</b></div></div>
+<h3>Veri</h3><p style="margin:0">OKX BTC/USDT günlük. Aynı eğitim/test ayrımı.</p><h3>Bulgular</h3><ul><li>Sonucu bilinmeyen mum eğitime girmiyor; min/max yalnız eğitim verisinden. Gelecek fiyat değişince tahmin değişmiyor.</li><li>Eğitimde en iyi: ufuk 1 gün, 730 gün eğitim, k = 50, eşik %1.</li><li>Testte +7,5%, düşüş −10%; ama zamanın sadece %4'ünde pozisyonda, 8 işlem.</li><li>Kitaptaki k = √T* daha kötü; mesafe ağırlıklı komşular düz ortalamadan kötü.</li><li>Ayarların %46'sı testte artı Sharpe veriyor, %7'si al-tutu geçiyor.</li></ul>
+<h3>Risk yöneticisi</h3><p style="margin:0">8 işlemden sonuç çıkmaz. Düşük düşüş başarı değil, çoğu zaman nakitte durmanın sonucu.</p></div></section><section class="st" id="ann" data-acik="0"><button aria-expanded="false" aria-controls="ann-b"><div><h2>Yapay sinir ağı</h2><div class="sub">Kitap bölümü 18.2</div></div><span class="vd kill">KILL</span></button>
+<div class="body" id="ann-b"><p style="margin:0">15 dakikalık mumlarda son getirileri dilimlere ayırıp küçük bir sinir ağıyla bir sonraki mumun dilimini tahmin eder.</p><div class="kv"><div><small>Ücretsiz getiri</small><b class="pos">+1108%</b></div><div><small>Ücretli getiri</small><b class="neg">−100%</b></div><div><small>Günlük işlem</small><b class="">25</b></div></div>
+<h3>Veri</h3><p style="margin:0">OKX BTC/USDT 15 dk, son 2 yıl (67.162 mum, 700 gün). Model her gün yeniden eğitildi. Aynı dönemde BTC al-tut −53%.</p><h3>Bulgular</h3><ul><li>Özellikler ve dilim sınırları yalnız geçmişten; etiket bir sonraki mum.</li><li>6 varyantın hepsi ücretsiz kârlı (Sharpe 1,5–3,0). En iyisi K = 5, iki uç dilim, λ = 1 − 2/(τ+1).</li><li>Doğruluk %24,8; naif tahmin %20, şans %20. Yani küçük ama gerçek bir sinyal var.</li><li>Günde 15–25 işlem, işlem başı %0,06 ücretle hepsi sıfırlanıyor (−100%).</li></ul>
+<h3>Risk yöneticisi</h3><p style="margin:0">Sinyal var ama ücretten küçük. Bu hızda yalnız sıfır komisyonlu piyasa yapıcı ayakta kalır.</p></div></section><section class="st" id="sa" data-acik="0"><button aria-expanded="false" aria-controls="sa-b"><div><h2>İstatistiksel arbitraj</h2><div class="sub">Kitap bölümü 3.18</div></div><span class="vd kill">KILL</span></button>
+<div class="body" id="sa-b"><p style="margin:0">10 büyük coinden dolar-nötr sepet kurar: sepetten çok yükseleni satar, geride kalanı alır. Yön riski taşımaz.</p><div class="kv"><div><small>Test getirisi</small><b class="neg">−25,4%</b></div><div><small>BTC betası</small><b class="">0,00</b></div><div><small>Günlük devir</small><b class="">%55</b></div></div>
+<h3>Veri</h3><p style="margin:0">OKX günlük, 2020–2026; coinlerin başlangıç tarihleri farklı (BNB 2022 sonu). Eğitim Eyl 2020 → Şub 2024, test Şub 2024 → Ara 2026. Funding OKX geçmişi (yalnız son birkaç ay), eksik günlerde günlük %0,03 varsayımı.</p><h3>Bulgular</h3><ul><li>Ağırlık formülü kitapla aynı, her gün ağırlık toplamı ≈ 0, BTC betası ≈ 0. Formül doğru çalışıyor.</li><li>Kitaptaki asıl fikir (ortalamaya dönüş) iki dönemde de zararda: Sharpe eğitim −1,4, test −1,1.</li><li>Ters işaret (momentum) eğitimde iyi (d = 7, 60 gün: +406%), testte −25%. Ücretsiz bile testte sadece +4%.</li><li>Kovaryans penceresi ve ridge sonucu pek değiştirmiyor.</li></ul>
+<h3>Risk yöneticisi</h3><p style="margin:0">Kriptoda kısa vadede ortalamaya dönüş yok, momentum da kalıcı değil; günde %55 devir kalan payı yiyor.</p></div></section><section class="st" id="combo" data-acik="0"><button aria-expanded="false" aria-controls="combo-b"><div><h2>Alpha combo (162 alfa)</h2><div class="sub">Kitap bölümü 3.20</div></div><span class="vd kill">KILL</span></button>
+<div class="body" id="combo-b"><p style="margin:0">Yukarıdaki stratejilerin her ayarını ayrı bir "alfa" sayar; son 20 günün getirilerinden her birine ağırlık verip tek pozisyonda birleştirir.</p><div class="kv"><div><small>Combo test</small><b class="neg">−36,3%</b></div><div><small>Eşit ağırlık test</small><b class="pos">+23,5%</b></div><div><small>BTC al-tut</small><b class="pos">+58,6%</b></div></div>
+<h3>Veri</h3><p style="margin:0">HP 48 + kNN 96 + stat arb 18 = 162 farklı alfa (aynı pozisyonu verenler tekilleştirildi), M = 20 gün. Eğitim Mar 2020 → May 2023, test May 2023 → Ara 2026.</p><h3>Bulgular</h3><ul><li>Kitaptaki 11 adım koddaki fonksiyonla birebir; alfa sayısı (162) > M (20) şartı sağlanıyor.</li><li>Combo iki dönemde de zararda: test Sharpe −0,79, düşüş −50%.</li><li>Basit eşit ağırlık daha iyi: test +23,5%, Sharpe 0,43, düşüş sadece −24% (BTC −65%).</li><li>Eğitimde en iyi tek alfa (stat arb momentum) testte −14%.</li><li>Ağırlığın %58'i kNN'e gitti ve zarar ettirdi; tek pozitif katkı stat arb'dan.</li></ul>
+<h3>Risk yöneticisi</h3><p style="margin:0">Yöntem binlerce zayıf ama gerçek sinyal için; elimizdeki alfaların neredeyse hiçbirinde gerçek kenar yok. Çöp girer, çöp çıkar.</p></div></section><section class="st" id="nb" data-acik="0"><button aria-expanded="false" aria-controls="nb-b"><div><h2>Tweet duygu analizi</h2><div class="sub">Kitap bölümü 18.3</div></div><span class="vd wait">BEKLİYOR</span></button>
+<div class="body" id="nb-b"><p style="margin:0">Bir saatteki tweetlerdeki kelimelerden Naive Bayes ile bir sonraki saatin yönünü tahmin eder.</p><div class="kv"><div><small>Durum</small><b class="">veri yok</b></div><div><small>Gereken</small><b class="">tweet arşivi</b></div><div><small>Mum</small><b class="">saatlik</b></div></div>
+<h3>Veri</h3><p style="margin:0">Test edilmedi. Tarihli BTC tweet arşivi gerekiyor: ücretli X API ya da indirilebilir hazır veri seti.</p><h3>Bulgular</h3><ul><li>Kod hazır, fetch_tweets() veri kaynağı bekliyor.</li><li>Plan: retweet/kopya/bot temizliği, kendi 30 kelime vs. veriden 200 kelime, saatlik ücretli backtest, "bir sonraki saat bu saat gibi" naif karşılaştırması.</li></ul>
+<h3>Risk yöneticisi</h3><p style="margin:0">Karar için veri kaynağı seçilmeli.</p></div></section>
+  <div class="panel"><p class="ph">Sıradaki adaylar</p><ul class="aday" style="margin:0;padding-left:18px;font-size:13.8px;color:var(--ink2);line-height:1.5">
+  <li><b>Volatilite hedefleme (6.5):</b> Dalgalanma artınca pozisyonu küçültür. Getiri değil, düşüşü azaltmayı hedefler; en sağlam bilinen yöntem.</li>
+  <li><b>Carry (8.2):</b> Spot alıp vadeli satarak funding toplamak. Yöne bahis değil.</li>
+  <li><b>Donchian kanalı (3.15):</b> Kanal kırılınca yeni trendi takip eder.</li>
+  <li><b>Residual momentum (3.7):</b> BTC'nin etkisi çıkarıldıktan sonra kalan momentum.</li></ul></div>
+  <p class="foot">Veri: OKX. Kod ve günlükler GitHub'da <code>backtest-hp</code> dalında. Geçmiş test gelecek getirinin garantisi değildir. Kişisel proje, yatırım tavsiyesi değildir.</p>
+</div>
+<script>
+document.querySelectorAll('.st>button').forEach(b=>b.addEventListener('click',()=>{const s=b.parentElement,a=s.dataset.acik==='1';s.dataset.acik=a?'0':'1';b.setAttribute('aria-expanded',String(!a));}));
+if(location.hash){const s=document.querySelector(location.hash);if(s&&s.classList.contains('st')){s.dataset.acik='1';s.querySelector('button').setAttribute('aria-expanded','true');}}
+const $=q=>document.querySelector(q);
+fetch('/api/login',{method:'OPTIONS'}).then(r=>{if(r.status!==404&&r.status!==503)$('#logout').hidden=false;}).catch(()=>{});
+$('#logout').addEventListener('click',e=>{e.preventDefault();fetch('/api/logout').finally(()=>{location.href='/login.html';});});
+</script>
+</body></html>
