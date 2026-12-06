@@ -1,0 +1,13 @@
+name: probe-endeks
+on: { push: { branches: [probe-endeks3] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for s in XU030 XU050 XU100 XU500 XUTUM XLBNK XYUZO XTUMY XYLDZ XBANA XHARZ XKOBI XTMTU XKTUM XK100 XK050 XK030 XUSRD XUSIN XGIDA XKMYA XMADN XMANA XMESY XKAGT XTAST XTEKS XUHIZ XELKT XILTM XINSA XSPOR XTCRT XTRZM XULAS XUMAL XBANK XSGRT XFINK XHOLD XGMYO XAKUR XYORT XGSYO XUTEK XBLSM; do
+            curl -s -A 'Mozilla/5.0' "https://query2.finance.yahoo.com/v8/finance/chart/$s.IS?period1=946684800&period2=$(date +%s)&interval=1d" | python3 -c "import json,sys;j=json.load(sys.stdin)['chart']['result'][0];print('Y $s',len(j.get('timestamp') or []))" 2>/dev/null || echo "Y $s err"
+            sleep 0.5
+          done
+          echo "IS $(curl -s -A 'Mozilla/5.0' "https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse=XUTEK&startdate=2024-01-01&enddate=2024-01-10" | head -c 300)"
+          echo "IS2 $(curl -s -A 'Mozilla/5.0' "https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse=THYAO&startdate=01-01-2024&enddate=10-01-2024" | head -c 300)"
