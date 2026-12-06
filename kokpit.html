@@ -90,6 +90,14 @@ svg.sp{display:block}
 .chip.pos{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}.chip.neg{border-color:color-mix(in srgb,var(--bad) 55%,transparent);color:var(--bad)}
 .go{display:inline-block;margin-top:12px;color:var(--accent);font-weight:700;text-decoration:none}
 .netw{position:relative;width:100%;height:520px}@media (max-width:600px){.netw{height:460px}}#net{display:block;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.nout{display:grid;grid-template-columns:1.1fr 1fr;gap:14px 22px;margin-top:12px;padding-top:14px;border-top:1px solid var(--line2)}@media (max-width:700px){.nout{grid-template-columns:1fr}}
+.nout h3{margin:0 0 4px;font-size:15px;font-weight:700}.nout .ne{font-size:13.5px;color:var(--ink2);margin:0 0 10px;line-height:1.5}
+.nv{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45}.nv b.i{font-size:18px;line-height:1}
+.nv.g{background:var(--good-soft)}.nv.b{background:var(--bad-soft)}.nv.n{background:var(--line2)}
+.nst{display:flex;gap:18px;margin-top:10px;font-size:12.5px;color:var(--mute)}.nst b{display:block;font-family:var(--f-num);font-size:17px;color:var(--ink)}
+.nc{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
+.nc button{display:contents}.nc .a{font-weight:700;font-size:14px;text-align:left}.nc .w{font-size:12px;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc .dots{display:inline-flex;gap:3px;margin-right:6px;vertical-align:1px}.nc .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.nc .dots i.on{background:var(--good)}
 .foot{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}
 @media (max-width:560px){h1{font-size:25px}.big{font-size:30px}.ib{grid-template-columns:112px 1fr 42px}}
 </style>
@@ -111,7 +119,7 @@ svg.sp{display:block}
     <section class="p c3 kpi" id="kDur"></section>
     <section class="p c3 kpi" id="kHiz"></section>
     <section class="p c3 kpi" id="kKapi"></section>
-    <section class="p" id="pNet"><div class="pt">Sinyal ağı <span class="mut" id="netNot">Soldan bir grup seç; noktaya dokun, kartı açılsın</span></div><div class="netw"><canvas id="net" aria-label="Sinyal ağı haritası: sinyal gruplarından coinlere bağlantılar"></canvas></div></section>
+    <section class="p" id="pNet"><div class="pt">Sinyal ağı <span class="mut" id="netNot">Soldan bir sinyal grubu seç; altta ne anlama geldiği ve en güçlü adaylar çıkar</span></div><div class="netw"><canvas id="net" aria-label="Sinyal ağı haritası: sinyal gruplarından coinlere bağlantılar"></canvas></div><div class="nout" id="netOut" aria-live="polite"></div></section>
     <section class="p c7" id="pDeg"></section>
     <section class="p c5" id="pGos"></section>
     <div class="col c5"><section class="p" id="pDag"></section><section class="p" id="pZir"></section></div>
@@ -219,7 +227,7 @@ function draw() {
   const oz = (D.kripto && D.kripto.piyasaOzet) || {}, bm = k => oz[k] && oz[k].med && oz[k].med.H, b1 = bm('BTCUSDT'), e1 = bm('ETHUSDT'), ok = b1 && e1 && b1.ust && e1.ust;
   const vx = MAKRO && MAKRO.rows.find(r => r.k === 'VIX'), vp = vx && vx.price;
   $('#kKapi').innerHTML = `<p class="pt">Kapılar</p>${b1 && e1 ? `<div class="gate ${ok ? 'ok' : 'no'}"><b>${ok ? '✓' : '✗'}</b><span>${ok ? 'Kesişmelere bakılabilir' : 'Kesişmeler takip edilmez'}: BTC, ETH haftalık medyan ${ok ? 'üstünde' : 'altında'}</span></div>` : ''}${vp ? `<div class="gate ${vp <= 15 ? 'no' : vp >= 50 ? 'ok' : ''}" style="${vp > 15 && vp < 50 ? 'background:var(--line2)' : ''}"><b class="num">VIX ${fmt(vp)}</b><span>${vp <= 15 ? 'çekim bölgesi, sert yükseliş riski' : vp >= 50 ? 'ortak direnç, düşenlerde alım fırsatı' : vp >= 18 && vp <= 25 ? 'haftalık SAR ara direnç bölgesi' : 'seviye uyarısı yok'}</span></div>` : ''}`;
-  netDraw(); drawDeg(); drawGos(R); drawDag(R); drawTop(R); drawBul(); drawAkis(); drawSig(); drawZir(R); drawBas(R);
+  netDraw(); netOut(); drawDeg(); drawGos(R); drawDag(R); drawTop(R); drawBul(); drawAkis(); drawSig(); drawZir(R); drawBas(R);
 }
 function drawDeg() {
   const R = rows(), L = R.map(r => ({ r, d: delta(r.k, gun) })).filter(x => x.d != null && x.d !== 0);
@@ -305,6 +313,21 @@ const NG = [
   ['z95', '68·95 bölgesi', 'pos', r => { const z = r.zirve; return !!(z && z.mdd >= 65 && z.mdd < 99.7 && z.dd >= z.mdd - 15); }],
   ['kar', 'Kâr al', 'warn', r => r.sig.some(k => ['lrc_ust', 'lrc_pahali', 'h_tukendi', 'med_fark', 'kes_risk'].includes(k))],
   ['short', 'Short / uzak dur', 'neg', r => r.sig.some(k => ['ust_yana', 'destek_kayip', 'trend_bozuk', 'med_alt', 'cekim_alt'].includes(k))]];
+const NE = { onay: 'Yükselişi onaylanan coinler: LRC kesişmesi, TSI ya da medyan kırılımı gelmiş.', giris: 'Dipten veya destekten tepki bölgesindekiler: SAR desteği, iğne, LRC alt bandı.', tsi: 'Momentum göstergesi Linear TSI hem günlükte hem haftalıkta yeşil: alıcı tarafı güçlü.', med: 'Fiyat haftalık medyanın üstünde: orta vadeli eğilim yukarı.', kes: 'Son 20 günde günlük LRC kesişmesi olmuş: dönüş adayı.', z95: 'Zirveden %65–99,7 düşmüş ve hâlâ dibe yakın: 68·95 kuralının alım bölgesi.', kar: 'Pahalı bölge ya da yorulma: elde varsa kâr almayı düşündüren sinyaller.', short: 'Destek kaybı, trend bozulması: uzak durulacak coinler.' };
+const POSG = ['onay', 'giris', 'tsi', 'med', 'kes', 'z95'];
+function netOut() {
+  const el = $('#netOut'); if (!el) return; const R = rows(); if (!R.length) return;
+  const f1 = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), sel = NG.find(n => n[0] === NSEL) || NG[0], G = R.filter(sel[3]), n = G.length, avg = L => L.length ? L.reduce((s, r) => s + r.puan, 0) / L.length : 0;
+  const ga = avg(G), ma = avg(R), olu = G.filter(r => r.durum === 'olumlu').length, isNeg = sel[2] !== 'pos';
+  const fit = r => POSG.filter(k => NG.find(x => x[0] === k)[3](r)), bad = r => ['kar', 'short'].filter(k => NG.find(x => x[0] === k)[3](r)).length;
+  const best = G.map(r => ({ r, f: fit(r), b: bad(r) })).sort((a, b) => isNeg ? (a.r.puan - b.r.puan) || (b.b - a.b) : (b.f.length - a.f.length) || (a.b - b.b) || (b.r.puan - a.r.puan)).slice(0, 6);
+  const fark = ga - ma, v = !n ? ['n', '○', 'Şu an bu grupta coin yok.'] : isNeg ? [sel[0] === 'short' ? 'b' : 'n', sel[0] === 'short' ? '✗' : '!', `${n} coin bu grupta (${M === 'kripto' ? 'coinlerin' : 'hisselerin'} %${Math.round(n / R.length * 100)}’i). ${sel[0] === 'short' ? 'Bunlardan uzak durulur; aşağıdakiler en zayıflar.' : 'Elde varsa kâr al / dikkat; aşağıdakiler en çok uyarı alanlar.'}`]
+    : fark >= 0.5 ? ['g', '✓', `Bu grup piyasadan güçlü: ortalama puanı ${f1(ga)}, piyasa ${f1(ma)}. ${olu} coin olumlu durumda.`] : fark <= -0.5 ? ['b', '✗', `Bu grup piyasadan zayıf: ortalama puan ${f1(ga)}, piyasa ${f1(ma)}. Sinyal var ama çoğu hâlâ baskı altında.`] : ['n', '≈', `Bu grup piyasayla aynı: ortalama puan ${f1(ga)}, piyasa ${f1(ma)}. Tek başına ayırt edici değil; başka gruplarla birlikte bak.`];
+  el.innerHTML = `<div><h3>${esc(sel[1])}</h3><p class="ne">${NE[sel[0]]}</p><div class="nv ${v[0]}"><b class="i">${v[1]}</b><span>${v[2]}</span></div>
+      <div class="nst"><span><b>${n}</b>${M === 'kripto' ? 'coin' : 'hisse'}</span><span><b class="${cls(ga)}">${ga > 0 ? '+' : ''}${f1(ga)}</b>ort. puan</span><span><b>${olu}</b>olumlu</span></div></div>
+    <div><h3>${isNeg ? 'En zayıflar' : 'Çıktı: en güçlü adaylar'}</h3><p class="ne">${isNeg ? 'Bu gruptaki en düşük puanlılar.' : 'Bu gruptakiler içinde en çok olumlu grupta birden yer alanlar (noktalar: 6 olumlu gruptan kaçına uyuyor).'}</p>
+      <div class="nc">${best.map(x => `<button data-k="${esc(x.r.k)}"><span class="a">${esc(x.r.k)}</span><span class="w"><span class="dots">${POSG.map(k => `<i class="${x.f.includes(k) ? 'on' : ''}"></i>`).join('')}</span>${esc(x.f.map(k => NG.find(y => y[0] === k)[1]).join(', ') || '—')}</span><span class="pill ${pc(x.r.puan)}">${x.r.puan > 0 ? '+' : ''}${x.r.puan}</span></button>`).join('') || '<span class="mut">Yok.</span>'}</div></div>`;
+}
 let NSEL = LS.get('nsel', 'onay'), NROT = 0, NHOT = null, NRAF = 0;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hsh = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -349,6 +372,10 @@ function netDraw() {
       g.beginPath(); g.moveTo(p.sx, p.sy); g.bezierCurveTo(p.sx + (x - p.sx) * .5, p.sy, x - 40, y, x - 6, y - 4); g.stroke(); g.globalAlpha = 1;
       g.fillStyle = C.ink; g.font = `700 13px ${css('--f-body')}`; g.fillText(p.r.k, x, y); g.font = `600 11.5px ${css('--f-num')}`; g.fillStyle = p.r.puan > 0 ? C.good : p.r.puan < 0 ? C.bad : C.mute;
       g.fillText((p.r.puan > 0 ? '+' : '') + p.r.puan, x + g.measureText('XXXXXXXX').width + 8, y); outs.push({ r: p.r, x, y }); }); }
+  { const lab = on.filter(p => p.z > 0.15).sort((a, b) => (sel[2] === 'pos' ? b.r.puan - a.r.puan : a.r.puan - b.r.puan)).slice(0, narrow ? 4 : 6), used = [];
+    g.font = `700 11.5px ${css('--f-body')}`; g.textAlign = 'left';
+    for (const p of lab) { const ly = p.sy - 6; if (used.some(u => Math.abs(u[1] - ly) < 13 && Math.abs(u[0] - p.sx) < 60)) continue; used.push([p.sx, ly]);
+      const t = p.r.k, tw = g.measureText(t).width; g.fillStyle = C.panel; g.globalAlpha = .8; g.fillRect(p.sx + 5, ly - 10, tw + 6, 13); g.globalAlpha = 1; g.fillStyle = C.ink; g.fillText(t, p.sx + 8, ly); } }
   if (NHOT) { g.font = `700 12px ${css('--f-body')}`; const t = `${NHOT.r.k}  ${NHOT.r.puan > 0 ? '+' : ''}${NHOT.r.puan}`, tw = g.measureText(t).width;
     g.fillStyle = C.panel; g.globalAlpha = .92; g.fillRect(NHOT.sx + 8, NHOT.sy - 20, tw + 12, 20); g.globalAlpha = 1; g.strokeStyle = C.line; g.strokeRect(NHOT.sx + 8, NHOT.sy - 20, tw + 12, 20); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText(t, NHOT.sx + 14, NHOT.sy - 6); }
   cv._hit = { nodes, P, outs, LW };
@@ -357,7 +384,7 @@ function netLoop() { cancelAnimationFrame(NRAF); if (matchMedia('(prefers-reduce
   const step = () => { if (!document.hidden && $('#net').getBoundingClientRect().bottom > 0 && $('#net').getBoundingClientRect().top < innerHeight) { NROT += .0016; netDraw(); } NRAF = requestAnimationFrame(step); }; step(); }
 function netPick(e, click) {
   const cv = $('#net'), h = cv._hit; if (!h) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  if (x < h.LW + 4) { const d = h.nodes.reduce((a, n) => Math.abs(n.y - y) < Math.abs(a.y - y) ? n : a); if (click && Math.abs(d.y - y) < 24) { NSEL = d.n[0]; LS.set('nsel', NSEL); netDraw(); } return; }
+  if (x < h.LW + 4) { const d = h.nodes.reduce((a, n) => Math.abs(n.y - y) < Math.abs(a.y - y) ? n : a); if (click && Math.abs(d.y - y) < 24) { NSEL = d.n[0]; LS.set('nsel', NSEL); netDraw(); netOut(); } return; }
   const o = h.outs.find(o => x >= o.x - 4 && Math.abs(o.y - 4 - y) < 12); if (o && click) { pick(o.r.k); return; }
   let best = null, bd = 144; for (const p of h.P) { if (p.z < 0) continue; const dd = (p.sx - x) ** 2 + (p.sy - y) ** 2; if (dd < bd) { bd = dd; best = p; } }
   NHOT = best; if (best && click) pick(best.r.k); netDraw();
