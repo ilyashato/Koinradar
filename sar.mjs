@@ -17,7 +17,7 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 // Borsa Teknik sayfasındaki tüm hisseler (page.html) + ULUDAĞ tarama listesi; ikisinde de SAR puanı olsun
 const ULUDAG = `A1CAP ACSEL ADEL ADESE ADGYO AEFES AFYON AGESA AGHOL AGROT AGYO AHGAZ AHSGY AKBNK AKCNS AKENR AKFGY AKFIS AKFYE AKGRT AKMGY AKSA AKSEN AKSGY AKSUE AKYHO ALARK ALBRK ALCAR ALCTL ALFAS ALGYO ALKA ALKIM ALKLC ALMAD ALTIN ALTKST ALTNY ALTSPT ALTTHV ALVES ANELE ANGEN ANHYT ANSGR ARASE ARCLK ARDYZ ARENA ARMGD ARSAN ARTMS ARZUM ASELS ASGYO ASTOR ASUZU ATAGY ATAKP ATATP ATEKS ATKMP ATLAS ATSYH AVGYO AVHOL AVOD AVPGY AVTUR AYCES AYDEM AYEN AYES AYGAZ AZTEK BAGFS BAHKM BAKAB BALAT BALSU BANVT BARMA BASCM BASGZ BAYRK BEGYO BERA BEYAZ BFREN BIENY BIGCH BIGEN BIMAS BINBN BINHO BIOEN BIZIM BJKAS BLCYT BMSCH BMSTL BNTAS BOBET BORLS BORSK BOSSA BRISA BRKO BRKSN BRKVY BRLSM BRMEN BRSAN BRYAT BSOKE BTCIM BUCIM BULGS BURCE BURVA BVSAN BYDNR CANTE CASA CATES CCOLA CELHA CEMAS CEMTS CEMZY CEOEM CGCAM CIMSA CLEBI CMBTN CMENT CONSE COSMO CRDFA CRFSA CUSAN CVKMD CWENE DAGHL DAGI DAPGM DARDL DENGE DERHL DERIM DESA DESPC DEVA DGATE DGGYO DGNMO DIRIT DITAS DJIST DMRGD DMSAS DNISI DOAS DOBUR DOCO DOFER DOGUB DOHOL DOKTA DSTKF DURDO DURKN DYOBY DZGYO EBEBK ECILC ECZYT EDATA EDIP EFORC EGEEN EGEGY EGEPO EGGUB EGPRO EGSER EKGYO EKIZ EKOS EKSUN ELITE EMKEL EMNIS ENDAE ENERY ENJSA ENKAI ENSRI ENTRA EPLAS ERBOS ERCB EREGL ERSU ESCAR ESCOM ESEN ETILR ETYAT EUHOL EUKYO EUPWR EUREN EUYO EYGYO FADE FENER FLAP FMIZP FONET FORMT FORTE FRIGO FROTO FZLGY GARAN GARFA GEDIK GEDZA GENIL GENTS GEREL GESAN GIPTA GLBMD GLCVY GLRMK GLRYH GLYHO GMSSPT GMTAS GOKNR GOLTS GOODY GOZDE GRNYO GRSEL GRTHO GRTRK GSDDE GSDHO GSRAY GUBRF GUNDG GWIND GZNMI HALKB HATEK HATSN HDFGS HEDEF HEKTS HKTM HLGYO HOROZ HRKET HTTBT HUBVC HUNER HURGZ ICBCT ICUGS IDGYO IEYHO IHAAS IHEVA IHGZT IHLAS IHLGM IHYAY IMASM INDES INFO INGRM INTEK INTEM INVEO INVES IPEKE ISATR ISBIR ISBTR ISCTR ISDMR ISFIN ISGSY ISGYO ISKPL ISKUR ISMEN ISSEN ISYAT IZENR IZFAS IZINV IZMDC JANTS KAPLM KAREL KARSN KARTN KARYE KATMR KAYSE KBORU KCAER KCHOL KENT KERVN KERVT KFEIN KGYO KIMMR KLGYO KLKIM KLMSN KLNMA KLRHO KLSER KLSYN KLYPV KMPUR KNFRT KOCMT KONKA KONTR KONYA KOPOL KORDS KOTON KOZAA KOZAL KRDMA KRDMB KRDMD KRGYO KRONT KRPLS KRSTL KRTEK KRVGD KSTUR KTLEV KTSKR KUTPO KUVVA KUYAS KZBGY KZGYO LIDER LIDFA LILAK LINK LKMNH LMKDC LOGO LRSHO LUKSK LYDHO LYDYE MAALT MACKO MAGEN MAKIM MAKTK MANAS MARBL MARKA MARTI MAVI MEDTR MEGAP MEGMT MEKAG MEPET MERCN MERIT MERKO METRO METUR MGROS MHRGY MIATK MIPAZ MMCAS MNDRS MNDTR MOBTL MOGAN MOPAS MPARK MRGYO MRSHL MSGYO MTRKS MTRYO MZHLD NATEN NETAS NIBAS NTGAZ NTHOL NUGYO NUHCM OBAMS OBASE ODAS ODINE OFSYM ONCSM ONRYT ORCAY ORGE ORMA OSMEN OSTIM OTKAR OTTO OYAKC OYAYO OYLUM OYYAT OZATD OZGYO OZKGY OZRDN OZSUB OZYSR PAGYO PAMEL PAPIL PARSN PASEU PATEK PCILT PEGYO PEHOL PEKGY PENGD PENTA PETKM PETUN PGSUS PINSU PKART PKENT PLDSPT PLTSPT PLTUR PNLSN PNSUT POLHO POLTK PRDGS PRKAB PRKME PRZMA PSDTC PSGYO QNBFK QNBTR QUAGR RALYH RAYSG REEDR RGYAS RNPOL RODRG ROYAL RTALB RUBNS RYGYO RYSAS SAFKR SAHOL SAMAT SANEL SANFM SANKO SARKY SASA SAYAS SDTTR SEGMN SEGYO SEKFK SEKUR SELEC SELGD SELVA SERNT SEYKM SILVR SISE SKBNK SKTAS SKYLP SKYMD SMART SMRTG SMRVA SNGYO SNICA SNKRN SNPAM SODSN SOKE SOKM SONME SRVGY SUMAS SUNTK SURGY SUWEN TABGD TARKM TATEN TATGD TAVHL TBORG TCELL TCKRC TDGYO TEKTU TERA TETMT TEZOL TGSAS THYAO TKFEN TKNSA TLMAN TMPOL TMSN TNZTP TOASO TRCAS TRGYO TRILC TSGYO TSKB TSPOR TTKOM TTRAK TUCLK TUKAS TUPRS TUREX TURGG TURSG UFUK ULAS ULKER ULUFA ULUSE ULUUN UMPAS UNLU USAK UZERB VAKBN VAKFN VAKKO VANGD VBTYZ VERTU VERUS VESBE VESTL VKFYO VKGYO VKING VRGYO VSNMD YAPRK YATAS YAYLA YBTAS YEOTK YESIL YGGYO YGYO YIGIT YKBNK YKSLN YONGA YUNSA YYAPI YYLGD ZEDUR ZOREN ZRGYO`.split(' ').filter(Boolean);
 const PAGE_BIST = (() => { try { const m = readFileSync(new URL('./page.html', import.meta.url), 'utf8').match(/const BIST = '([^']*)'/); return m ? m[1].split(/\s+/).filter(Boolean) : []; } catch (e) { return []; } })();
-const BIST = [...new Set([...ULUDAG, ...PAGE_BIST])].filter(k => k !== 'XU100');
+export const BIST = [...new Set([...ULUDAG, ...PAGE_BIST])].filter(k => k !== 'XU100');
 const ENDEKS = ['XU100', 'XU030', 'XBANK'];
 
 /* ---------------- piyasa ayarları (Borsa ve Kripto birbirinden bağımsız) ---------------- */
@@ -40,7 +40,7 @@ async function getJson(url, tries = 3) {
   }
   throw last;
 }
-async function yahoo(sym, adj = true) {
+export async function yahoo(sym, adj = true) {
   for (const host of ['query1', 'query2']) {
     try {
       const j = await getJson(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?period1=946684800&period2=${Math.floor(Date.now() / 1000)}&interval=1d&includePrePost=false`, 2);
@@ -66,7 +66,7 @@ async function bn(path) {
   for (const b of bnBase ? [bnBase] : BN) { try { const j = await getJson(b + path, 2); bnBase = b; return j; } catch (e) {} }
   throw new Error('Binance erişilemedi: ' + path);
 }
-async function bnDaily(sym) {
+export async function bnDaily(sym) {
   const d = { t: [], o: [], h: [], l: [], c: [], v: [] }; let start = 0;
   for (let p = 0; p < 8; p++) {
     const k = await bn(`/api/v3/klines?symbol=${sym}&interval=1d&limit=1000&startTime=${start}`);
@@ -86,7 +86,7 @@ async function futList() {
 }
 const stripK = b => { const m = b.match(/^(1000000|1000|1M)(.+)$/); return m ? [m[2], m[1] === '1000' ? 1000 : 1e6] : [b, 1]; };
 // Yalnız vadelide olan coinlerin günlük mumları: Gate.io USDT vadeli (Binance vadeli fiyatıyla aynı coin, farklı borsa)
-async function gateDaily(base) {
+export async function gateDaily(base) {
   const [b2, k] = stripK(base);
   for (const [c, mult] of [[base, 1], ...(b2 !== base ? [[b2, k]] : [])]) {
     try {
@@ -98,7 +98,7 @@ async function gateDaily(base) {
   }
   return null;
 }
-async function pool(items, n, fn) { const out = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = null; } } })); return out; }
+export async function pool(items, n, fn) { const out = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = null; } } })); return out; }
 
 // fiyatı başka bir seriye böl (BIST$ = TL / USDTRY, coin/BTC)
 function ratio(d, base) {

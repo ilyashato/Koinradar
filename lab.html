@@ -132,6 +132,17 @@ details.rh dl{margin:0 0 10px} details.rh dt{font-weight:700;color:var(--ink);ma
 .bug{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.45}
 .bug .y{flex:none;font-weight:800;font-size:13px;border-radius:8px;padding:5px 9px}
 .bug .y.al{background:var(--good-soft);color:var(--good)} .bug .y.sat{background:var(--bad-soft);color:var(--bad)} .bug .y.bos{background:var(--line2);color:var(--ink2)}
+.fg{margin:0 0 8px} .fg small{display:block;font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.fg .tools{margin:0}
+.clr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;margin:4px 0 10px}
+.clr button{border:0;background:none;color:inherit;font-weight:700}
+.tl{margin-top:6px}
+.tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;background:none;text-align:left;padding:10px 2px;border-top:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
+.tr:first-child{border-top:0} .tr:active{background:var(--line2)}
+.tr b{color:var(--ink);font-size:15px} .tr .m{font-size:12.5px;color:var(--mute)}
+.tr .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.tr .y{font-weight:800;font-size:12px;border-radius:7px;padding:3px 7px} .tr .y.al{background:var(--good-soft);color:var(--good)} .tr .y.sat{background:var(--bad-soft);color:var(--bad)} .tr .y.bos{background:var(--line2);color:var(--ink2)}
+.more{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px;font-weight:700;color:var(--accent);margin-top:8px}
 .sec-t{font-size:15px;font-weight:700;margin:22px 0 0;color:var(--ink)}
 
 @media (max-width:420px){.kv{grid-template-columns:1fr 1fr}.chart .row{grid-template-columns:96px 1fr 46px}}
@@ -147,7 +158,17 @@ details.rh dl{margin:0 0 10px} details.rh dt{font-weight:700;color:var(--ink);ma
   </a>
   <nav class="mkt" aria-label="Piyasa"><a href="kokpit.html" data-m="kokpit">Kokpit</a><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="lab.html" data-m="lab" aria-current="page">Lab</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
   <div class="top"><div><h1>Strateji Lab</h1><div class="status">Son test: 6 Aralık 2026</div></div></div>
-  <p class="lab-int">Aşağıdan makrodaki bir varlığı, bir coini ya da BIST hissesini seçip stratejileri kendin test edebilirsin. Altta "151 Trading Strategies" kitabından 6 stratejinin BTC ve büyük coinlerdeki testleri var. Kurallar: parametreler geçmişin ilk %60'ında seçildi, son %40'a en sonda bakıldı; her işlemde %0,06 ücret. Sonra her biri, onu reddetmeye çalışan bir risk yöneticisi gözüyle sınandı.</p>
+  <p class="lab-int">Her gece tüm varlıklar otomatik test edilir; "Tarama sonuçları"ndan KEEP olanları süzebilirsin. İstersen altta tek bir varlığı kendin de test edebilirsin. Altta "151 Trading Strategies" kitabından 6 stratejinin BTC ve büyük coinlerdeki testleri var. Kurallar: parametreler geçmişin ilk %60'ında seçildi, son %40'a en sonda bakıldı; her işlemde %0,06 ücret. Sonra her biri, onu reddetmeye çalışan bir risk yöneticisi gözüyle sınandı.</p>
+  <div class="panel" id="tara"><p class="ph">Tarama sonuçları</p>
+    <p class="note" id="tr-ust" style="margin:0 0 10px">Yükleniyor…</p>
+    <div class="fg"><small>Karar</small><div class="tools" data-f="kr"></div></div>
+    <div class="fg"><small>Tür</small><div class="tools" data-f="tur"></div></div>
+    <div class="fg"><small>Strateji</small><div class="tools" data-f="s"></div></div>
+    <div class="fg"><small>Bugün ne diyor?</small><div class="tools" data-f="bg"></div></div>
+    <div class="clr" id="tr-clr" hidden><span id="tr-clr-t"></span><button id="tr-clr-b">✕ Hepsini temizle</button></div>
+    <div class="tl" id="tr-list"></div>
+    <p class="note">Her gece makrodaki tüm varlıklar, SAR Radar'daki coinler ve BIST hisseleri 4 stratejiyle otomatik test edilir. Bir satıra dokununca o varlığın ayrıntılı testi aşağıda açılır. Dikkat: binlerce deneme yapınca bazıları şans eseri geçer; KEEP olanı da para koymadan önce birkaç hafta kağıt üzerinde izle.</p>
+  </div>
   <div class="panel" id="test"><p class="ph">Kendi testini yap</p>
     <div class="ty" role="group" aria-label="Varlık türü"><button data-ty="makro" aria-pressed="true">Makro</button><button data-ty="coin" aria-pressed="false">Coin</button><button data-ty="bist" aria-pressed="false">BIST hissesi</button></div>
     <label class="fl" id="f-makro">Varlık<select id="mk"></select></label>
@@ -766,6 +787,47 @@ function card(R, D) {
   <ul class="rd"><li><b>Seçilen ayar:</b> ${esc(R.best.ad)} (eğitim Sharpe ${LAB.nf(R.best.tr.sharpe)})</li><li><b>Plato:</b> ${R.n} ayarın %${Math.round(R.pos * 100)}'ı testte artıda, %${Math.round(R.beat * 100)}'ı elde tutmayı geçiyor${isFinite(R.rc) ? `; eğitim–test sıra uyumu ${LAB.nf(R.rc)}` : ''}.</li>
   ${R.red.length ? R.red.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('') : '<li><b>Risk yöneticisi:</b> Dört kapıdan da geçti. Sıradaki adım: birkaç hafta kağıt hesapta izlemek.</li>'}</ul></div>`;
 }
+
+// ---- Tarama sonuçları ----
+const TF = { kr: [['', 'Hepsi'], ['KEEP', 'KEEP'], ['İZLE', 'İZLE'], ['KILL', 'KILL']], tur: [['', 'Hepsi'], ['makro', 'Makro'], ['coin', 'Coin'], ['bist', 'BIST']],
+  s: [['', 'Hepsi'], ...Object.entries(LAB.STRAT).map(([k, v]) => [k, v.ad.replace(' (en yakın komşu)', '')])], bg: [['', 'Hepsi'], ['al', 'AL diyenler'], ['bos', 'Nakitte'], ['sat', 'SAT diyenler']] };
+const TDEF = { kr: ['KEEP', 'İZLE'], tur: [], s: [], bg: [] };
+const tf = LS.get('tf', JSON.parse(JSON.stringify(TDEF)));
+let TR = [], trN = 40;
+function trChips() {
+  document.querySelectorAll('#tara [data-f]').forEach(el => { const f = el.dataset.f, v = tf[f];
+    el.innerHTML = TF[f].map(([k, ad]) => `<button class="chip" data-v="${k}" aria-pressed="${k === '' ? !v.length : v.includes(k)}">${esc(ad)}</button>`).join(''); });
+  const n = Object.keys(TDEF).filter(f => JSON.stringify([...tf[f]].sort()) !== JSON.stringify([...TDEF[f]].sort())).length;
+  q('#tr-clr').hidden = !n; q('#tr-clr-t').textContent = `${n} filtre değişti`;
+}
+document.querySelectorAll('#tara [data-f]').forEach(el => el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const f = el.dataset.f, v = b.dataset.v;
+  if (v === '') tf[f] = []; else tf[f] = tf[f].includes(v) ? tf[f].filter(x => x !== v) : [...tf[f], v]; LS.set('tf', tf); trN = 40; trChips(); trList(); }));
+q('#tr-clr-b').addEventListener('click', () => { for (const f in TDEF) tf[f] = [...TDEF[f]]; tf.kr = []; LS.set('tf', tf); trN = 40; trChips(); trList(); });
+const yon = (k, x) => k === 'vol' ? (x > 0.01 ? 'al' : 'bos') : x > 0 ? 'al' : x < 0 ? 'sat' : 'bos';
+const yad = (k, x) => k === 'vol' ? (x > 0.01 ? `%${Math.round(x * 100)} içeride` : 'Nakitte') : x > 0 ? 'AL' : x < 0 ? 'SAT' : 'Nakitte';
+const KO = { KEEP: 0, 'İZLE': 1, KILL: 2 };
+function trList() {
+  const L = []; for (const r of TR) for (const [k, v] of Object.entries(r.s)) {
+    if (tf.kr.length && !tf.kr.includes(v.kr)) continue; if (tf.tur.length && !tf.tur.includes(r.tur)) continue; if (tf.s.length && !tf.s.includes(k)) continue; if (tf.bg.length && !tf.bg.includes(yon(k, v.x))) continue;
+    L.push([r, k, v]); }
+  L.sort((a, b) => KO[a[2].kr] - KO[b[2].kr] || b[2].sh - a[2].sh);
+  const vd = { KILL: 'kill', 'İZLE': 'wait', KEEP: 'keep' }, d = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  q('#tr-list').innerHTML = (L.length ? `<p class="note" style="margin:0 0 4px">${L.length} sonuç</p>` : '<p class="note">Bu filtrelere uyan sonuç yok. Karar filtresini genişletmeyi dene.</p>') +
+    L.slice(0, trN).map(([r, k, v]) => `<button class="tr" data-k="${esc(r.k)}" data-tur="${r.tur}" data-s="${k}"><span><b>${esc(r.ad)}</b> · ${esc(LAB.STRAT[k].ad.replace(' (en yakın komşu)', ''))}<br><span class="m">Testte ${LAB.pc(v.g)} (elde tutmak ${LAB.pc(v.bg)}) · Sharpe ${LAB.nf(v.sh)} · düşüş ${LAB.pc(v.dd)}</span></span>
+    <span class="r"><span class="vd ${vd[v.kr]}">${v.kr}</span><span class="y ${yon(k, v.x)}" title="${d(v.xt)} tarihinden beri">${yad(k, v.x)}</span></span></button>`).join('') +
+    (L.length > trN ? `<button class="more" id="tr-more">${Math.min(40, L.length - trN)} tane daha göster</button>` : '');
+  const m = q('#tr-more'); if (m) m.addEventListener('click', () => { trN += 40; trList(); });
+}
+q('#tr-list').addEventListener('click', e => { const b = e.target.closest('.tr'); if (!b) return; const ty = b.dataset.tur, k = b.dataset.k;
+  st.sh = null; setTy(ty === 'bist' ? 'bist' : ty === 'coin' ? 'coin' : 'makro');
+  if (ty === 'makro') q('#mk').value = k; else if (ty === 'coin') q('#cn').value = k; else q('#bs').value = k;
+  document.querySelectorAll('#sts [data-s]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === b.dataset.s)));
+  q('#test').scrollIntoView({ behavior: 'smooth' }); q('#go').click(); });
+trChips();
+fetch('data/lab_tara.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(j => { TR = j.rows;
+  const c = {}; let n = 0; for (const r of TR) for (const v of Object.values(r.s)) { c[v.kr] = (c[v.kr] || 0) + 1; n++; }
+  q('#tr-ust').innerHTML = `${TR.length} varlık × 4 strateji = ${n} test · <b>${c.KEEP || 0} KEEP</b>, ${c['İZLE'] || 0} İZLE, ${c.KILL || 0} KILL · ${new Date(j.generated).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`; trList(); })
+  .catch(() => { q('#tr-ust').textContent = 'Tarama henüz çalışmadı; ilk sonuçlar bu gece gelecek. O zamana kadar aşağıdan tek tek test edebilirsin.'; });
 q('#go').addEventListener('click', async () => {
   st.mk = q('#mk').value; st.cn = q('#cn').value; st.bs = q('#bs').value; st.sh = q('#sh').checked; st.fee = +q('#fee').value || 0;
   st.s = [...document.querySelectorAll('#sts [aria-pressed="true"]')].map(b => b.dataset.s); LS.set('st', st);

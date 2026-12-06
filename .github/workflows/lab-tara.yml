@@ -1,0 +1,36 @@
+name: Strateji Lab tarama
+# Lab sayfasındaki "Tarama sonuçları" verisi: makro + kripto + BIST'te 4 strateji → data/lab_tara.json
+# Elle: Actions → "Strateji Lab tarama" → Run workflow. Otomatik: her gün 04:40 (TR).
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'makro, kripto, borsa ya da boş (hepsi)'
+        default: ''
+  schedule:
+    - cron: '40 1 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: lab-tara
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tara
+        run: |
+          ONLY="${{ github.event.inputs.only }}"
+          if [ -n "$ONLY" ]; then node lab_tara.mjs --only "$ONLY"; else node lab_tara.mjs; fi
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add data/lab_tara.json
+          git commit -m "Lab tarama güncellendi: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "değişiklik yok"; exit 0; }
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
