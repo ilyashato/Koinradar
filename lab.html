@@ -766,9 +766,10 @@ function kisaca(R, D) {
   const kv = T.getiri > B.getiri ? 'Strateji elde tutmaktan <b>daha iyi</b>.' : 'Strateji elde tutmanın <b>gerisinde</b> kaldı.';
   const dd = T.maxdd > B.maxdd + 0.05 ? ` Ama daha az sarstı: en kötü anda zirveden %${Math.round(-T.maxdd * 100)} aşağıdaydı, elde tutmada %${Math.round(-B.maxdd * 100)}.` : ` En kötü anda para zirvesinden %${Math.round(-T.maxdd * 100)} aşağıdaydı (elde tutmada %${Math.round(-B.maxdd * 100)}).`;
   const SADE = { 'Test dönemi': 'Sınav döneminde hiç dokunmadan beklemek daha iyi sonuç verdi.', 'Ücret': 'İşlem ücretleri kazancın tamamını yiyor.', 'Plato': 'Sadece şanslı bir ayar tutmuş; ayar biraz değişince bozuluyor.', 'Veri': 'Ayar seçecek kadar uzun geçmiş yok.', 'İşlem sayısı': 'Çok az işlem yaptı; sonuç tesadüf olabilir.', 'Kenar zayıf': 'Kazancı şanstan ayırt edilemeyecek kadar küçük.' };
+  const riskli = R.karar !== 'KILL' && T.getiri < B.getiri ? ' Elde tutmaktan az kazandı ama çok daha az sarstığı için risk başına kazancı (Sharpe) daha iyi; bu yüzden geçti. Daha sakin bir yolculuk isteyen için uygun.' : '';
   const ana = R.red[0] ? (SADE[R.red[0][0]] || R.red[0][1]) : '';
   const son = R.karar === 'KILL' ? `<b>Sonuç: kullanma.</b> Ana sebep: ${esc(ana)}` : R.karar === 'İZLE' ? `<b>Sonuç: umut var ama kanıt zayıf.</b> ${esc(ana)} Para koymadan kağıt üzerinde izle.` : '<b>Sonuç: sınavı geçti.</b> Gerçek paraya geçmeden birkaç hafta kağıt üzerinde izle; geçmişteki başarı geleceği garanti etmez.';
-  return `<div class="ksa"><p>${d1} – ${d2} arasında bu stratejiye <b>1.000 ₺</b> verseydin <b>${tl(T.getiri)}</b> olurdu. Hiç dokunmadan elde tutsaydın <b>${tl(B.getiri)}</b> olurdu. ${kv}${dd}</p><p>${son}</p></div>`;
+  return `<div class="ksa"><p>${d1} – ${d2} arasında bu stratejiye <b>1.000 ₺</b> verseydin <b>${tl(T.getiri)}</b> olurdu. Hiç dokunmadan elde tutsaydın <b>${tl(B.getiri)}</b> olurdu. ${kv}${dd}${riskli}</p><p>${son}</p></div>`;
 }
 function bugun(R, D) {
   const p = R.best.p, n = D.c.length - 1, x = p[n]; let k = n; while (k > 0 && Math.abs(p[k - 1] - x) < 1e-9) k--;
