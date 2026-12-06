@@ -1,0 +1,16 @@
+name: combo-bt
+on:
+  push:
+    branches: [backtest-hp]
+    paths: ['arastirma/hp/combo_backtest.py']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults: { run: { working-directory: arastirma/hp } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q ccxt pandas numpy scipy statsmodels scikit-learn
+      - run: python combo_backtest.py
