@@ -748,7 +748,7 @@ async function okx(sym) {
 }
 async function load() {
   if (st.ty === 'makro') { const D = DEFS.find(d => d[0] === st.mk), S = await yahoo(makroSyms(D[3])), raw = makroBuild(D[3], S); if (!raw) throw new Error('Bu varlığın verisi gelmedi.'); return { ad: D[1], kaynak: 'Yahoo Finance', raw }; }
-  if (st.ty === 'bist') { const k = st.bs.trim().toUpperCase().replace(/\.IS$/, ''); if (!/^[A-Z0-9]{2,12}$/.test(k)) throw new Error('Geçerli bir hisse kodu yaz (örn. THYAO).'); const S = await yahoo([k + '.IS']); if (!S[k + '.IS']) throw new Error(k + ' bulunamadı.'); return { ad: k, kaynak: 'Yahoo Finance', raw: S[k + '.IS'] }; }
+  if (st.ty === 'bist') { const k = st.bs.trim().toUpperCase().replace(/\.IS$/, ''); if (!/^[A-Z0-9]{2,12}$/.test(k)) throw new Error('Geçerli bir hisse kodu yaz (örn. THYAO).'); const S = await yahoo([k + '.IS']); if (!S[k + '.IS']) throw new Error(k + ' bulunamadı.'); return { ad: k, kaynak: 'Yahoo Finance (bedelsiz/bölünme düzeltmeli)', raw: adjustSplits(S[k + '.IS']) }; } // bölünme düzeltmesi yoksa sahte çöküşler stratejiyi olduğundan iyi gösterir
   const k = st.cn.trim().toUpperCase().replace(/USDT$/, ''); if (!/^[A-Z0-9]{2,15}$/.test(k)) throw new Error('Geçerli bir coin kodu yaz (örn. SOL).');
   let raw = await binance(k), src = 'Binance spot'; if (!raw) { raw = await okx(k); src = 'OKX spot'; }
   if (!raw) throw new Error(k + 'USDT Binance ya da OKX spotta bulunamadı. Yalnız vadelide işlem gören coinler şimdilik test edilemiyor.'); return { ad: k + '/USDT', kaynak: src, raw };
