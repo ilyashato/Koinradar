@@ -28,7 +28,7 @@ if (!only || only === 'makro') {
   const defs = [...MAKRO, ['BIST100', 'BIST 100 endeksi', 'endeks', { y: 'XU100.IS' }]];
   const syms = [...new Set(defs.flatMap(([, , , def]) => makroSyms(def)))], got = await pool(syms, 4, s => yahoo(s, false)), S = {};
   syms.forEach((s, i) => { if (got[i]) S[s] = got[i]; });
-  for (const [k, ad, grp] of defs.slice(0, max)) { if (grp === 'faiz' || k === 'VIX') continue; // faiz oranı ve VIX doğrudan alınıp satılan fiyat değil const d = makroBuild(defs.find(x => x[0] === k)[3], S); const r = d && test(d, true); if (r) rows.push({ k, ad, tur: 'makro', grp, ...r }); }
+  for (const [k, ad, grp] of defs.slice(0, max)) { if (grp === 'faiz' || k === 'VIX') continue; /* faiz oranı ve VIX doğrudan alınıp satılan fiyat değil */ const d = makroBuild(defs.find(x => x[0] === k)[3], S); const r = d && test(d, true); if (r) rows.push({ k, ad, tur: 'makro', grp, ...r }); }
   done.add('makro'); console.log('makro', rows.length, Math.round((Date.now() - t0) / 1000) + 's');
 }
 if (!only || only === 'kripto') {
