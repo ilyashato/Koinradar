@@ -16,7 +16,7 @@ function test(raw, short) {
     const R = LAB.run(D, k, { fee: FEE, short }); if (!R) continue;
     const p = R.best.p, x = p[n]; let j = n; while (j > 0 && Math.abs(p[j - 1] - x) < 1e-9) j--;
     out[k] = { kr: R.karar, g: r3(R.best.te.getiri), sh: r3(R.best.te.sharpe), dd: r3(R.best.te.maxdd), is: R.best.te.islem, bg: r3(R.bhTe.getiri), bs: r3(R.bhTe.sharpe), bt: r3(R.beat),
-      ay: R.best.ad, ne: R.red[0] ? R.red[0][0] : '', x: r3(x), xt: D.t[j] };
+      yk: R.yk, ay: R.best.ad, ne: R.red[0] ? R.red[0][0] : '', x: r3(x), xt: D.t[j], xg: n - j };
   }
   return { n: D.c.length, t0: D.t[0], ts: D.t[sp], t1: D.t[n], s: out };
 }

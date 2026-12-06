@@ -48,9 +48,9 @@ const LAB = (() => {
       for (const [ln, lam] of [['14400', 14400], ['100·n²', 100 * ppy * ppy]]) {
         const tr = hpTrend(c, w, lam);
         for (const [t1, t2] of [[5, 20], [5, 30], [5, 60], [10, 20], [10, 30], [10, 60], [20, 30], [20, 60]]) {
-          const p = new Float64Array(N); const warm = w - 1 + t2;
-          for (let t = warm; t < N; t++) { const m1 = mean(tr, t - t1 + 1, t + 1), m2 = mean(tr, t - t2 + 1, t + 1); p[t] = m1 > m2 ? 1 : (o.short ? -1 : 0); }
-          out.push({ ad: `pencere ${wd} gün, λ ${ln}, ortalama ${t1}/${t2}`, p, warm });
+          const p = new Float64Array(N), mg = new Float64Array(N); const warm = w - 1 + t2;
+          for (let t = warm; t < N; t++) { const m1 = mean(tr, t - t1 + 1, t + 1), m2 = mean(tr, t - t2 + 1, t + 1); p[t] = m1 > m2 ? 1 : (o.short ? -1 : 0); mg[t] = Math.abs(m1 - m2) / c[t]; }
+          out.push({ ad: `pencere ${wd} gün, λ ${ln}, ortalama ${t1}/${t2}`, p, warm, mg, mk: 'hiz' });
         } } }
     return out;
   }
@@ -76,11 +76,12 @@ const LAB = (() => {
         sig[t] = rstd(r, t, Math.min(train, t));
       }
       ks.forEach((k, j) => { for (const cz of [0.25, 0.5, 1]) {
-        const p = new Float64Array(N); let cur = 0;
+        const p = new Float64Array(N), mg = new Float64Array(N).fill(NaN); let cur = 0;
         for (let t = 0; t < N; t++) { const y = pred[j][t]; if (isFinite(y)) { const z1 = cz * sig[t] * Math.sqrt(T);
           if (cur === 1 && y <= 0) cur = 0; if (cur === -1 && y >= 0) cur = 0;
-          if (cur === 0) cur = y > z1 ? 1 : (y < -z1 && o.short ? -1 : 0); } p[t] = cur; }
-        out.push({ ad: `ufuk ${T} gün, eğitim ${trd} gün, k ${k === 'kök' ? '√T*' : k}, eşik ${cz}σ`, p, warm: first + 120 });
+          if (cur === 0) cur = y > z1 ? 1 : (y < -z1 && o.short ? -1 : 0);
+          mg[t] = cur === 1 ? y : cur === -1 ? -y : Math.max(0, z1 - (o.short ? Math.abs(y) : y)); } p[t] = cur; }
+        out.push({ ad: `ufuk ${T} gün, eğitim ${trd} gün, k ${k === 'kök' ? '√T*' : k}, eşik ${cz}σ`, p, warm: first + 120, mg, mk: 'hiz' });
       } });
     }
     return out;
@@ -101,7 +102,7 @@ const LAB = (() => {
   function donchian(D, o) {
     const { c, h, l } = D, N = c.length, out = [];
     for (const n of [20, 55, 100]) for (const m of [Math.round(n / 2), n]) {
-      const p = new Float64Array(N); let cur = 0;
+      const p = new Float64Array(N), mg = new Float64Array(N).fill(NaN); let cur = 0;
       for (let t = n; t < N; t++) {
         let hh = -Infinity, ll = Infinity, xh = -Infinity, xl = Infinity;
         for (let k = t - n; k < t; k++) { hh = Math.max(hh, h[k]); ll = Math.min(ll, l[k]); }
@@ -109,8 +110,13 @@ const LAB = (() => {
         if (cur === 1 && c[t] < xl) cur = 0; if (cur === -1 && c[t] > xh) cur = 0;
         if (c[t] > hh) cur = 1; else if (c[t] < ll) cur = o.short ? -1 : 0;
         p[t] = cur;
+        // ertesi gün için seviyeler (bugünkü mum dahil): dönmek için fiyatın gitmesi gereken mesafe
+        let nh = -Infinity, nl = Infinity, nxh = -Infinity, nxl = Infinity;
+        for (let k = t - n + 1; k <= t; k++) { nh = Math.max(nh, h[k]); nl = Math.min(nl, l[k]); }
+        for (let k = t - m + 1; k <= t; k++) { nxh = Math.max(nxh, h[k]); nxl = Math.min(nxl, l[k]); }
+        mg[t] = cur === 1 ? Math.max(0, c[t] - nxl) / c[t] : cur === -1 ? Math.max(0, nxh - c[t]) / c[t] : Math.max(0, Math.min(nh - c[t], o.short ? c[t] - nl : Infinity)) / c[t];
       }
-      out.push({ ad: `giriş ${n} gün kırılımı, çıkış ${m} gün`, p, warm: n });
+      out.push({ ad: `giriş ${n} gün kırılımı, çıkış ${m} gün`, p, warm: n, mg, mk: 'sigma' });
     }
     return out;
   }
@@ -141,7 +147,14 @@ const LAB = (() => {
     if (T.islem < 10 && key !== 'vol') izle.push(['İşlem sayısı', `Testte yalnız ${T.islem} işlem; sonuç birkaç işleme bağlı.`]);
     if (T.sharpe < 0.5) izle.push(['Kenar zayıf', `Test Sharpe ${nf(T.sharpe)}; 0,5'in altı şanstan zor ayrılır.`]);
     const karar = red.length ? 'KILL' : izle.length ? 'İZLE' : 'KEEP'; red.push(...izle);
-    return { key, ...STRAT[key], n: res.length, best, bhTr, bhTe, beat, pos, rc, red, karar, split,
+    // dönmek üzere mi? tahmini gün: 'hiz' = mesafe / günlük kapanma hızı; 'sigma' = (mesafe / günlük oynaklık)²
+    let yk = null; const n1 = N - 1, M = best.mg;
+    if (M && isFinite(M[n1])) {
+      if (best.mk === 'hiz') { const a = M[n1], b = M[n1 - 1]; if (a === 0) yk = 0; else if (isFinite(b) && a < b) yk = a / (b - a); }
+      else { const sd = rstd(r, n1, 20); if (sd > 0) yk = (M[n1] / sd) ** 2; }
+      if (yk != null) yk = yk > 30 ? null : Math.round(yk * 10) / 10;
+    }
+    return { key, ...STRAT[key], n: res.length, yk, best, bhTr, bhTe, beat, pos, rc, red, karar, split,
       eq: curve(best.p, r, split, N - 1, fee), eqbh: curve(bh, r, split, N - 1, 0) };
   }
   const pc = x => (x >= 0 ? '+' : '−') + (Math.abs(x) * 100 >= 100 ? Math.round(Math.abs(x) * 100) : (Math.abs(x) * 100).toFixed(1).replace('.', ',')) + '%';

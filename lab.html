@@ -165,6 +165,7 @@ details.rh dl{margin:0 0 10px} details.rh dt{font-weight:700;color:var(--ink);ma
     <div class="fg"><small>Tür</small><div class="tools" data-f="tur"></div></div>
     <div class="fg"><small>Strateji</small><div class="tools" data-f="s"></div></div>
     <div class="fg"><small>Bugün ne diyor?</small><div class="tools" data-f="bg"></div></div>
+    <div class="fg"><small>Sinyal ne zaman değişti?</small><div class="tools" data-f="dg"></div></div>
     <div class="clr" id="tr-clr" hidden><span id="tr-clr-t"></span><button id="tr-clr-b">✕ Hepsini temizle</button></div>
     <div class="tl" id="tr-list"></div>
     <p class="note">Her gece makrodaki tüm varlıklar, SAR Radar'daki coinler ve BIST hisseleri 4 stratejiyle otomatik test edilir. Bir satıra dokununca o varlığın ayrıntılı testi aşağıda açılır. Dikkat: binlerce deneme yapınca bazıları şans eseri geçer; KEEP olanı da para koymadan önce birkaç hafta kağıt üzerinde izle.</p>
@@ -609,9 +610,9 @@ const LAB = (() => {
       for (const [ln, lam] of [['14400', 14400], ['100·n²', 100 * ppy * ppy]]) {
         const tr = hpTrend(c, w, lam);
         for (const [t1, t2] of [[5, 20], [5, 30], [5, 60], [10, 20], [10, 30], [10, 60], [20, 30], [20, 60]]) {
-          const p = new Float64Array(N); const warm = w - 1 + t2;
-          for (let t = warm; t < N; t++) { const m1 = mean(tr, t - t1 + 1, t + 1), m2 = mean(tr, t - t2 + 1, t + 1); p[t] = m1 > m2 ? 1 : (o.short ? -1 : 0); }
-          out.push({ ad: `pencere ${wd} gün, λ ${ln}, ortalama ${t1}/${t2}`, p, warm });
+          const p = new Float64Array(N), mg = new Float64Array(N); const warm = w - 1 + t2;
+          for (let t = warm; t < N; t++) { const m1 = mean(tr, t - t1 + 1, t + 1), m2 = mean(tr, t - t2 + 1, t + 1); p[t] = m1 > m2 ? 1 : (o.short ? -1 : 0); mg[t] = Math.abs(m1 - m2) / c[t]; }
+          out.push({ ad: `pencere ${wd} gün, λ ${ln}, ortalama ${t1}/${t2}`, p, warm, mg, mk: 'hiz' });
         } } }
     return out;
   }
@@ -637,11 +638,12 @@ const LAB = (() => {
         sig[t] = rstd(r, t, Math.min(train, t));
       }
       ks.forEach((k, j) => { for (const cz of [0.25, 0.5, 1]) {
-        const p = new Float64Array(N); let cur = 0;
+        const p = new Float64Array(N), mg = new Float64Array(N).fill(NaN); let cur = 0;
         for (let t = 0; t < N; t++) { const y = pred[j][t]; if (isFinite(y)) { const z1 = cz * sig[t] * Math.sqrt(T);
           if (cur === 1 && y <= 0) cur = 0; if (cur === -1 && y >= 0) cur = 0;
-          if (cur === 0) cur = y > z1 ? 1 : (y < -z1 && o.short ? -1 : 0); } p[t] = cur; }
-        out.push({ ad: `ufuk ${T} gün, eğitim ${trd} gün, k ${k === 'kök' ? '√T*' : k}, eşik ${cz}σ`, p, warm: first + 120 });
+          if (cur === 0) cur = y > z1 ? 1 : (y < -z1 && o.short ? -1 : 0);
+          mg[t] = cur === 1 ? y : cur === -1 ? -y : Math.max(0, z1 - (o.short ? Math.abs(y) : y)); } p[t] = cur; }
+        out.push({ ad: `ufuk ${T} gün, eğitim ${trd} gün, k ${k === 'kök' ? '√T*' : k}, eşik ${cz}σ`, p, warm: first + 120, mg, mk: 'hiz' });
       } });
     }
     return out;
@@ -662,7 +664,7 @@ const LAB = (() => {
   function donchian(D, o) {
     const { c, h, l } = D, N = c.length, out = [];
     for (const n of [20, 55, 100]) for (const m of [Math.round(n / 2), n]) {
-      const p = new Float64Array(N); let cur = 0;
+      const p = new Float64Array(N), mg = new Float64Array(N).fill(NaN); let cur = 0;
       for (let t = n; t < N; t++) {
         let hh = -Infinity, ll = Infinity, xh = -Infinity, xl = Infinity;
         for (let k = t - n; k < t; k++) { hh = Math.max(hh, h[k]); ll = Math.min(ll, l[k]); }
@@ -670,8 +672,13 @@ const LAB = (() => {
         if (cur === 1 && c[t] < xl) cur = 0; if (cur === -1 && c[t] > xh) cur = 0;
         if (c[t] > hh) cur = 1; else if (c[t] < ll) cur = o.short ? -1 : 0;
         p[t] = cur;
+        // ertesi gün için seviyeler (bugünkü mum dahil): dönmek için fiyatın gitmesi gereken mesafe
+        let nh = -Infinity, nl = Infinity, nxh = -Infinity, nxl = Infinity;
+        for (let k = t - n + 1; k <= t; k++) { nh = Math.max(nh, h[k]); nl = Math.min(nl, l[k]); }
+        for (let k = t - m + 1; k <= t; k++) { nxh = Math.max(nxh, h[k]); nxl = Math.min(nxl, l[k]); }
+        mg[t] = cur === 1 ? Math.max(0, c[t] - nxl) / c[t] : cur === -1 ? Math.max(0, nxh - c[t]) / c[t] : Math.max(0, Math.min(nh - c[t], o.short ? c[t] - nl : Infinity)) / c[t];
       }
-      out.push({ ad: `giriş ${n} gün kırılımı, çıkış ${m} gün`, p, warm: n });
+      out.push({ ad: `giriş ${n} gün kırılımı, çıkış ${m} gün`, p, warm: n, mg, mk: 'sigma' });
     }
     return out;
   }
@@ -702,7 +709,14 @@ const LAB = (() => {
     if (T.islem < 10 && key !== 'vol') izle.push(['İşlem sayısı', `Testte yalnız ${T.islem} işlem; sonuç birkaç işleme bağlı.`]);
     if (T.sharpe < 0.5) izle.push(['Kenar zayıf', `Test Sharpe ${nf(T.sharpe)}; 0,5'in altı şanstan zor ayrılır.`]);
     const karar = red.length ? 'KILL' : izle.length ? 'İZLE' : 'KEEP'; red.push(...izle);
-    return { key, ...STRAT[key], n: res.length, best, bhTr, bhTe, beat, pos, rc, red, karar, split,
+    // dönmek üzere mi? tahmini gün: 'hiz' = mesafe / günlük kapanma hızı; 'sigma' = (mesafe / günlük oynaklık)²
+    let yk = null; const n1 = N - 1, M = best.mg;
+    if (M && isFinite(M[n1])) {
+      if (best.mk === 'hiz') { const a = M[n1], b = M[n1 - 1]; if (a === 0) yk = 0; else if (isFinite(b) && a < b) yk = a / (b - a); }
+      else { const sd = rstd(r, n1, 20); if (sd > 0) yk = (M[n1] / sd) ** 2; }
+      if (yk != null) yk = yk > 30 ? null : Math.round(yk * 10) / 10;
+    }
+    return { key, ...STRAT[key], n: res.length, yk, best, bhTr, bhTe, beat, pos, rc, red, karar, split,
       eq: curve(best.p, r, split, N - 1, fee), eqbh: curve(bh, r, split, N - 1, 0) };
   }
   const pc = x => (x >= 0 ? '+' : '−') + (Math.abs(x) * 100 >= 100 ? Math.round(Math.abs(x) * 100) : (Math.abs(x) * 100).toFixed(1).replace('.', ',')) + '%';
@@ -775,8 +789,11 @@ function bugun(R, D) {
   const p = R.best.p, n = D.c.length - 1, x = p[n]; let k = n; while (k > 0 && Math.abs(p[k - 1] - x) < 1e-9) k--;
   const ne = R.key === 'vol' ? (x > 0.01 ? `Paranın %${Math.round(x * 100)}'i içeride` : 'Nakitte') : x > 0 ? 'AL' : x < 0 ? 'SAT (short)' : 'Nakitte bekle', cl = x > 0.01 ? 'al' : x < 0 ? 'sat' : 'bos';
   const not = R.karar === 'KILL' ? ' Bu strateji testi geçemedi; bu sinyale güvenme, sadece bilgi.' : R.karar === 'İZLE' ? ' Kanıt zayıf: para koymadan kağıt üzerinde takip et.' : ' Testi geçti: önce birkaç hafta kağıt üzerinde takip et.';
-  return `<div class="bug"><span class="y ${cl}">${ne}</span><span><b>Bugün ne diyor?</b> Son kapanışa (${new Date(D.t[n]).toLocaleDateString('tr-TR')}) göre, ${new Date(D.t[k]).toLocaleDateString('tr-TR')} tarihinden beri bu pozisyonda.${not}</span></div>`;
+  const yk = R.key !== 'vol' && R.yk != null && R.yk <= 5 && k < n ? ` <b>Dönmek üzere:</b> ${R.yk < 1 ? 'yarın' : `yaklaşık ${Math.round(R.yk)} gün içinde`} sinyal değişebilir (tahmin).` : '';
+  return `<div class="bug"><span class="y ${cl}">${ne}</span><span><b>Bugün ne diyor?</b> Son kapanışa (${new Date(D.t[n]).toLocaleDateString('tr-TR')}) göre, ${new Date(D.t[k]).toLocaleDateString('tr-TR')} tarihinden beri bu pozisyonda (${n - k} işlem günü).${yk}${not}</span></div>`;
 }
+const KURAL = { hp: a => 'Fiyatın trend çizgisinin kısa ortalaması uzun ortalamasının üstüne çıkınca AL, altına inince sat (' + a + ').', knn: () => 'Bugüne benzeyen geçmiş günlerin ardından fiyat ortalamada eşikten fazla yükseldiyse AL; beklenti sıfırın altına düşünce sat.',
+  vol: () => 'Fiyat ne kadar sert dalgalanıyorsa o kadar az para koy; sakinleşince payı artır. Kutudaki yüzde, ayırdığın paranın ne kadarının içeride olacağını söyler.', don: a => 'Fiyat son günlerin en yükseğini kırınca AL; çıkış penceresindeki en düşüğün altına inince sat (' + a + ').' };
 function card(R, D) {
   const T = R.best.te, B = R.bhTe, cl = x => x >= 0 ? 'pos' : 'neg', vd = { KILL: 'kill', 'İZLE': 'wait', KEEP: 'keep' }[R.karar];
   return `<div class="rs"><div class="hd"><div><h3>${esc(R.ad)}</h3><div class="sub">${esc(R.ne)}</div></div><span class="vd ${vd}">${R.karar}</span></div>
@@ -785,15 +802,16 @@ function card(R, D) {
   <div class="kv"><div><small>Test getirisi</small><b class="${cl(T.getiri)}">${LAB.pc(T.getiri)}</b></div><div><small>Test Sharpe</small><b>${LAB.nf(T.sharpe)}</b></div><div><small>Elde tutmak</small><b class="${cl(B.getiri)}">${LAB.pc(B.getiri)}</b></div>
   <div><small>En büyük düşüş</small><b class="neg">${LAB.pc(T.maxdd)}</b></div><div><small>İşlem</small><b>${T.islem}</b></div><div><small>Piyasada</small><b>%${Math.round(T.piyasada * 100)}</b></div></div>
   ${svg(R.eq, R.eqbh)}<div class="lg"><span><i></i>Strateji</span><span><i class="b"></i>Elde tutmak</span><span>Elde tutma Sharpe ${LAB.nf(B.sharpe)}, düşüş ${LAB.pc(B.maxdd)}</span></div>
-  <ul class="rd"><li><b>Seçilen ayar:</b> ${esc(R.best.ad)} (eğitim Sharpe ${LAB.nf(R.best.tr.sharpe)})</li><li><b>Plato:</b> ${R.n} ayarın %${Math.round(R.pos * 100)}'ı testte artıda, %${Math.round(R.beat * 100)}'ı elde tutmayı geçiyor${isFinite(R.rc) ? `; eğitim–test sıra uyumu ${LAB.nf(R.rc)}` : ''}.</li>
+  <ul class="rd"><li><b>Kural:</b> ${esc(KURAL[R.key](R.best.ad))}</li><li><b>Seçilen ayar:</b> ${esc(R.best.ad)} (eğitim Sharpe ${LAB.nf(R.best.tr.sharpe)})</li><li><b>Plato:</b> ${R.n} ayarın %${Math.round(R.pos * 100)}'ı testte artıda, %${Math.round(R.beat * 100)}'ı elde tutmayı geçiyor${isFinite(R.rc) ? `; eğitim–test sıra uyumu ${LAB.nf(R.rc)}` : ''}.</li>
   ${R.red.length ? R.red.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('') : '<li><b>Risk yöneticisi:</b> Dört kapıdan da geçti. Sıradaki adım: birkaç hafta kağıt hesapta izlemek.</li>'}</ul></div>`;
 }
 
 // ---- Tarama sonuçları ----
 const TF = { kr: [['', 'Hepsi'], ['KEEP', 'KEEP'], ['İZLE', 'İZLE'], ['KILL', 'KILL']], tur: [['', 'Hepsi'], ['makro', 'Makro'], ['coin', 'Coin'], ['bist', 'BIST']],
-  s: [['', 'Hepsi'], ...Object.entries(LAB.STRAT).map(([k, v]) => [k, v.ad.replace(' (en yakın komşu)', '')])], bg: [['', 'Hepsi'], ['al', 'AL diyenler'], ['bos', 'Nakitte'], ['sat', 'SAT diyenler']] };
-const TDEF = { kr: ['KEEP', 'İZLE'], tur: [], s: [], bg: [] };
-const tf = LS.get('tf', JSON.parse(JSON.stringify(TDEF)));
+  s: [['', 'Hepsi'], ...Object.entries(LAB.STRAT).map(([k, v]) => [k, v.ad.replace(' (en yakın komşu)', '')])], bg: [['', 'Hepsi'], ['al', 'AL diyenler'], ['bos', 'Nakitte'], ['sat', 'SAT diyenler']],
+  dg: [['', 'Hepsi'], ['d1', 'Bugün döndü'], ['d5', 'Son 5 işlem günü'], ['d20', 'Son 20 işlem günü'], ['yk', 'Dönmek üzere']] };
+const TDEF = { kr: ['KEEP', 'İZLE'], tur: [], s: [], bg: [], dg: [] };
+const tf = Object.assign(JSON.parse(JSON.stringify(TDEF)), LS.get('tf', {}));
 let TR = [], trN = 40;
 function trChips() {
   document.querySelectorAll('#tara [data-f]').forEach(el => { const f = el.dataset.f, v = tf[f];
@@ -807,14 +825,22 @@ q('#tr-clr-b').addEventListener('click', () => { for (const f in TDEF) tf[f] = [
 const yon = (k, x) => k === 'vol' ? (x > 0.01 ? 'al' : 'bos') : x > 0 ? 'al' : x < 0 ? 'sat' : 'bos';
 const yad = (k, x) => k === 'vol' ? (x > 0.01 ? `%${Math.round(x * 100)} içeride` : 'Nakitte') : x > 0 ? 'AL' : x < 0 ? 'SAT' : 'Nakitte';
 const KO = { KEEP: 0, 'İZLE': 1, KILL: 2 };
+const gun = (r, v) => v.xg != null ? v.xg : Math.round((r.t1 - v.xt) / 864e5);
+const dgOk = (r, v) => tf.dg.some(d => d === 'yk' ? v.yk != null && v.yk <= 3 && gun(r, v) > 0 : gun(r, v) <= { d1: 0, d5: 4, d20: 19 }[d]);
+const YA = { al: "AL'a", sat: "SAT'a", bos: 'nakite' };
+function degisim(r, k, v) { const g = gun(r, v), y = yon(k, v.x);
+  const a = k === 'vol' ? '' : g === 0 ? `Bugün ${YA[y]} döndü` : `${g} işlem günü önce ${YA[y]} döndü`;
+  const b = v.yk != null && v.yk <= 5 && k !== 'vol' ? (v.yk < 1 ? 'yarın dönebilir' : `~${Math.round(v.yk)} gün içinde dönebilir`) : '';
+  return [a, b].filter(Boolean).join(' · '); }
 function trList() {
   const L = []; for (const r of TR) for (const [k, v] of Object.entries(r.s)) {
-    if (tf.kr.length && !tf.kr.includes(v.kr)) continue; if (tf.tur.length && !tf.tur.includes(r.tur)) continue; if (tf.s.length && !tf.s.includes(k)) continue; if (tf.bg.length && !tf.bg.includes(yon(k, v.x))) continue;
+    if (tf.kr.length && !tf.kr.includes(v.kr)) continue; if (tf.tur.length && !tf.tur.includes(r.tur)) continue; if (tf.s.length && !tf.s.includes(k)) continue; if (tf.bg.length && !tf.bg.includes(yon(k, v.x))) continue; if (tf.dg.length && (k === 'vol' || !dgOk(r, v))) continue;
     L.push([r, k, v]); }
-  L.sort((a, b) => KO[a[2].kr] - KO[b[2].kr] || b[2].sh - a[2].sh);
+  if (tf.dg.includes('yk') && tf.dg.length === 1) L.sort((a, b) => a[2].yk - b[2].yk); else if (tf.dg.length) L.sort((a, b) => gun(a[0], a[2]) - gun(b[0], b[2]) || KO[a[2].kr] - KO[b[2].kr] || b[2].sh - a[2].sh);
+  else L.sort((a, b) => KO[a[2].kr] - KO[b[2].kr] || b[2].sh - a[2].sh);
   const vd = { KILL: 'kill', 'İZLE': 'wait', KEEP: 'keep' }, d = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
   q('#tr-list').innerHTML = (L.length ? `<p class="note" style="margin:0 0 4px">${L.length} sonuç</p>` : '<p class="note">Bu filtrelere uyan sonuç yok. Karar filtresini genişletmeyi dene.</p>') +
-    L.slice(0, trN).map(([r, k, v]) => `<button class="tr" data-k="${esc(r.k)}" data-tur="${r.tur}" data-s="${k}"><span><b>${esc(r.ad)}</b> · ${esc(LAB.STRAT[k].ad.replace(' (en yakın komşu)', ''))}<br><span class="m">Testte ${LAB.pc(v.g)} (elde tutmak ${LAB.pc(v.bg)}) · Sharpe ${LAB.nf(v.sh)} · düşüş ${LAB.pc(v.dd)}</span></span>
+    L.slice(0, trN).map(([r, k, v]) => `<button class="tr" data-k="${esc(r.k)}" data-tur="${r.tur}" data-s="${k}"><span><b>${esc(r.ad)}</b> · ${esc(LAB.STRAT[k].ad.replace(' (en yakın komşu)', ''))}<br><span class="m">Testte ${LAB.pc(v.g)} (elde tutmak ${LAB.pc(v.bg)}) · Sharpe ${LAB.nf(v.sh)} · düşüş ${LAB.pc(v.dd)}${degisim(r, k, v) ? `<br><b style="font-size:12.5px;color:var(--accent)">${degisim(r, k, v)}</b>` : ''}</span></span>
     <span class="r"><span class="vd ${vd[v.kr]}">${v.kr}</span><span class="y ${yon(k, v.x)}" title="${d(v.xt)} tarihinden beri">${yad(k, v.x)}</span></span></button>`).join('') +
     (L.length > trN ? `<button class="more" id="tr-more">${Math.min(40, L.length - trN)} tane daha göster</button>` : '');
   const m = q('#tr-more'); if (m) m.addEventListener('click', () => { trN += 40; trList(); });
