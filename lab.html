@@ -124,6 +124,11 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1
 .eqc{width:100%;height:90px;display:block;margin-top:8px}
 .eqc .s{fill:none;stroke:var(--good);stroke-width:2} .eqc .s.n{stroke:var(--bad)} .eqc .bh{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:4 3} .eqc .z{stroke:var(--line);stroke-width:1}
 .lg{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px} .lg span{white-space:nowrap} .lg i{display:inline-block;width:14px;height:2px;vertical-align:3px;margin-right:4px;background:var(--good)} .lg i.b{background:var(--mute)}
+.ksa{background:var(--line2);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.55;color:var(--ink)}
+.ksa p{margin:0 0 6px} .ksa p:last-child{margin:0}
+details.rh{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:13.8px;color:var(--ink2);line-height:1.55}
+details.rh summary{cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0;list-style-position:inside}
+details.rh dl{margin:0 0 10px} details.rh dt{font-weight:700;color:var(--ink);margin-top:10px} details.rh dd{margin:2px 0 0}
 .sec-t{font-size:15px;font-weight:700;margin:22px 0 0;color:var(--ink)}
 
 @media (max-width:420px){.kv{grid-template-columns:1fr 1fr}.chart .row{grid-template-columns:96px 1fr 46px}}
@@ -148,6 +153,17 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1
     <div class="tools" role="group" aria-label="Stratejiler" id="sts"></div>
     <div class="fr"><label><input type="checkbox" id="sh"> Açığa satışa (short) izin ver</label><label>Ücret % <input type="number" id="fee" step="0.01" min="0" value="0.06"></label></div>
     <button class="go" id="go">Testi çalıştır</button>
+    <details class="rh"><summary>Sonuçları nasıl okurum?</summary><dl>
+      <dt>Mantık</dt><dd>Geçmişi ikiye bölüyoruz. İlk %60'ta strateji kendine en iyi ayarı seçiyor (ders çalışma). Son %40'ı hiç görmeden o ayarla oynuyor (sınav). Sadece sınav sonucuna bakarız; ders çalışırken herkes başarılıdır.</dd>
+      <dt>Karar etiketi</dt><dd><b>KEEP:</b> Sınavı geçti; yine de gerçek paraya geçmeden birkaç hafta kağıt üzerinde izle. <b>İZLE:</b> Fena değil ama kanıt zayıf (az işlem ya da düşük Sharpe). <b>KILL:</b> Kullanma; altında nedenini yazıyor.</dd>
+      <dt>Test getirisi</dt><dd>Sınav döneminde stratejinin kazancı, ücretler düşülmüş. +%50 = 1.000 ₺ → 1.500 ₺.</dd>
+      <dt>Elde tutmak</dt><dd>Hiçbir şey yapmadan aynı dönemde alıp bekleseydin ne olurdu. Strateji bunu geçemiyorsa uğraşmaya değmez.</dd>
+      <dt>Sharpe</dt><dd>Aldığın risk başına kazanç; sadece "ne kadar kazandı" değil, "ne kadar sarsarak kazandı". 0'ın altı zarar, 0–0,5 şanstan ayırt edilemez, 0,5–1 fena değil, 1'in üstü iyi.</dd>
+      <dt>En büyük düşüş</dt><dd>Sınav döneminde paranın zirveden en kötü anda ne kadar eridiği. −%40 = 1.000 ₺ bir ara 600 ₺'ye inmiş. Bunu gerçekte dayanabileceğin kayıpla karşılaştır.</dd>
+      <dt>İşlem ve piyasada</dt><dd>Kaç kez pozisyon değiştirdi ve zamanın ne kadarında pozisyondaydı. 10'dan az işlem varsa sonuç birkaç şanslı işleme bağlı olabilir.</dd>
+      <dt>Çizgi</dt><dd>Yeşil/kırmızı çizgi stratejinin parası, gri kesikli çizgi elde tutmak. Yeşil gri'nin üstündeyse strateji kazanmış.</dd>
+      <dt>Plato</dt><dd>Seçilen ayarın komşuları da işe yarıyor mu? Ayarların çoğu testte tutuyorsa gerçek bir kenar var demektir; sadece biri tutuyorsa piyango bileti gibidir.</dd>
+    </dl></details>
     <div class="msg" id="msg" aria-live="polite"></div>
     <div id="out"></div>
     <p class="note">Aynı kurallar: geçmişin ilk %60'ında her stratejinin ayar ızgarası denenir, en iyi ayar son %40'ta sınanır. Karar t kapanışında, getiri ertesi gün; her pozisyon değişiminde ücret düşülür. kNN eşikleri varlığın kendi oynaklığına göre ölçeklenir.</p>
@@ -720,9 +736,20 @@ function svg(eq, bh) {
   const z = H - 4 - (0 - lo) / (hi - lo || 1) * (H - 8);
   return `<svg class="eqc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${z > 0 && z < H ? `<line class="z" x1="0" x2="${W}" y1="${z}" y2="${z}"/>` : ''}<polyline class="bh" points="${pt(bh)}"/><polyline class="s${eq[n] < 1 ? ' n' : ''}" points="${pt(eq)}"/></svg>`;
 }
+const tl = x => Math.round(1000 * (1 + x)).toLocaleString('tr-TR') + ' ₺';
+function kisaca(R, D) {
+  const T = R.best.te, B = R.bhTe, n = D.c.length, d1 = dt(D.t[R.split]), d2 = dt(D.t[n - 1]);
+  const kv = T.getiri > B.getiri ? 'Strateji elde tutmaktan <b>daha iyi</b>.' : 'Strateji elde tutmanın <b>gerisinde</b> kaldı.';
+  const dd = T.maxdd > B.maxdd + 0.05 ? ` Ama daha az sarstı: en kötü anda zirveden %${Math.round(-T.maxdd * 100)} aşağıdaydı, elde tutmada %${Math.round(-B.maxdd * 100)}.` : ` En kötü anda para zirvesinden %${Math.round(-T.maxdd * 100)} aşağıdaydı (elde tutmada %${Math.round(-B.maxdd * 100)}).`;
+  const SADE = { 'Test dönemi': 'Sınav döneminde hiç dokunmadan beklemek daha iyi sonuç verdi.', 'Ücret': 'İşlem ücretleri kazancın tamamını yiyor.', 'Plato': 'Sadece şanslı bir ayar tutmuş; ayar biraz değişince bozuluyor.', 'Veri': 'Ayar seçecek kadar uzun geçmiş yok.', 'İşlem sayısı': 'Çok az işlem yaptı; sonuç tesadüf olabilir.', 'Kenar zayıf': 'Kazancı şanstan ayırt edilemeyecek kadar küçük.' };
+  const ana = R.red[0] ? (SADE[R.red[0][0]] || R.red[0][1]) : '';
+  const son = R.karar === 'KILL' ? `<b>Sonuç: kullanma.</b> Ana sebep: ${esc(ana)}` : R.karar === 'İZLE' ? `<b>Sonuç: umut var ama kanıt zayıf.</b> ${esc(ana)} Para koymadan kağıt üzerinde izle.` : '<b>Sonuç: sınavı geçti.</b> Gerçek paraya geçmeden birkaç hafta kağıt üzerinde izle; geçmişteki başarı geleceği garanti etmez.';
+  return `<div class="ksa"><p>${d1} – ${d2} arasında bu stratejiye <b>1.000 ₺</b> verseydin <b>${tl(T.getiri)}</b> olurdu. Hiç dokunmadan elde tutsaydın <b>${tl(B.getiri)}</b> olurdu. ${kv}${dd}</p><p>${son}</p></div>`;
+}
 function card(R, D) {
   const T = R.best.te, B = R.bhTe, cl = x => x >= 0 ? 'pos' : 'neg', vd = { KILL: 'kill', 'İZLE': 'wait', KEEP: 'keep' }[R.karar];
   return `<div class="rs"><div class="hd"><div><h3>${esc(R.ad)}</h3><div class="sub">${esc(R.ne)}</div></div><span class="vd ${vd}">${R.karar}</span></div>
+  ${kisaca(R, D)}
   <div class="kv"><div><small>Test getirisi</small><b class="${cl(T.getiri)}">${LAB.pc(T.getiri)}</b></div><div><small>Test Sharpe</small><b>${LAB.nf(T.sharpe)}</b></div><div><small>Elde tutmak</small><b class="${cl(B.getiri)}">${LAB.pc(B.getiri)}</b></div>
   <div><small>En büyük düşüş</small><b class="neg">${LAB.pc(T.maxdd)}</b></div><div><small>İşlem</small><b>${T.islem}</b></div><div><small>Piyasada</small><b>%${Math.round(T.piyasada * 100)}</b></div></div>
   ${svg(R.eq, R.eqbh)}<div class="lg"><span><i></i>Strateji</span><span><i class="b"></i>Elde tutmak</span><span>Elde tutma Sharpe ${LAB.nf(B.sharpe)}, düşüş ${LAB.pc(B.maxdd)}</span></div>
