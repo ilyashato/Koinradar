@@ -1,0 +1,24 @@
+name: hp-bt
+on:
+  push:
+    branches: [backtest-hp]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: arastirma/hp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q ccxt pandas numpy scipy statsmodels matplotlib
+      - run: python backtest.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonuc
+          path: |
+            arastirma/hp/sonuc.json
+            arastirma/hp/hp_bt.png
