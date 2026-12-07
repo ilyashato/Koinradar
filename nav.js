@@ -1,4 +1,4 @@
-// Telefonda alt menü: Kokpit · Kripto · Borsa · Makro · SAR · Lab (üstteki menünün kopyası; masaüstünde görünmez)
+// Telefonda alt menü: Kokpit · Kripto · Borsa · Makro · SAR · Lab · Quant (üstteki menünün kopyası; masaüstünde görünmez)
 (() => {
   const top = document.querySelector('.mkt'); if (!top || document.querySelector('.bnav')) return;
   const I = {
@@ -7,6 +7,7 @@
     makro: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
     kokpit: '<rect x="3" y="3" width="7.5" height="9" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.6"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.6"/><rect x="3" y="15" width="7.5" height="6" rx="1.6"/>',
     lab: '<path d="M9 3h6M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/>',
+    quant: '<path d="M4 20h16"/><path d="M6 16c2-6 4-6 6-2s4 2 6-8"/><circle cx="18" cy="6" r="1.2" fill="currentColor"/>',
     sar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18.4 5.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'
   };
   const nav = document.createElement('nav'); nav.className = 'bnav'; nav.setAttribute('aria-label', 'Piyasa');

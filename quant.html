@@ -1,0 +1,262 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quant Yolu · hatofinancial</title>
+<meta name="description" content="Quant olmanın yol haritası makalesinin Türkçe özeti: koltuklar, temel bilgiler, mühendislik standardı ve edge kaynakları; sitenin Lab verisiyle.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Unbounded:wght@300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f1f3f7; --panel:#ffffff; --ink:#141c2f; --ink2:#4a556c; --mute:#7d879b; --line:#dde2ea; --line2:#eceff4;
+  --accent:#2c56c9; --accent-soft:#e4ebfb; --good:#16845a; --good-soft:#dff2e8; --bad:#c43c2c; --bad-soft:#f9e3df; --warn:#a56a07; --warn-soft:#f7ecd5;
+  --f-body:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1320; --panel:#161e30; --ink:#e8edf7; --ink2:#aeb8cb; --mute:#7f8aa0; --line:#283349; --line2:#1f293d;
+  --accent:#88a6ff; --accent-soft:#1f2b4d; --good:#41c78d; --good-soft:#15342a; --bad:#f2786a; --bad-soft:#3b1e1b; --warn:#e4ab43; --warn-soft:#3a2d13; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hf{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;margin:2px 0 14px}
+.hfm{flex:none;filter:drop-shadow(0 4px 10px rgba(47,107,255,.28))}
+.hft{display:flex;flex-direction:column;line-height:1.05}
+.hfw{font-size:26px;letter-spacing:-.04em;color:var(--accent);font-weight:400} .hfw b{font-weight:800;color:var(--ink)}
+.hfs{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px;font-weight:600}
+.mkt{display:flex;gap:4px;background:var(--line2);padding:3px;border-radius:12px;margin:10px 0 2px;width:max-content;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mkt::-webkit-scrollbar{display:none}
+.mkt a{padding:6px 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink2);text-decoration:none;white-space:nowrap;flex:none}
+.mkt a.lo{margin-left:6px;font-weight:600;font-size:13px}
+.mkt a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1}
+.top{margin:14px 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.status{font-size:13px;color:var(--ink2);margin-top:3px}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:5px;vertical-align:1px}
+.status .dot.on{background:var(--good)}
+.iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:19px;font-weight:700}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+.int{color:var(--ink2);margin:4px 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
+.card h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;line-height:1.2}
+.card h3{font-size:15px;font-weight:800;margin:18px 0 6px}
+.card p{margin:8px 0}
+.ls{padding-left:18px;margin:8px 0} .ls li{margin:7px 0}
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line2);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-top:1px solid var(--line2)}
+tr:first-child th{border-top:0;background:var(--line2);font-size:12px;color:var(--mute);font-weight:700}
+td small{color:var(--mute)}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700;margin-right:3px;white-space:nowrap}
+.chip.ok{background:var(--good-soft);color:var(--good)} .chip.mid{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.ben{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:12px 0 0;font-size:14px}
+.calc{background:var(--line2);border-radius:10px;padding:12px;margin:10px 0}
+.calc label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}
+.calc input{width:120px;font:inherit;font-family:var(--f-num);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-align:right}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kv div{background:var(--panel);border-radius:9px;padding:8px 10px} .kv small{display:block;font-size:11.5px;color:var(--mute);font-weight:600} .kv b{font-size:20px}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
+.fc{background:var(--line2);border-radius:10px;padding:10px} .fc.wide{grid-column:1/-1}
+.fc h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--accent)}
+.fc p{margin:0 0 8px;padding:7px 8px;background:var(--panel);border-radius:8px;border:1px solid transparent} .fc p.ana{border-color:var(--ink2)}
+.fc b{display:block;font-size:12.5px} .fc small{display:block;font-size:11.5px;color:var(--mute)}
+code{font-family:var(--f-num);font-size:12.5px} .fc code{display:block;margin:3px 0;font-size:13px}
+.note{font-size:12.5px;color:var(--mute);margin:6px 2px}
+</style>
+<link rel="stylesheet" href="tema.css"><script src="nav.js" defer></script></head>
+<body>
+<div class="wrap">
+  <a class="hf" href="/" aria-label="hatofinancial">
+    <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2236"/><stop offset="1" stop-color="#1fb3c9"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="hft"><span class="hfw"><b>hato</b>financial</span><span class="hfs">kişisel piyasa radarı</span></span>
+  </a>
+  <nav class="mkt" aria-label="Piyasa"><a href="kokpit.html" data-m="kokpit">Kokpit</a><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="lab.html" data-m="lab">Lab</a><a href="quant.html" data-m="quant" aria-current="page">Quant</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
+  <div class="top"><div><h1>Quant Yolu</h1><div class="status">"How to Become a Quant" makalesinin Türkçe özeti, bu sitenin verisiyle</div></div></div>
+  <p class="int">Makale üç şeyi ölçüyor: <b>Muhakeme</b> (belirsizlikte net düşünmek), <b>İnşa</b> (düşünceyi her gün çalışan sisteme çevirmek) ve <b>Yargı</b> (edge'in nereden geldiğini bilmek). Aşağıda her bölümün özeti var; her birinin altında "Bu sitede" kutusu, o fikrin senin Lab'ında nerede durduğunu gösteriyor. <a class="lnk" href="lab.html">Strateji Lab'a git</a></p>
+
+  <section class="card" id="b1"><h2>1. Quant gerçekte ne yapar?</h2>
+    <p>Tanım tek cümle: <b>belirsizliği, ölçülebilir bir üstünlüğü (edge) olan kararlara çevirmek.</b> Koltuk değişse de iş aynı; değişen şey hangi kararın sende olduğu ve ne kadar hızlı vermen gerektiği.</p>
+    <div class="tw"><table>
+      <tr><th>Koltuk</th><th>Sahip olduğu karar</th><th>Gün içinde ne yapar</th></tr>
+      <tr><td>Araştırmacı</td><td>Bu sinyal gerçek mi, çalışmaya devam eder mi?</td><td>Hipotez kurar, geçmişte dener, sonra zamanının çoğunu onu bozmaya harcar.</td></tr>
+      <tr><td>Trader</td><td>Fiyat doğru mu, ne kadar risk alınır?</td><td>Pozisyon yönetir, fiyatı ve büyüklüğü baskı altında ayarlar.</td></tr>
+      <tr><td>Geliştirici</td><td>Bu sistem doğru ve hızlı çalışır mı?</td><td>İşlem altyapısını, veri hatlarını ve araştırma platformunu kurar.</td></tr>
+      <tr><td>ML mühendisi</td><td>Firma veriden büyük ölçekte öğrenebilir mi?</td><td>Modelleri, eğitim altyapısını ve iç AI araçlarını kurar.</td></tr>
+    </table></div>
+    <p class="mut">Seçim için makalenin önerisi: seni doğal olarak neyin çektiğine bak. Uzun problemler ve "bu gerçekten doğru mu?" sorusu araştırmaya, hızlı karar ve baskı trade'e, hiç bozulmayan sistem kurmak geliştiriciliğe, model ve büyük veri ML'e uyar. Küçük firmalarda bir kişi iki üç koltuğu birden doldurur. Bankalarda quant genelde türev fiyatlama, risk ya da model doğrulama tarafındadır.</p>
+    <div class="ben"><b>Bu sitede:</b> Lab'ı kuran kişi aynı anda üç koltukta çalışıyor: strateji fikrini seçmek (araştırmacı), kuralı kâğıtta uygulamak (trader) ve gece taramasını çalıştırmak (geliştirici).</div>
+  </section>
+
+  <section class="card" id="b2"><h2>2. Her firmanın üzerine kurduğu temel</h2>
+    <p>İki katman var: her koltuğun ihtiyaç duyduğu çekirdek ve gideceğin yöne göre eklenen üst katman.</p>
+    <ul class="ls">
+      <li><b>Beklenen değer ve varyans:</b> Beklenen değer bahsin alınmaya değip değmediğini, varyans ise tahsil edecek kadar hayatta kalıp kalamayacağını söyler. Pozitif beklenti ama yıkıcı varyans edge değil, yavaş bir batıştır.</li>
+      <li><b>Koşullu olasılık:</b> Yeni bilgiyle güncelleme dili. Piyasa yapıcı büyük bir alış emri görünce "fiyat ne?" demez, "biri bu kadarını almayı seçtiğine göre fiyat ne?" der.</li>
+      <li><b>İstatistik:</b> Dağılım, regresyon, hipotez testi. Finansal getiriler normal dağılmaz, kalın kuyruklu olur; uç hareketler çan eğrisinin söylediğinden çok daha sık gelir.</li>
+      <li><b>Lineer cebir ve optimizasyon:</b> Portföy bir vektör, riski kovaryans matrisinde yaşar. Portföy kurmak kısıtlı bir optimizasyondur.</li>
+      <li><b>Çoklu test:</b> En çok kaçırılan ve en önemli fikir. Aşağıda canlı hesabı var.</li>
+    </ul>
+    <p class="mut">Üst katman: türev fiyatlamada stokastik analiz, trading'de piyasa mikro yapısı, geliştiricide bellek/eşzamanlılık/ağ bilgisi, ML'de model derinliği ve finansal veride aşırı uyum riskine saygı. Öğrenme yöntemi: derinlik genişlikten üstündür; önce elle çöz, sonra kodla, sonra birine anlatır gibi sesli açıkla. Nedenini açıklayamıyorsan henüz sana ait değil.</p>
+
+    <h3>Çoklu test: şans eseri kaç strateji geçer?</h3>
+    <p>Yüz fikir test et ve hepsi saf gürültü olsun. %5 anlamlılık eşiğinde yine de yaklaşık beşi gerçek keşif gibi görünür. Yalnız onları tutarsan, var olmayan beş strateji bulmuşsundur. Aşağıdaki sayıyı değiştir:</p>
+    <div class="calc"><label>Denenen fikir sayısı <input id="mt-n" type="number" min="1" max="100000" value="100" inputmode="numeric"></label>
+      <div class="kv"><div><small>Şans eseri geçmesi beklenen</small><b id="mt-e" class="num">5</b></div><div><small>En az biri geçme olasılığı</small><b id="mt-p" class="num">99,4%</b></div></div>
+      <p class="mut" style="margin:6px 0 0">Varsayım: her fikir saf gürültü, her biri %5 ile "geçiyor".</p></div>
+    <div class="ben" id="mt-ben"><b>Bu sitede:</b> <span id="mt-t">Tarama sonucu yükleniyor…</span></div>
+  </section>
+
+  <section class="card" id="b3"><h2>3. İnşa edenin avantajı</h2>
+    <p>Fikir, onu test eden kod ve çalıştıran sistem kadar iyidir. Backtest'inde hata olan parlak bir model parlak değildir. Bu yüzden firmalar araştırmacıları artık kodun kalitesiyle de ölçer.</p>
+    <h3>Firmaların beklediği standart ve bu sitenin durumu</h3>
+    <div class="tw"><table>
+      <tr><th>Standart</th><th>Anlamı</th><th>Bu site</th></tr>
+      <tr><td>Akıcılık</td><td>Temiz, okunur kod; gecikme kritikse C++/Rust</td><td><span class="chip ok">Var</span> Gece taraması Node, motor sade JS. Gecikme sorun değil, günlük mum.</td></tr>
+      <tr><td>Tekrarlanabilirlik</td><td>Sürüm kontrolü, sabit veri kopyası, parametreler kodda gömülü olmasın</td><td><span class="chip mid">Kısmen</span> Git var, kurallar tek motorda. Ham fiyat verisinin sabit kopyası saklanmıyor, her gece Yahoo/Binance'ten yeniden çekiliyor.</td></tr>
+      <tr><td>Test</td><td>Cevabı önceden bildiğin vakada kodu doğrula</td><td><span class="chip mid">Kısmen</span> Rastgele yürüyüş verisinde "KEEP çıkmamalı" kontrolü yapıldı ve KEEP kuralı o yüzden sıkılaştırıldı. Resmî birim test paketi yok.</td></tr>
+      <tr><td>Veri disiplini</td><td>Sorgulamadığın veriye güvenme</td><td><span class="chip mid">Kısmen</span> BIST bölünmeleri düzeltiliyor, taban serisi ve sığ hacim uyarısı var. Eksik: tarihten silinmiş (kapanmış) hisseler listede yok, yani hayatta kalma yanlılığı riski duruyor.</td></tr>
+      <tr><td>Canlıya alma</td><td>Sen olmadan her gün çalışan kod</td><td><span class="chip ok">Var</span> GitHub Actions her gece 04:40'ta çalışır. Hata olursa sessiz kalmaması için kayıt tutuyor; bildirim henüz yok.</td></tr>
+    </table></div>
+    <p class="mut">Makaleye göre çoğu quant başarısızlığı model değil <b>veri</b> başarısızlığıdır: sonradan düzeltilmiş fiyatlar, batan şirketlerin veri setinde olmaması, henüz kamuya açık olmayan bilginin backtest'te kullanılması. Araştırma kodu bir kez çalışır; üretim kodu her gün çalışır, eksik veriyi yönetir, ne yaptığını kaydeder ve sessizce değil gürültüyle bozulur.</p>
+
+    <h3>Backtest'i güzel gösteren 5 hata ve Lab'ın karşılığı</h3>
+    <div class="tw"><table>
+      <tr><th>Hata</th><th>Lab'da ne yapılıyor</th></tr>
+      <tr><td><b>Geleceğe bakma</b><br><small>Kapanış fiyatıyla sinyal üretip aynı kapanışta işlem</small></td><td><span class="chip ok">Önlenmiş</span> Karar t günü kapanışında verilir, getiri t'den t+1'e sayılır. HP filtresi her pencerede yalnız o ana kadarki veriye uygulanır; kNN normalizasyonu sadece eğitimden.</td></tr>
+      <tr><td><b>Aşırı uyum</b><br><small>Parametreler tam bu dönemde ayarlanmış</small></td><td><span class="chip mid">Kısmen</span> Ayar ilk %60'ta yapılır. Ayrıca "plato" testi var: ayarların kaçı al-tut'u geçiyor ve eğitim/test sıralaması tutarlı mı. Tek ayara bağımlı sonuç KILL olur.</td></tr>
+      <tr><td><b>İşlem maliyeti yok</b><br><small>Her işlem orta fiyattan</small></td><td><span class="chip mid">Kısmen</span> Her pozisyon değişiminde %0,06 ücret var. Kayma (slippage) ve fonlama yok; bu yüzden sığ hacimli hisselerde ⚠ uyarısı çıkar.</td></tr>
+      <tr><td><b>Hiç görülmemiş veri yok</b><br><small>Dışarıda test edilmemiş</small></td><td><span class="chip ok">Önlenmiş</span> Son %40 en sonda bir kez bakılır ve karar sadece oradan verilir.</td></tr>
+      <tr><td><b>Tek rejim</b><br><small>Sadece yükseliş ya da sadece düşüş döneminde test</small></td><td><span class="chip mid">Kısmen</span> Test döneminin al-tut ile karşılaştırması var; ama dönem hisseye göre değişen tek bir kesit. Rejim bazlı ayrı rapor yok.</td></tr>
+    </table></div>
+
+    <h3>AI'yı doğru kullanmak</h3>
+    <p>AI uygulamayı çok hızlandırdı ve her ciddi quant kullanmalı. Ama nasıl kullandığın seni daha iyi mi yoksa sadece daha hızlı hatalı mı yaptığını belirler. İşleyen yöntem: kodun tam olarak ne yapacağını sen belirtirsin, AI yazar, sen her satırı gözden geçirirsin ve cevabını bildiğin vakalarda test edersin. AI, doğru görünen ama ince hatalı kod yazmada çok iyidir; klasik örnek, bugünün kapanışından sinyal hesaplayıp aynı kapanıştan işlem açan backtest. Kod çalışır, sonuç harika görünür, strateji imkânsızdır.</p>
+    <div class="ben"><b>Bu sitede:</b> Lab kodunun büyük kısmı AI ile yazıldı. Bu yüzden bir sonuç parayla ilgili bir karara dönüşmeden önce yukarıdaki geleceğe bakma satırını ve "kitap formülü ile kod aynı mı" gibi kontrolleri senin yeniden doğrulaman gerekir.</div>
+  </section>
+
+  <section class="card" id="b4"><h2>4. Edge gerçekte nereden gelir?</h2>
+    <p>Sıradan yaklaşım: fiyat verisini al, çok sayıda kalıp dene, backtest'i güçlü olanı strateji diye adlandır. Ama backtest bir <b>neden</b> değildir. Profesyoneller ters yönden başlar: kalıba güvenmeden önce "bu neden var olsun?" diye sorarlar. Piyasada akıllı insan ve ciddi sermaye dolu; kalıcı bir getiri varsa birileri onu ödüyordur.</p>
+    <div class="tw"><table>
+      <tr><th>Kaynak</th><th>Ödeyen kim?</th><th>Dikkat</th></tr>
+      <tr><td><b>Risk primi</b></td><td>Sigorta isteyen yatırımcılar</td><td>Hisse nakitten fazla kazandırır çünkü sert düşebilir. Opsiyon satmak prim getirir, ara sıra büyük hasar ödersin. Kötü dönemler getirinin bedelidir; o riskin ne olduğunu ve vurduğunda ayakta kalıp kalamayacağını bilmelisin.</td></tr>
+      <tr><td><b>Davranışsal</b></td><td>Yavaş tepki verenler</td><td>Yatırımcı bazı haberlere az, bazılarına aşırı tepki verir, geçmişte işe yarayanın peşinden koşar. Momentum örneği: bilgi fiyata bir anda değil kademeli yansır. Sürer çünkü insan eğilimleri sabit ve bunu uygulamak rahat değil. Ani çöküşleri var; edge'in bir kısmı o anlara dayanabilen azdır.</td></tr>
+      <tr><td><b>Yapısal</b></td><td>Kuralla zorla işlem yapan</td><td>Endeks fonu endekse giren hisseyi fiyat ne olursa olsun almak zorunda. Para çekilen fon satmak zorunda. Yatırım yapılabilir tahvil sınırındaki portföy notu düşen tahvili kötü piyasada bile satmak zorunda. Biri zorunlu işlem yaparsa karşı tarafı alan kazanabilir. Bunlar kalabalıklaşabilir.</td></tr>
+      <tr><td><b>Bilgi ve hız</b></td><td>Daha yavaş katılımcılar</td><td>Başkalarının yok saydığı veriden sinyal çıkarmak ya da fiyat değişimine önce tepki vermek. Gerçek ama en rekabetçi ve tutması en pahalı olanı. Hız ciddi altyapı ve sermaye ister.</td></tr>
+    </table></div>
+    <p>Her fikri süzen soru: <b>Seni kim ödüyor ve neden ödemeye devam ediyor?</b> Cevap olarak bir isim veremiyorsan, büyük ihtimalle gürültüdür.</p>
+
+    <h3>Lab'daki stratejilere bu soruyu soralım</h3>
+    <p class="mut">Bu eşleştirme benim yorumum; makalede yok.</p>
+    <div class="tw"><table>
+      <tr><th>Strateji</th><th>Kim ödüyor?</th><th>Sonuç</th></tr>
+      <tr><td>Donchian (kanal kırılımı), HP trend</td><td>Haberi yavaş işleyen yatırımcılar (davranışsal: trend/momentum)</td><td><span class="chip ok">Adı konabilir</span> Ama makaleye göre ani çöküşlere dayanman gerekir; testte çoğu al-tut'u geçemedi.</td></tr>
+      <tr><td>Volatilite hedefleme</td><td>Yeni bir getiri kaynağı değil, riski dengeler (risk yönetimi)</td><td><span class="chip mid">Edge değil, risk aracı</span> Sharpe'ı artırabilir ama getiriyi "bulmaz".</td></tr>
+      <tr><td>kNN, ANN, alfa kombinasyonu</td><td>Cevap yok: "benzer günler benzer sonuç verir" bir neden değil, bir kalıp</td><td><span class="chip bad">Muhtemelen gürültü</span> Lab'da hepsi KILL çıktı; bu soru sonucu önceden söylüyordu.</td></tr>
+    </table></div>
+    <div class="ben"><b>Bu sitede:</b> Tarama sonuçlarındaki KEEP'ler "geçti" demektir, "bir nedeni var" demek değildir. Bir KEEP'e para koymadan önce yukarıdaki soruyu sor: bu hissede ya da coinde trendi kim bana ödetiyor?</div>
+  </section>
+
+  <section class="card" id="b4b"><h2>İki gerçek ve neden şimdi daha önemli</h2>
+    <p><b>Edge'ler söner.</b> Bir edge yaygın bilinince sermaye üşüşür, getiri küçülür. Makalenin andığı McLean ve Pontiff araştırmasına göre yayımlanan piyasa anomalilerinin getirisi, onları anlatan çalışma çıktıktan sonra yaklaşık %58 düşüyor. Bir edge'in neden var olduğunu bilmek, onu neyin aşındıracağını da söyler.</p>
+    <p><b>Her edge'in bir tavanı var.</b> Kendi işlemin fiyatı oynatır. Küçük hesapta iyi çalışan strateji büyük tutarda kaybolabilir, çünkü girip çıkmanın maliyeti getiriyi yer. Tavanın nerede olduğunu bilmek işin parçası.</p>
+    <p><b>Neden şimdi?</b> AI bir öğleden sonrada bin aday kalıp üretip hepsini test edecek kodu yazabilir. Tek başına yapamadığı şey, hangisinin yaşamak için bir nedeni olduğunu söylemek. Bir sonuca bakıp "kim ödüyor, neden?" diye sorabilmek, etrafındaki her şey otomatikleştikçe değeri artan katmandır.</p>
+    <div class="ben"><b>Bu sitede:</b> Lab tam olarak bu durumda: 875 varlık × 4 strateji, yani binlerce aday. Tavan da gerçek: sığ hacimli küçük hisselerde görünen KEEP'ler, gerçek parayla girip çıkarken erir. Taramadaki "sığ hacim" ve "taban" uyarıları bu tavanın ilk yaklaşık kontrolü.</div>
+  </section>
+
+  <section class="card" id="b5"><h2>Sonuç: Kanıt</h2>
+    <p>Her bölüm aynı yere çıkıyor. Temel, belirsizlik üzerine düşünmeyi öğretir. Mühendislik, o düşünceyi çalışan bir şeye çevirir. Edge düşüncesi, neyin kurulmaya değer olduğunu bilecek yargıyı verir. Ama bunların hiçbiri bir firmaya kendiliğinden görünmez. Görünen tek şey <b>ne kurduğun ve onu ne kadar dürüst test ettiğin</b>. Makaleye göre karmaşık olması gerekmeyen, ciddi üç çalışma bir özgeçmiş satırından çok şey söyler:</p>
+    <div class="tw"><table>
+      <tr><th>Kanıt</th><th>Anlamı</th><th>Bu sitede</th></tr>
+      <tr><td><b>Kopya (replication)</b></td><td>Bilinen bir piyasa etkisini dürüstçe yeniden kurmak: gerçekçi maliyet, stratejinin hiç görmediği veri.</td><td><span class="chip ok">Var</span> "151 Trading Strategies" kitabından 6 strateji, %0,06 ücret ve son %40 görülmemiş dönemle yeniden kuruldu.</td></tr>
+      <tr><td><b>Başarısızlık günlüğü</b></td><td>Çalışmayan fikirler ve tam olarak neden çalışmadıkları.</td><td><span class="chip mid">Kısmen</span> Kitaptaki testlerde hepsi KILL ya da bekliyor ve her kartta gerekçesi var (ücret edge'i yiyor, plato yok, al-tut'u geçemedi). Ayrı, tarih sıralı bir günlük sayfası yok.</td></tr>
+      <tr><td><b>Tek sistem</b></td><td>Veriden sonuca küçük bir hat; başkası çalıştırıp güvenebilsin.</td><td><span class="chip ok">Var</span> Veri çekme → motor → gece taraması → filtreli liste. Tek eksik: ham veri kopyası ve resmî test paketi (Bölüm 3).</td></tr>
+    </table></div>
+    <div class="ben"><b>Bu sitede:</b> Yani Lab'ın en değerli çıktısı bir "AL" sinyali değil, "bu stratejilerin kitapta anlatıldığı gibi çalışmadığının" kanıtı. Aşağıdan yukarıya sıra: önce nedeni sor, sonra dürüstçe test et, sonra kaydet.</div>
+    <p>Makalenin kapanışı: AI artık model kuruyor, backtest koşuyor ve analizi her insandan hızlı yazıyor. Tek başına yapamadığı, bir sonucun gerçek olup olmadığını, neden çalışması gerektiğini ve onu neyin bozacağını söylemek. Bu derinlik her zaman asıl işti; hızlı çıktı sadece görmesini zorlaştırdı. Finans geçmişi isteğe bağlı olabilir, düşünmek hiçbir zaman değil. Değişen, bunun kanıtının ne sayıldığı.</p>
+    <p><b>Tek önemli test:</b> Bir quant firması yarın senden nasıl düşündüğünü gösteren tek bir çalışma istese, ne gönderirdin? Dürüst cevap "henüz hiçbir şey" ise, ne için çalışman gerektiğini biliyorsun.</p>
+  </section>
+
+
+  <section class="card" id="formul"><h2>Quant matematiğinin haritası: 16 formül</h2>
+    <p>Aynı yazarın ikinci paylaşımı. Yatırım dört adımda soldan sağa akar: <b>ölç</b> (fiyatı sayıya çevir), <b>modelle</b> (onu neyin sürdüğünü açıkla), <b>karar ver</b> (pozisyonu seç), <b>değerlendir</b> (edge'i kanıtla). Volatilite merkezdir: risk modellerini, pozisyon büyüklüğünü ve tüm fiyatlama kolunu besler. μ her yerde nakit üstü beklenen getiridir.</p>
+    <div class="fx">
+      <div class="fc"><h4>Ölç</h4>
+        <p><b>Log getiri</b><code>r = ln(Pₜ / Pₜ₋₁)</code><small>ne kadar hareket etti</small></p>
+        <p><b>Korelasyon</b><code>ρ = σxy / (σx σy)</code><small>birlikte mi hareket ediyorlar</small></p>
+        <p class="ana"><b>Volatilite</b><code>σ yıl = σ gün × √252</code><small>ne kadar sallanıyor</small></p></div>
+      <div class="fc"><h4>Modelle</h4>
+        <p><b>Regresyon</b><code>rᵢ = α + β rₘ + ε</code><small>onu ne sürüyor</small></p>
+        <p><b>Faktör riski</b><code>Σ = B F Bᵀ + D</code><small>risk nerede oturuyor</small></p>
+        <p><b>GARCH</b><code>σ²ₜ = ω + a ε²ₜ₋₁ + b σ²ₜ₋₁</code><small>sonra ne kadar sallanacak</small></p></div>
+      <div class="fc"><h4>Karar ver</h4>
+        <p><b>Kelly</b><code>f* = μ / σ²</code><small>ne kadar oynanır</small></p>
+        <p class="ana"><b>Ortalama-varyans</b><code>w* = λ⁻¹ Σ⁻¹ μ</code><small>ne tutulur</small></p>
+        <p><b>Volatilite hedefleme</b><code>w = σ* / σ̂ₜ</code><small>şu an ne büyüklükte</small></p></div>
+      <div class="fc"><h4>Değerlendir</h4>
+        <p class="ana"><b>Sharpe oranı</b><code>SR = μ / σ</code><small>değer mi</small></p>
+        <p><b>Temel yasa</b><code>IR ≈ IC √N</code><small>beceri nereden geliyor</small></p>
+        <p><b>Anlamlılık</b><code>t ≈ SR √T</code><small>gerçek mi</small></p></div>
+      <div class="fc wide"><h4>Fiyatlama kolu (volatiliteden opsiyonlara)</h4>
+        <p><b>Fiyat süreci</b><code>dS = μS dt + σS dW</code><small>fiyat nasıl hareket eder</small></p>
+        <p class="ana"><b>Black-Scholes</b><code>C = S N(d₁) − K e⁻ʳᵀ N(d₂)</code><small>opsiyon ne eder</small></p>
+        <p><b>Greek'ler</b><code>Δ = ∂V/∂S,  Γ = ∂²V/∂S²</code><small>nasıl tepki verir</small></p>
+        <p><b>Gamma ve theta</b><code>Θ ≈ −½ σ² S² Γ</code><small>hedge ne kazandırır</small></p></div>
+    </div>
+    <p class="mut">Koyu kenarlılar haritanın geri kalanının en çok dayandığı formüller.</p>
+
+    <h3>Dört önemli bağlantı</h3>
+    <ul class="ls">
+      <li><b>Kelly aslında ortalama-varyanstır:</b> Risk kaçınması λ = 1 alınca ortalama-varyans cevabı Kelly portföyü olur. En iyi büyüme hızı tek sayıya bağlı: <code>g* = ½ SR²</code>. Yarım Kelly, büyümenin %75'ini yarı volatiliteyle verir; profesyoneller bu yüzden tam Kelly'nin çok altında oynar.</li>
+      <li><b>Sharpe'ın zamana ihtiyacı var:</b> <code>t ≈ SR √T</code> (T yıl). Sharpe 1 için t = 2'ye ulaşmak yaklaşık 4 yıl, Sharpe 0,5 için 16 yıl veri ister. İyi stratejiler matematik kadar sabırla da kanıtlanır.</li>
+      <li><b>Gamma'nın bedeli theta:</b> Delta-hedge'li opsiyonda <code>Θ + ½ σ² S² Γ ≈ 0</code>. Opsiyon sahibi her gün theta öder, hisse oynadıkça gamma ile geri kazanır. Volatiliteyi daha iyi tahmin eden farkı alır.</li>
+      <li><b>Volatilite büyümeyi yer:</b> <code>g ≈ μ − ½ σ²</code>. %20 volatilitede bu sürtünme yılda %2'dir; aynı ortalama getiride düşük volatilite daha çok servet biriktirir.</li>
+    </ul>
+
+    <h3>Ezbere bilinmesi gereken sayılar</h3>
+    <div class="tw"><table style="min-width:0">
+      <tr><th>Kural</th><th>Değer</th></tr>
+      <tr><td>Yıllıklaştırma için işlem günü kökü</td><td class="num">√252 ≈ 15,9</td></tr>
+      <tr><td>VIX 16 iken fiyatlanan günlük hareket</td><td class="num">yaklaşık %1</td></tr>
+      <tr><td>Sharpe 1 ile t = 2 için gereken yıl</td><td class="num">4</td></tr>
+      <tr><td>Sharpe 0,5 ile t = 2 için gereken yıl</td><td class="num">16</td></tr>
+      <tr><td>Tam Kelly kaldıracı (Sharpe 1, %20 volatilite)</td><td class="num">5 kat</td></tr>
+      <tr><td>Yarım Kelly ve tam Kelly</td><td class="num">büyümenin %75'i, riskin %50'si</td></tr>
+      <tr><td>%20 volatilitede büyüme sürtünmesi</td><td class="num">yılda %2</td></tr>
+      <tr><td>Yılda 400 bahiste IC 0,05</td><td class="num">IR ≈ 1,0</td></tr>
+    </table></div>
+
+    <h3>Hesapla: Sharpe'ın gerçek mi?</h3>
+    <div class="calc">
+      <label>Sharpe oranı <input id="sr" type="number" step="0.05" value="1" inputmode="decimal"></label>
+      <label style="margin-top:8px">Test süresi (yıl) <input id="ty" type="number" step="0.5" value="3" inputmode="decimal"></label>
+      <label style="margin-top:8px">Yıllık volatilite (%) <input id="vo" type="number" step="1" value="20" inputmode="decimal"></label>
+      <div class="kv"><div><small>t ≈ SR √T</small><b id="o-t" class="num">–</b></div><div><small>t = 2 için gereken yıl</small><b id="o-y" class="num">–</b></div>
+        <div><small>Tam Kelly kaldıracı (SR/σ)</small><b id="o-k" class="num">–</b></div><div><small>Volatilite sürtünmesi (½σ²)</small><b id="o-d" class="num">–</b></div></div>
+      <p class="mut" style="margin:8px 0 0" id="o-yorum"></p>
+    </div>
+    <div class="ben"><b>Bu sitede:</b> <span id="sg-t">Lab taramasındaki KEEP'ler için t hesaplanıyor…</span></div>
+    <div class="ben"><b>Lab'da kullanılanlar:</b> log getiri, yıllık volatilite (√252; kriptoda 365 gün), volatilite hedefleme (<code>w = min(1, hedef σ / σ̂)</code>) ve Sharpe oranı. Kelly, GARCH, faktör modeli ve opsiyon kolu henüz yok.</div>
+  </section>
+  <p class="note">Kaynak: Ruuj, "How to Become a Quant (The Complete Roadmap)", X makalesi; "The Map of Quant Math" paylaşımı. Metin Türkçe özetlenmiştir; yorumlar ve "Bu sitede" kutuları site sahibine aittir. Yatırım tavsiyesi değildir.</p>
+
+</div>
+<script>
+const $=q=>document.querySelector(q);
+const fm=(x,d=0)=>x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+function mt(){const n=Math.max(1,Math.min(100000,parseInt($('#mt-n').value)||1));$('#mt-e').textContent=fm(n*0.05,n<20?2:0);$('#mt-p').textContent=fm((1-Math.pow(0.95,n))*100,1)+'%';}
+$('#mt-n').addEventListener('input',mt);mt();
+function sg(){const SR=parseFloat($('#sr').value)||0,T=parseFloat($('#ty').value)||0,v=(parseFloat($('#vo').value)||0)/100;
+  const t=SR*Math.sqrt(Math.max(T,0));$('#o-t').textContent=fm(t,2);$('#o-y').textContent=SR>0?fm(4/(SR*SR),1):'–';
+  $('#o-k').textContent=v>0?fm(SR/v,1)+' kat':'–';$('#o-d').textContent=fm(v*v/2*100,1)+'%';
+  $('#o-yorum').textContent=t>=2?'t ≥ 2: şans eseri olma ihtimali düşük (tek test için).':'t < 2: bu süre ve Sharpe ile sonuç şanstan ayrılamıyor.';}
+['#sr','#ty','#vo'].forEach(i=>$(i).addEventListener('input',sg));sg();
+
+fetch('data/lab_tara.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+  let n=0,k=0,w=0;for(const r of j.rows){for(const s of Object.values(r.s||{})){n++;if(s.kr==='KEEP')k++;else if(s.kr==='İZLE'||s.kr==='IZLE')w++;}}
+  let kk=0,k2=0;for(const r of j.rows){const T=(r.t1-r.ts)/31557600000;for(const x of Object.values(r.s||{})){if(x.kr!=='KEEP'||!(T>0))continue;kk++;if(x.sh*Math.sqrt(T)>=2)k2++;}}
+  $('#sg-t').innerHTML=`Taramadaki <b>${fm(kk)}</b> KEEP'in test dönemi Sharpe'ı ve süresiyle t ≈ SR√T hesaplandığında, <b>${fm(k2)}</b> tanesi t ≥ 2 eşiğini geçiyor. Gerisi, test süresi o Sharpe'ı kanıtlamaya yetmediği için istatistiksel olarak şanstan ayrılamıyor. Not: çok sayıda test yapıldığı için t ≥ 2 bile tek başına yeterli değil.`;
+  $('#mt-t').innerHTML=`Gece taraması şu an <b>${fm(j.rows.length)}</b> varlıkta toplam <b>${fm(n)}</b> strateji testi yapıyor; <b>${fm(k)}</b> tanesi KEEP, <b>${fm(w)}</b> tanesi İZLE çıkmış. Bu kadar çok deneme olunca KEEP'lerin bir kısmı şans eseridir. Hangisinin olduğunu bu sayıdan ayıramazsın; bu yüzden KEEP'i "nedeni var mı?" sorusu (Bölüm 4) ve birkaç haftalık kâğıt üzerinde izleme ile doğrula.`;
+}).catch(()=>{$('#mt-t').textContent='Tarama verisi şu an yüklenemedi.';$('#sg-t').textContent='Tarama verisi şu an yüklenemedi.';});
+fetch('/api/login',{method:'OPTIONS'}).then(r=>{if(r.status!==404&&r.status!==503)$('#logout').hidden=false;}).catch(()=>{});
+$('#logout').addEventListener('click',e=>{e.preventDefault();fetch('/api/logout').finally(()=>{location.href='/login.html';});});
+</script>
+</body></html>
