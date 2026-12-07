@@ -36,7 +36,7 @@ if (!only || only === 'makro') {
   const defs = [...MAKRO, ['BIST100', 'BIST 100 endeksi', 'endeks', { y: 'XU100.IS' }]];
   const syms = [...new Set(defs.flatMap(([, , , def]) => makroSyms(def)))], got = await pool(syms, 4, s => yahoo(s, false)), S = {};
   syms.forEach((s, i) => { if (got[i]) S[s] = got[i]; });
-  const TLK = ['GRAMALTIN', 'GUMUSTL', 'GRAMGUMUS', 'BTCTRY', 'EURTRY', 'GBPTRY']; let FXM = null; try { if (S['USDTRY=X']) FXM = fxMap(S['USDTRY=X']); } catch (e) {}
+  const TLK = ['BIST100', 'GRAMALTIN', 'GUMUSTL', 'GRAMGUMUS', 'BTCTRY', 'EURTRY', 'GBPTRY']; let FXM = null; try { if (S['USDTRY=X']) FXM = fxMap(S['USDTRY=X']); } catch (e) {}
   let KS = null; try { const sp = makroBuild(defs.find(x => x[0] === 'SP500')[3], S); if (sp) KS = getiriMap(sp); } catch (e) {}
   for (const [k, ad, grp] of defs.slice(0, max)) { if (grp === 'faiz' || k === 'VIX') continue; /* faiz oranı ve VIX doğrudan alınıp satılan fiyat değil */ const d = makroBuild(defs.find(x => x[0] === k)[3], S); const r = d && test(d, true, { kiyas: k === 'SP500' ? null : KS, fx: TLK.includes(k) ? FXM : null, noq: k === 'USDTRY' }); if (r) rows.push({ k, ad, tur: 'makro', grp, ...r }); }
   done.add('makro'); console.log('makro', rows.length, Math.round((Date.now() - t0) / 1000) + 's');
