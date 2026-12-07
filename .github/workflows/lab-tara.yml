@@ -32,9 +32,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
           mkdir -p /tmp/out && cp data/lab_tara.json /tmp/out/ && cp data/lab_sepet.json /tmp/out/ 2>/dev/null || true
+          [ -f /tmp/lab_parca.json ] || { echo "tarama sonucu yok"; exit 0; }
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/out/*.json data/
+            node lab_birlestir.mjs /tmp/lab_parca.json
+            node -e 'process.exit(JSON.parse(require("fs").readFileSync("/tmp/lab_parca.json")).turs.includes("endeks")?0:1)' && cp /tmp/out/lab_sepet.json data/ || true
             git add data/lab_tara.json data/lab_sepet.json 2>/dev/null || git add data/lab_tara.json
             git commit -q -m "Lab tarama güncellendi: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "değişiklik yok"; exit 0; }
             git push -q origin HEAD:main && break; sleep 5

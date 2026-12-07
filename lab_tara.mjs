@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { yahoo, bnDaily, gateDaily, pool, BIST } from './sar.mjs';
 import { MAKRO, makroSyms, makroBuild } from './sar_engine.mjs';
-import { quant, getiriMap } from './quant_motor.mjs';
+import { quant, getiriMap, fxMap, usd } from './quant_motor.mjs';
 const LAB = new Function(readFileSync(new URL('./lab_motor.js', import.meta.url), 'utf8') + ';return LAB;')();
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 export const ENDEKSLER = 'XU030 XU050 XU100 XU500 XUTUM XLBNK XYUZO XTUMY XYLDZ XBANA XHARZ XKOBI XTMTU XKTUM XK100 XK050 XK030 XUSRD XUSIN XGIDA XKMYA XMADN XMANA XMESY XKAGT XTAST XTEKS XUHIZ XELKT XILTM XINSA XSPOR XTCRT XTRZM XULAS XUMAL XBANK XSGRT XFINK XHOLD XGMYO XAKUR XYORT XGSYO XUTEK XBLSM'.split(' ');
@@ -25,7 +25,7 @@ function test(raw, short, opt2 = {}) {
   if (opt2.taban && mx >= 3) uy.push('taban');
   let hc = 0, m = 0; for (let t = Math.max(0, n - 59); t <= n; t++) { hc += opt2.qv ? d.v[t] : D.c[t] * d.v[t]; m++; } hc /= m;
   if (opt2.sig && hc < opt2.sig) uy.push('sig');
-  let q = null; try { q = quant(d, D.ppy, opt2.kiyas); } catch (e) {} // Quant sayfası: 16 formül ölçüleri (tüm geçmiş)
+  let q = null; if (!opt2.noq) try { q = quant(opt2.fx ? usd(d, opt2.fx) : d, D.ppy, opt2.kiyas); if (q && opt2.fx) q.usd = 1; } catch (e) {} // Quant sayfası: 16 formül ölçüleri (tüm geçmiş)
   return { n: D.c.length, t0: D.t[0], ts: D.t[sp], t1: D.t[n], hc: Math.round(hc), uy, s: out, q };
 }
 const dropOpen = d => { const N = d.t.length; if (N && Date.now() - d.t[N - 1] < 864e5) for (const a of ['t', 'o', 'h', 'l', 'c', 'v']) d[a] = d[a].slice(0, N - 1); return d; };
@@ -36,8 +36,9 @@ if (!only || only === 'makro') {
   const defs = [...MAKRO, ['BIST100', 'BIST 100 endeksi', 'endeks', { y: 'XU100.IS' }]];
   const syms = [...new Set(defs.flatMap(([, , , def]) => makroSyms(def)))], got = await pool(syms, 4, s => yahoo(s, false)), S = {};
   syms.forEach((s, i) => { if (got[i]) S[s] = got[i]; });
+  const TLK = ['GRAMALTIN', 'GUMUSTL', 'GRAMGUMUS', 'BTCTRY', 'EURTRY', 'GBPTRY']; let FXM = null; try { if (S['USDTRY=X']) FXM = fxMap(S['USDTRY=X']); } catch (e) {}
   let KS = null; try { const sp = makroBuild(defs.find(x => x[0] === 'SP500')[3], S); if (sp) KS = getiriMap(sp); } catch (e) {}
-  for (const [k, ad, grp] of defs.slice(0, max)) { if (grp === 'faiz' || k === 'VIX') continue; /* faiz oranı ve VIX doğrudan alınıp satılan fiyat değil */ const d = makroBuild(defs.find(x => x[0] === k)[3], S); const r = d && test(d, true, { kiyas: k === 'SP500' ? null : KS }); if (r) rows.push({ k, ad, tur: 'makro', grp, ...r }); }
+  for (const [k, ad, grp] of defs.slice(0, max)) { if (grp === 'faiz' || k === 'VIX') continue; /* faiz oranı ve VIX doğrudan alınıp satılan fiyat değil */ const d = makroBuild(defs.find(x => x[0] === k)[3], S); const r = d && test(d, true, { kiyas: k === 'SP500' ? null : KS, fx: TLK.includes(k) ? FXM : null, noq: k === 'USDTRY' }); if (r) rows.push({ k, ad, tur: 'makro', grp, ...r }); }
   done.add('makro'); console.log('makro', rows.length, Math.round((Date.now() - t0) / 1000) + 's');
 }
 if (!only || only === 'kripto') {
@@ -47,8 +48,8 @@ if (!only || only === 'kripto') {
   rows.push(...res.filter(Boolean)); done.add('kripto'); console.log('kripto bitti', Math.round((Date.now() - t0) / 1000) + 's');
 }
 if (!only || only === 'borsa') {
-  let KX = null; try { const x = await yahoo('XU100.IS'); if (x) KX = getiriMap(x); } catch (e) {}
-  let c = 0; const HS = {}; const res = await pool(BIST.slice(0, max), 4, async k => { const d = await yahoo(k + '.IS'); if (!d || Date.now() - d.t[d.t.length - 1] > 10 * 864e5) return null; HS[k] = d; const r = test(d, false, { taban: true, sig: 2e7, kiyas: KX }); if (++c % 50 === 0) console.log('borsa', c); return r && { k, ad: k, tur: 'bist', grp: 'hisse', ...r }; });
+  let KX = null, FX = null; try { const u = await yahoo('USDTRY=X'); if (u) FX = fxMap(u); const x = await yahoo('XU100.IS'); if (x) KX = getiriMap(FX ? usd(x, FX) : x); } catch (e) {} // BIST ölçüleri dolar bazlı
+  let c = 0; const HS = {}; const res = await pool(BIST.slice(0, max), 4, async k => { const d = await yahoo(k + '.IS'); if (!d || Date.now() - d.t[d.t.length - 1] > 10 * 864e5) return null; HS[k] = d; const r = test(d, false, { taban: true, sig: 2e7, kiyas: KX, fx: FX }); if (++c % 50 === 0) console.log('borsa', c); return r && { k, ad: k, tur: 'bist', grp: 'hisse', ...r }; });
   rows.push(...res.filter(Boolean));
   let ad = {}, uye = {}; try { const sj = JSON.parse(readFileSync('data/sektor.json', 'utf8')); ad = sj.ad; uye = sj.map; } catch (e) {}
   const tc = s => s.toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, x => x.toLocaleUpperCase('tr-TR')).replace(/^Bist/, 'BIST');
@@ -65,7 +66,7 @@ if (!only || only === 'borsa') {
   const er = await pool(ENDEKSLER, 2, async k => {
     let d = null, sp = 0; if (RESMI.includes(k)) d = await yahoo(k + '.IS');
     if (!d || d.c.length < 750) { const b = sepet(k); if (!b) return null; d = b.d; sp = b.n; const L = Math.min(d.c.length, MAXBAR), s0 = d.c.length - L; SEP[k] = { t0: dk(d.t[s0]), d: d.t.slice(s0).map(dk).map((x, i, a) => i ? x - a[i - 1] : x - dk(d.t[s0])), c: d.c.slice(s0).map(x => +x.toPrecision(6)) }; }
-    const r = test(d, false, { kiyas: k === 'XU100' ? null : KX }); if (!r) return null;
+    const r = test(d, false, { kiyas: k === 'XU100' ? null : KX, fx: FX }); if (!r) return null;
     if (sp) { r.uy.push('sepet'); for (const v of Object.values(r.s)) if (v.kr === 'KEEP') { v.kr = 'İZLE'; v.ne = 'Sepet'; } } // sepet birebir alınıp satılamaz: en fazla İZLE
     return { k, ad: (ad[k] || k) + (sp ? ' (sepet)' : ''), tur: 'endeks', grp: sp ? 'sepet' : 'resmi', ...(sp ? { sp } : {}), ...r };
   });
@@ -78,5 +79,7 @@ const keep = prev.rows.filter(r => ![...done].some(m => TUR[m].includes(r.tur)))
 const all = [...keep, ...rows];
 if (!rows.length) { console.error('hiç sonuç yok, dosya değiştirilmedi'); process.exit(0); }
 writeFileSync('data/lab_tara.json', JSON.stringify({ generated: Date.now(), fee: FEE, rows: all }));
+// eşzamanlı çalışmalar birbirinin sonucunu ezmesin: yalnız bu çalışmada taranan piyasalar ayrıca yazılır, kayıt adımı bunu güncel dosyayla birleştirir (lab_birlestir.mjs)
+writeFileSync('/tmp/lab_parca.json', JSON.stringify({ turs: [...done].flatMap(m => TUR[m]), rows }));
 const cnt = {}; for (const r of all) for (const s of Object.values(r.s)) cnt[s.kr] = (cnt[s.kr] || 0) + 1;
 console.log('yazıldı', all.length, 'varlık', JSON.stringify(cnt));

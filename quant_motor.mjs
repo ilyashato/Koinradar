@@ -2,6 +2,10 @@
 // Girdi: {t,c} günlük kapanış (en eski → en yeni), isteğe bağlı kıyas serisi (Map gün → getiri). Gelecek verisi kullanılmaz; hepsi son güne kadar.
 const dk = t => Math.floor((t + 108e5) / 864e5);
 const r3 = x => (x == null || !isFinite(x)) ? null : Math.round(x * 1000) / 1000;
+// TL fiyatı dolara çevir (enflasyon Sharpe'ı şişirmesin): her gün o günün ya da en son bilinen USDTRY kapanışına böl
+export function fxMap(d) { const m = new Map(); for (let i = 0; i < d.c.length; i++) if (d.c[i] > 0) m.set(dk(d.t[i]), d.c[i]); return m; }
+export function usd(d, fx) { const ks = [...fx.keys()].sort((a, b) => a - b), o = { t: [], c: [] }; let j = 0, last = null;
+  for (let i = 0; i < d.c.length; i++) { const g = dk(d.t[i]); while (j < ks.length && ks[j] <= g) last = fx.get(ks[j++]); if (last && d.c[i] > 0) { o.t.push(d.t[i]); o.c.push(d.c[i] / last); } } return o; }
 export function getiriMap(d) { const m = new Map(); for (let i = 1; i < d.c.length; i++) { const x = d.c[i] / d.c[i - 1] - 1; if (isFinite(x)) m.set(dk(d.t[i]), x); } return m; }
 // GARCH(1,1), varyans hedeflemeli: ω = σ²(1−a−b). a,b ızgarada en yüksek Gauss olabilirliği ile seçilir.
 function garch(r) {

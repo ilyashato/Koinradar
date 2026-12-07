@@ -100,7 +100,7 @@ code{font-family:var(--f-num);font-size:12.5px} .fc code{display:block;margin:3p
     <div class="fg"><small>Sırala</small><div class="tools" data-f="so"></div></div>
     <div class="clr" id="qt-clr" hidden><span id="qt-clr-t"></span><button id="qt-clr-b">✕ Hepsini temizle</button></div>
     <div id="qt-list"></div>
-    <p class="note">Her gece Lab taramasıyla aynı varlıklarda (makro, coin, BIST hisse ve endeksleri) hesaplanır; en fazla son 3000 gün. Kıyas: makroda S&amp;P 500, coinde BTC, BIST'te BIST 100. Getiriler risksiz faiz çıkarılmadan hesaplanır; TL bazlı varlıklarda (BIST, gram altın, dolar/TL) enflasyon getiriyi ve Sharpe'ı şişirir, bunları kendi aralarında karşılaştır. Bir satıra dokununca her formülün sonucu sade dille açılır.</p>
+    <p class="note">Her gece Lab taramasıyla aynı varlıklarda (makro, coin, BIST hisse ve endeksleri) hesaplanır; en fazla son 3000 gün. Kıyas: makroda S&amp;P 500, coinde BTC, BIST'te BIST 100. TL bazlı varlıklar (BIST hisse ve endeksleri, gram altın gibi) enflasyon Sharpe'ı şişirmesin diye <b>dolar bazında</b> hesaplanır; dolar/TL'nin kendisi bu yüzden listede yok. Getiriler risksiz faiz çıkarılmadan hesaplanır. Bir satıra dokununca her formülün sonucu sade dille açılır.</p>
   </section>
 
   <section class="card" id="b1"><h2>1. Quant gerçekte ne yapar?</h2>
@@ -330,7 +330,7 @@ function detay(r){const q=r.q,L=labT(r),yt=Math.max(0,4/(q.sr*q.sr));
     <div><small>Büyüme g</small><b>${pc(q.g)}</b></div><div><small>Kelly f*</small><b>${kel(q.kelly)}</b></div><div><small>GARCH yarın σ</small><b>${pp(q.gv)}</b></div><div><small>Vol. hedef %20</small><b>${q.w20==null?'–':q.w20>=1?'%100':pp(q.w20)}</b></div>
     <div><small>Beta (${KIY(r)})</small><b>${nf(q.beta)}</b></div><div><small>Korelasyon ρ</small><b>${nf(q.rho)}</b></div><div><small>Son 1 yıl</small><b>${pc(q.y1)}</b></div><div><small>En büyük düşüş</small><b>${pc(q.mdd)}</b></div></div>
   <ul>
-   <li><b>Değer mi?</b> ${fm(q.T,1)} yıllık veride yıllık ortalama getiri ${pc(q.mu)}, sallantı ${pp(q.vol)}; her birim risk için ${nf(q.sr)} getiri (Sharpe).</li>
+   <li><b>Değer mi?</b> ${q.usd?'Dolar bazında, ':''}${fm(q.T,1)} yıllık veride yıllık ortalama getiri ${pc(q.mu)}, sallantı ${pp(q.vol)}; her birim risk için ${nf(q.sr)} getiri (Sharpe).</li>
    <li><b>Gerçek mi?</b> t = ${nf(q.sr)} × √${fm(q.T,1)} = <b>${nf(q.t)}</b>. ${q.t>=2?'2’nin üstünde: bu getiri büyük ihtimalle şans değil.':q.sr>0?`2’nin altında: şanstan ayrılamıyor. Bu Sharpe ile t = 2 için yaklaşık ${fm(yt,0)} yıl veri gerekir.`:'Getiri negatif; elde tutmak geçmişte para kaybettirmiş.'}</li>
    <li><b>Sallantı büyümeyi ne kadar yedi?</b> Ortalama ${pc(q.mu)} iken bileşik büyüme ${pc(q.g)}; aradaki fark yaklaşık ½σ² = ${pp(q.drag,1)} kadar.</li>
    <li><b>Ne kadar oynanır?</b> ${q.kelly>0?`Tam Kelly f* = μ/σ² = ${kel(q.kelly)}. Profesyoneller yarısını kullanır: ${kel(q.kelly/2)}. ${q.kelly>1?'1’in üstü borçla (kaldıraç) almak demek; geçmiş getiri geleceğe taşınmazsa çok tehlikeli.':''}`:'Kelly negatif: geçmiş getiriye göre hiç tutmamak en iyisiymiş.'}</li>
@@ -341,7 +341,7 @@ function detay(r){const q=r.q,L=labT(r),yt=Math.max(0,4/(q.sr*q.sr));
   </ul>${(r.uy||[]).map(u=>`<p style="margin:4px 0;color:var(--warn);font-weight:700">⚠ ${UYA[u]}</p>`).join('')}</div>`;}
 function qList(){const L=QR.filter(qOk).sort(SO[qf.so[0]]||SO.t);
   $('#qt-list').innerHTML=(L.length?`<p class="note" style="margin:0 0 4px">${L.length} sonuç</p>`:'<p class="note">Bu filtrelere uyan varlık yok. "Sharpe gerçek mi?" filtresini genişletmeyi dene.</p>')+
-   L.slice(0,qN).map(r=>{const q=r.q,[c,e]=tEt(q.t);return `<div class="qr"><button data-k="${esc(r.tur+':'+r.k)}" aria-expanded="false"><span><b class="n">${esc(r.ad)}</b>${bkAd(r)?` <span class="m">${bkAd(r)}</span>`:''}<br>
+   L.slice(0,qN).map(r=>{const q=r.q,[c,e]=tEt(q.t);return `<div class="qr"><button data-k="${esc(r.tur+':'+r.k)}" aria-expanded="false"><span><b class="n">${esc(r.ad)}</b>${bkAd(r)?` <span class="m">${bkAd(r)}</span>`:''}${q.usd?' <span class="m">$ bazlı</span>':''}<br>
     <span class="m">Sharpe ${nf(q.sr)} · t ${nf(q.t,1)} · σ ${pp(q.vol)} · Kelly ${kel(q.kelly)} · 1 yıl ${pc(q.y1)}${q.beta!=null?` · β ${nf(q.beta)}`:''}</span>${(r.uy||[]).length?`<br><b style="font-size:12px;color:var(--warn)">⚠ ${r.uy.map(u=>UYA[u].split(':')[0]).join(', ')}</b>`:''}</span>
     <span class="r"><span class="vd ${c}">${e}</span>${labT(r).length?'<span class="vd ok">Lab KEEP</span>':''}</span></button></div>`;}).join('')+
    (L.length>qN?`<button class="more" id="qt-more">${Math.min(40,L.length-qN)} tane daha göster</button>`:'');
