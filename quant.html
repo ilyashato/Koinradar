@@ -60,6 +60,20 @@ td small{color:var(--mute)}
 .fc p{margin:0 0 8px;padding:7px 8px;background:var(--panel);border-radius:8px;border:1px solid transparent} .fc p.ana{border-color:var(--ink2)}
 .fc b{display:block;font-size:12.5px} .fc small{display:block;font-size:11.5px;color:var(--mute)}
 code{font-family:var(--f-num);font-size:12.5px} .fc code{display:block;margin:3px 0;font-size:13px}
+.fg{margin:0 0 8px} .fg small{display:block;font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools .chip{border:1px solid var(--line);background:var(--panel);color:var(--ink2);padding:5px 10px;font-size:12.5px;font-weight:700;border-radius:999px;cursor:pointer}
+.tools .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.clr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;margin:4px 0 10px}
+.clr button{border:0;background:none;color:inherit;font-weight:700}
+.qr{border-top:1px solid var(--line2)} .qr>button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;background:none;text-align:left;padding:10px 2px;font-size:13px;color:var(--ink2)}
+.qr b.n{color:var(--ink);font-size:15px} .qr .m{font-size:12px;color:var(--mute)}
+.qr .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.vd{font-weight:800;font-size:11.5px;border-radius:7px;padding:3px 7px;white-space:nowrap} .vd.ok{background:var(--good-soft);color:var(--good)} .vd.mid{background:var(--warn-soft);color:var(--warn)} .vd.bad{background:var(--bad-soft);color:var(--bad)}
+.qd{padding:2px 2px 12px;font-size:13.5px} .qd .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:4px 0 8px}
+.qd .g div{background:var(--line2);border-radius:8px;padding:6px 8px} .qd .g small{display:block;font-size:11px;color:var(--mute);font-weight:600} .qd .g b{font-family:var(--f-num);font-size:14px}
+.qd ul{margin:4px 0;padding-left:18px} .qd li{margin:5px 0}
+.more{width:100%;margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;color:var(--accent);cursor:pointer}
 .note{font-size:12.5px;color:var(--mute);margin:6px 2px}
 </style>
 <link rel="stylesheet" href="tema.css"><script src="nav.js" defer></script></head>
@@ -71,7 +85,23 @@ code{font-family:var(--f-num);font-size:12.5px} .fc code{display:block;margin:3p
   </a>
   <nav class="mkt" aria-label="Piyasa"><a href="kokpit.html" data-m="kokpit">Kokpit</a><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="lab.html" data-m="lab">Lab</a><a href="quant.html" data-m="quant" aria-current="page">Quant</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
   <div class="top"><div><h1>Quant Yolu</h1><div class="status">"How to Become a Quant" makalesinin Türkçe özeti, bu sitenin verisiyle</div></div></div>
-  <p class="int">Makale üç şeyi ölçüyor: <b>Muhakeme</b> (belirsizlikte net düşünmek), <b>İnşa</b> (düşünceyi her gün çalışan sisteme çevirmek) ve <b>Yargı</b> (edge'in nereden geldiğini bilmek). Aşağıda her bölümün özeti var; her birinin altında "Bu sitede" kutusu, o fikrin senin Lab'ında nerede durduğunu gösteriyor. <a class="lnk" href="lab.html">Strateji Lab'a git</a></p>
+  <p class="int">Makale üç şeyi ölçüyor: <b>Muhakeme</b> (belirsizlikte net düşünmek), <b>İnşa</b> (düşünceyi her gün çalışan sisteme çevirmek) ve <b>Yargı</b> (edge'in nereden geldiğini bilmek). En üstte her gece çalışan formül taraması var; altında makalenin bölüm bölüm özeti. Her bölümün altında "Bu sitede" kutusu, o fikrin senin Lab'ında nerede durduğunu gösteriyor. <a class="lnk" href="lab.html">Strateji Lab'a git</a></p>
+
+  <section class="card" id="qt"><h2>Formül taraması</h2>
+    <p class="mut" id="qt-ust" style="margin:0 0 10px">Yükleniyor…</p>
+    <div class="fg"><small>Tür</small><div class="tools" data-f="tur"></div></div>
+    <div class="fg"><small>Büyüklük</small><div class="tools" data-f="bk"></div></div>
+    <div class="fg"><small>Güvenlik</small><div class="tools" data-f="gv"></div></div>
+    <div class="fg"><small>Sharpe gerçek mi? (t ≈ SR √T)</small><div class="tools" data-f="t"></div></div>
+    <div class="fg"><small>Kelly (ne kadar oynanır)</small><div class="tools" data-f="ke"></div></div>
+    <div class="fg"><small>Volatilite (yıllık)</small><div class="tools" data-f="vo"></div></div>
+    <div class="fg"><small>Beta (kıyasa göre)</small><div class="tools" data-f="be"></div></div>
+    <div class="fg"><small>Lab kararı</small><div class="tools" data-f="lb"></div></div>
+    <div class="fg"><small>Sırala</small><div class="tools" data-f="so"></div></div>
+    <div class="clr" id="qt-clr" hidden><span id="qt-clr-t"></span><button id="qt-clr-b">✕ Hepsini temizle</button></div>
+    <div id="qt-list"></div>
+    <p class="note">Her gece Lab taramasıyla aynı varlıklarda (makro, coin, BIST hisse ve endeksleri) hesaplanır; en fazla son 3000 gün. Kıyas: makroda S&amp;P 500, coinde BTC, BIST'te BIST 100. Getiriler risksiz faiz çıkarılmadan hesaplanır; TL bazlı varlıklarda (BIST, gram altın, dolar/TL) enflasyon getiriyi ve Sharpe'ı şişirir, bunları kendi aralarında karşılaştır. Bir satıra dokununca her formülün sonucu sade dille açılır.</p>
+  </section>
 
   <section class="card" id="b1"><h2>1. Quant gerçekte ne yapar?</h2>
     <p>Tanım tek cümle: <b>belirsizliği, ölçülebilir bir üstünlüğü (edge) olan kararlara çevirmek.</b> Koltuk değişse de iş aynı; değişen şey hangi kararın sende olduğu ve ne kadar hızlı vermen gerektiği.</p>
@@ -250,12 +280,85 @@ function sg(){const SR=parseFloat($('#sr').value)||0,T=parseFloat($('#ty').value
   $('#o-yorum').textContent=t>=2?'t ≥ 2: şans eseri olma ihtimali düşük (tek test için).':'t < 2: bu süre ve Sharpe ile sonuç şanstan ayrılamıyor.';}
 ['#sr','#ty','#vo'].forEach(i=>$(i).addEventListener('input',sg));sg();
 
+
+// ---- Formül taraması ----
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('q_'+k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('q_'+k,JSON.stringify(v))}catch(e){}}};
+const pc=(x,d=0)=>x==null?'–':(x>0?'+':'')+fm(x*100,d)+'%', pp=(x,d=0)=>x==null?'–':'%'+fm(x*100,d), nf=(x,d=2)=>x==null?'–':fm(x,d);
+const QF={tur:[['','Hepsi'],['makro','Makro'],['coin','Coin'],['bist','BIST hisse'],['endeks','BIST endeksi']],
+  bk:[['','Hepsi'],['b30','BIST 30'],['b50','BIST 50'],['b100','BIST 100'],['c20','Coin ilk 20'],['c50','Coin ilk 50'],['c100','Coin ilk 100']],
+  gv:[['','Hepsi'],['ok','Uyarısı olmayanlar']],
+  t:[['','Hepsi'],['t3','Çok güçlü (t ≥ 3)'],['t2','Gerçek (t ≥ 2)'],['t0','Belirsiz (0–2)'],['tn','Negatif']],
+  ke:[['','Hepsi'],['kp','Pozitif'],['kn','Negatif (tutma)']],
+  vo:[['','Hepsi'],['v1','%20 altı'],['v2','%20–40'],['v3','%40–80'],['v4','%80 üstü']],
+  be:[['','Hepsi'],['b1','0,5 altı'],['b2','0,5–1'],['b3','1–1,5'],['b4','1,5 üstü']],
+  lb:[['','Hepsi'],['keep','Lab’da KEEP var'],['keept','KEEP ve t ≥ 2']],
+  so:[['t','En güçlü t'],['sr','Sharpe'],['y1','Son 1 yıl'],['ke','Kelly'],['vol','Düşük volatilite'],['beta','Düşük beta'],['dd','Zirveye en uzak']]};
+const QDEF={tur:[],bk:[],gv:[],t:['t2'],ke:[],vo:[],be:[],lb:[],so:['t']};
+const qf=Object.assign(JSON.parse(JSON.stringify(QDEF)),LS.get('tf',{}));
+let QR=[],qN=40,UYE={},RANK={};
+const BKX={b30:'XU030',b50:'XU050',b100:'XU100'},BKC={c20:20,c50:50,c100:100};
+const bkOk=r=>qf.bk.some(b=>BKX[b]?r.tur==='bist'&&(UYE[r.k]||[]).includes(BKX[b]):r.tur==='coin'&&(RANK[r.k]||1e9)<=BKC[b]);
+const bkAd=r=>r.tur==='bist'?((UYE[r.k]||[]).includes('XU030')?'BIST 30':(UYE[r.k]||[]).includes('XU050')?'BIST 50':(UYE[r.k]||[]).includes('XU100')?'BIST 100':''):r.tur==='coin'&&RANK[r.k]<1e9?`#${RANK[r.k]}`:'';
+const UYA={taban:'Taban serisi yaşadı: gerçekte satamayabilirdin',sig:'İşlem hacmi düşük: büyük tutarla girip çıkmak zor',sepet:'Üye hisselerden hesaplanan sepet; birebir alınıp satılamaz'};
+const KIY=r=>r.tur==='coin'?'BTC':r.tur==='makro'?'S&P 500':'BIST 100';
+const SAD={hp:'HP trend',knn:'kNN',vol:'Volatilite hedefleme',don:'Donchian'};
+const labT=r=>{const T=(r.t1-r.ts)/31557600000;return Object.entries(r.s||{}).filter(([,v])=>v.kr==='KEEP').map(([k,v])=>[k,v,v.sh*Math.sqrt(T)]);};
+const tEt=t=>t==null?['mid','?']:t>=3?['ok','Çok güçlü']:t>=2?['ok','Gerçek']:t>0?['mid','Belirsiz']:['bad','Negatif'];
+const inB=(x,lo,hi)=>x!=null&&x>=lo&&x<hi;
+function qOk(r){const q=r.q;if(!q)return false;
+  if(qf.tur.length&&!qf.tur.includes(r.tur))return false; if(qf.bk.length&&!bkOk(r))return false; if(qf.gv.length&&(r.uy||[]).length)return false;
+  if(qf.t.length&&!qf.t.some(f=>f==='t3'?q.t>=3:f==='t2'?q.t>=2:f==='t0'?inB(q.t,0,2):q.t<0))return false;
+  if(qf.ke.length&&!qf.ke.some(f=>f==='kp'?q.kelly>0:q.kelly<=0))return false;
+  if(qf.vo.length&&!qf.vo.some(f=>({v1:inB(q.vol,0,.2),v2:inB(q.vol,.2,.4),v3:inB(q.vol,.4,.8),v4:q.vol>=.8})[f]))return false;
+  if(qf.be.length&&!qf.be.some(f=>({b1:inB(q.beta,-9,.5),b2:inB(q.beta,.5,1),b3:inB(q.beta,1,1.5),b4:q.beta>=1.5})[f]))return false;
+  if(qf.lb.length){const L=labT(r);if(!qf.lb.some(f=>f==='keep'?L.length:L.some(x=>x[2]>=2)))return false;}
+  return true;}
+const SO={t:(a,b)=>b.q.t-a.q.t,sr:(a,b)=>b.q.sr-a.q.sr,y1:(a,b)=>b.q.y1-a.q.y1,ke:(a,b)=>b.q.kelly-a.q.kelly,vol:(a,b)=>a.q.vol-b.q.vol,beta:(a,b)=>(a.q.beta??9)-(b.q.beta??9),dd:(a,b)=>a.q.dd-b.q.dd};
+function qChips(){document.querySelectorAll('#qt [data-f]').forEach(el=>{const f=el.dataset.f,v=qf[f];
+  el.innerHTML=QF[f].map(([k,ad])=>`<button class="chip" data-v="${k}" aria-pressed="${f==='so'?v[0]===k:k===''?!v.length:v.includes(k)}">${esc(ad)}</button>`).join('');});
+  const n=Object.keys(QDEF).filter(f=>JSON.stringify([...qf[f]].sort())!==JSON.stringify([...QDEF[f]].sort())).length;
+  $('#qt-clr').hidden=!n;$('#qt-clr-t').textContent=`${n} filtre değişti`;}
+document.querySelectorAll('#qt [data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const f=el.dataset.f,v=b.dataset.v;
+  if(f==='so')qf.so=[v];else if(v==='')qf[f]=[];else qf[f]=qf[f].includes(v)?qf[f].filter(x=>x!==v):[...qf[f],v];LS.set('tf',qf);qN=40;qChips();qList();}));
+$('#qt-clr-b').addEventListener('click',()=>{for(const f in QDEF)qf[f]=[...QDEF[f]];qf.t=[];LS.set('tf',qf);qN=40;qChips();qList();});
+function kel(k){if(k==null)return'–';if(k<=0)return'tutma';return k>5?'5+ kat':k>=1?fm(k,1)+' kat':pp(k);}
+function detay(r){const q=r.q,L=labT(r),yt=Math.max(0,4/(q.sr*q.sr));
+  const gy=q.gv!=null&&q.vol?(q.gv>q.vol*1.15?'uzun vadeli ortalamasının üstünde: piyasa şu an daha sert sallanıyor':q.gv<q.vol*0.85?'uzun vadeli ortalamasının altında: sakin bir dönem':'uzun vadeli ortalamasına yakın'):'';
+  return `<div class="qd"><div class="g">
+    <div><small>Yıllık getiri μ</small><b>${pc(q.mu)}</b></div><div><small>Volatilite σ</small><b>${pp(q.vol)}</b></div><div><small>Sharpe μ/σ</small><b>${nf(q.sr)}</b></div><div><small>t ≈ SR√T</small><b>${nf(q.t)}</b></div>
+    <div><small>Büyüme g</small><b>${pc(q.g)}</b></div><div><small>Kelly f*</small><b>${kel(q.kelly)}</b></div><div><small>GARCH yarın σ</small><b>${pp(q.gv)}</b></div><div><small>Vol. hedef %20</small><b>${q.w20==null?'–':q.w20>=1?'%100':pp(q.w20)}</b></div>
+    <div><small>Beta (${KIY(r)})</small><b>${nf(q.beta)}</b></div><div><small>Korelasyon ρ</small><b>${nf(q.rho)}</b></div><div><small>Son 1 yıl</small><b>${pc(q.y1)}</b></div><div><small>En büyük düşüş</small><b>${pc(q.mdd)}</b></div></div>
+  <ul>
+   <li><b>Değer mi?</b> ${fm(q.T,1)} yıllık veride yıllık ortalama getiri ${pc(q.mu)}, sallantı ${pp(q.vol)}; her birim risk için ${nf(q.sr)} getiri (Sharpe).</li>
+   <li><b>Gerçek mi?</b> t = ${nf(q.sr)} × √${fm(q.T,1)} = <b>${nf(q.t)}</b>. ${q.t>=2?'2’nin üstünde: bu getiri büyük ihtimalle şans değil.':q.sr>0?`2’nin altında: şanstan ayrılamıyor. Bu Sharpe ile t = 2 için yaklaşık ${fm(yt,0)} yıl veri gerekir.`:'Getiri negatif; elde tutmak geçmişte para kaybettirmiş.'}</li>
+   <li><b>Sallantı büyümeyi ne kadar yedi?</b> Ortalama ${pc(q.mu)} iken bileşik büyüme ${pc(q.g)}; aradaki fark yaklaşık ½σ² = ${pp(q.drag,1)} kadar.</li>
+   <li><b>Ne kadar oynanır?</b> ${q.kelly>0?`Tam Kelly f* = μ/σ² = ${kel(q.kelly)}. Profesyoneller yarısını kullanır: ${kel(q.kelly/2)}. ${q.kelly>1?'1’in üstü borçla (kaldıraç) almak demek; geçmiş getiri geleceğe taşınmazsa çok tehlikeli.':''}`:'Kelly negatif: geçmiş getiriye göre hiç tutmamak en iyisiymiş.'}</li>
+   <li><b>Şu an ne kadar sallanıyor?</b> GARCH yarın için yıllık ${pp(q.gv)} tahmin ediyor (son 60 gün ${pp(q.v60)}); ${gy}. %20 risk hedefleyen biri paranın ${q.w20>=1?'tamamını':pp(q.w20)+'’ini'} buna koyardı.</li>
+   <li><b>Neyle birlikte hareket ediyor?</b> ${q.beta==null?'Kıyasın kendisi ya da ortak veri yok.':`${KIY(r)} %1 oynadığında ortalama %${fm(q.beta,2)} oynuyor (beta); korelasyon ${nf(q.rho)}. ${q.rho!=null&&Math.abs(q.rho)<0.3?'Zayıf bağ: çeşitlendirme sağlar.':''}`}</li>
+   <li><b>En kötü ne oldu?</b> Zirveden en büyük düşüş ${pc(q.mdd)}; şu an son 1 yılın zirvesinin ${pc(q.dd)} altında.</li>
+   <li><b>Lab ne diyor?</b> ${L.length?L.map(([k,v,t])=>`${SAD[k]} KEEP (test t ≈ ${nf(t)}${t>=2?', gerçek':', şanstan ayrılamıyor'})`).join('; '):'Lab stratejilerinden hiçbiri KEEP almadı.'}</li>
+  </ul>${(r.uy||[]).map(u=>`<p style="margin:4px 0;color:var(--warn);font-weight:700">⚠ ${UYA[u]}</p>`).join('')}</div>`;}
+function qList(){const L=QR.filter(qOk).sort(SO[qf.so[0]]||SO.t);
+  $('#qt-list').innerHTML=(L.length?`<p class="note" style="margin:0 0 4px">${L.length} sonuç</p>`:'<p class="note">Bu filtrelere uyan varlık yok. "Sharpe gerçek mi?" filtresini genişletmeyi dene.</p>')+
+   L.slice(0,qN).map(r=>{const q=r.q,[c,e]=tEt(q.t);return `<div class="qr"><button data-k="${esc(r.tur+':'+r.k)}" aria-expanded="false"><span><b class="n">${esc(r.ad)}</b>${bkAd(r)?` <span class="m">${bkAd(r)}</span>`:''}<br>
+    <span class="m">Sharpe ${nf(q.sr)} · t ${nf(q.t,1)} · σ ${pp(q.vol)} · Kelly ${kel(q.kelly)} · 1 yıl ${pc(q.y1)}${q.beta!=null?` · β ${nf(q.beta)}`:''}</span>${(r.uy||[]).length?`<br><b style="font-size:12px;color:var(--warn)">⚠ ${r.uy.map(u=>UYA[u].split(':')[0]).join(', ')}</b>`:''}</span>
+    <span class="r"><span class="vd ${c}">${e}</span>${labT(r).length?'<span class="vd ok">Lab KEEP</span>':''}</span></button></div>`;}).join('')+
+   (L.length>qN?`<button class="more" id="qt-more">${Math.min(40,L.length-qN)} tane daha göster</button>`:'');
+  const m=$('#qt-more');if(m)m.addEventListener('click',()=>{qN+=40;qList();});}
+$('#qt-list').addEventListener('click',e=>{const b=e.target.closest('.qr>button');if(!b)return;const w=b.parentElement,op=w.querySelector('.qd');
+  if(op){op.remove();b.setAttribute('aria-expanded','false');return;}const r=QR.find(x=>x.tur+':'+x.k===b.dataset.k);if(r){w.insertAdjacentHTML('beforeend',detay(r));b.setAttribute('aria-expanded','true');}});
+fetch('data/sektor.json').then(r=>r.json()).then(j=>{UYE=j.map||{};if(QR.length)qList();}).catch(()=>{});
+fetch('data/arz.json').then(r=>r.json()).then(j=>{for(const[k,L]of Object.entries(j.coins||{}))RANK[k]=Math.min(...(Array.isArray(L)?L:[L]).map(x=>x.rk||1e9));if(QR.length)qList();}).catch(()=>{});
+qChips();
 fetch('data/lab_tara.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+  QR=j.rows.filter(r=>r.q);const gd=new Date(j.generated).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  $('#qt-ust').textContent=QR.length?`${fm(QR.length)} varlık · son tarama ${gd}. Varsayılan filtre: Sharpe’ı istatistiksel olarak gerçek olanlar (t ≥ 2).`:'Formül ölçüleri ilk gece taramasından sonra burada görünecek.';qList();
   let n=0,k=0,w=0;for(const r of j.rows){for(const s of Object.values(r.s||{})){n++;if(s.kr==='KEEP')k++;else if(s.kr==='İZLE'||s.kr==='IZLE')w++;}}
   let kk=0,k2=0;for(const r of j.rows){const T=(r.t1-r.ts)/31557600000;for(const x of Object.values(r.s||{})){if(x.kr!=='KEEP'||!(T>0))continue;kk++;if(x.sh*Math.sqrt(T)>=2)k2++;}}
   $('#sg-t').innerHTML=`Taramadaki <b>${fm(kk)}</b> KEEP'in test dönemi Sharpe'ı ve süresiyle t ≈ SR√T hesaplandığında, <b>${fm(k2)}</b> tanesi t ≥ 2 eşiğini geçiyor. Gerisi, test süresi o Sharpe'ı kanıtlamaya yetmediği için istatistiksel olarak şanstan ayrılamıyor. Not: çok sayıda test yapıldığı için t ≥ 2 bile tek başına yeterli değil.`;
   $('#mt-t').innerHTML=`Gece taraması şu an <b>${fm(j.rows.length)}</b> varlıkta toplam <b>${fm(n)}</b> strateji testi yapıyor; <b>${fm(k)}</b> tanesi KEEP, <b>${fm(w)}</b> tanesi İZLE çıkmış. Bu kadar çok deneme olunca KEEP'lerin bir kısmı şans eseridir. Hangisinin olduğunu bu sayıdan ayıramazsın; bu yüzden KEEP'i "nedeni var mı?" sorusu (Bölüm 4) ve birkaç haftalık kâğıt üzerinde izleme ile doğrula.`;
-}).catch(()=>{$('#mt-t').textContent='Tarama verisi şu an yüklenemedi.';$('#sg-t').textContent='Tarama verisi şu an yüklenemedi.';});
+}).catch(()=>{$('#mt-t').textContent='Tarama verisi şu an yüklenemedi.';$('#qt-ust').textContent='Tarama verisi şu an yüklenemedi.';$('#sg-t').textContent='Tarama verisi şu an yüklenemedi.';});
 fetch('/api/login',{method:'OPTIONS'}).then(r=>{if(r.status!==404&&r.status!==503)$('#logout').hidden=false;}).catch(()=>{});
 $('#logout').addEventListener('click',e=>{e.preventDefault();fetch('/api/logout').finally(()=>{location.href='/login.html';});});
 </script>
