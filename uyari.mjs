@@ -65,13 +65,22 @@ if (vixD) { const w = haftalik(vixD), n = w.c.length - 1, v = w.c[n];
     renk: v >= 40 ? 'kirmizi' : v >= 25 ? 'sari' : 'yesil', deger: String(r2(v)), alt: v >= 40 ? '40 üstü: kriz bölgesi' : v >= 25 ? '25–40: tedirgin' : '25 altı: sakin',
     ne: 'Yükseldikçe piyasa daha çok korkuyor. 25 üstü dikkat, 40 üstü kriz bölgesi. ULUDAĞ’ın SAR seviyeleri: haftalık direnç 36–40, sonra 50–55.',
     gecmis: 'Zirveler: Ekim 2008’de 96, Mart 2020’de 85, Ağustos 2024’te 66, Nisan 2025’te 60.', kaynak: 'Cboe', esik: 25, seri: son(w), tarih: gun(w.t[n]) });
-  const e1 = ema(w.c, 100), e2 = ema(w.c, 200), fk = e1[n] - e2[n]; let kes = null;
-  for (let i = n; i > 0; i--) if ((e1[i] - e2[i]) * (e1[i - 1] - e2[i - 1]) < 0) { kes = i; break; }
-  K.push({ id: 'uludag', ad: 'ULUDAĞ’ın kesişmesi (tahmini)', kisa: 'VIX’in 100 haftalık ortalaması 200 haftalığı yukarı kesti mi',
-    renk: fk > 0 ? 'sari' : 'yesil', deger: fk > 0 ? 'Yukarıda' : 'Aşağıda', alt: `Fark ${fk > 0 ? '+' : ''}${r2(fk)}${kes != null ? ` · son kesişme ${gun(w.t[kes])}` : ''}`,
-    ne: 'ULUDAĞ’ın “2 yıl sıkıntılı” uyarısına en çok benzeyen sinyal. Göstergesini açıklamadığı için birebir aynı olduğu kesin değil. Ortalamalar tekrar aşağı keserse sinyal iptal.',
-    gecmis: 'Kasım 2007 ve Aralık 2018’de krizden 11–15 ay önce yandı; ama 1996, 2011, 2020 ve Mart 2026’da da yandı. Tek başına zayıf: 7 sinyalin 2’si.',
-    kaynak: 'Kendi testimiz, 1990–2026 haftalık', seri: { t: son(w).t, c: e1.slice(-156).map(r2), c2: e2.slice(-156).map(r2) }, tarih: gun(w.t[n]) });
+  // ULUDAĞ'ın kesişmesi: VIX haftalık 150 / 300 ağırlıklı ortalama (WMA) yukarı kesişmesi. 2007-12 ve 2019-03'te 10–12 ay önce yandı.
+  const wma = (x, n) => x.map((_, i) => { if (i < n - 1) return null; let s = 0, d = 0; for (let k = 0; k < n; k++) { s += x[i - k] * (n - k); d += n - k; } return s / d; });
+  const e1 = wma(w.c, 150), e2 = wma(w.c, 300), fk = e1[n] - e2[n]; let kes = null, yon = null;
+  for (let i = n; i > 300; i--) if (e1[i - 1] != null && e2[i - 1] != null && (e1[i] - e2[i]) * (e1[i - 1] - e2[i - 1]) < 0) { kes = i; yon = e1[i] > e2[i] ? 'yukari' : 'asagi'; break; }
+  const AYL = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], ay = (t, m) => { const d = new Date(t); d.setUTCMonth(d.getUTCMonth() + m); return `${AYL[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const gecen = kes != null ? Math.floor((w.t[n] - w.t[kes]) / 2.63e9) : null, aktif = fk > 0 && yon === 'yukari';
+  const pencere = aktif && gecen >= 10 && gecen <= 14, kesV = kes != null ? r2(w.c[kes]) : null;
+  K.push({ id: 'uludag', ad: 'ULUDAĞ’ın VIX kesişmesi', kisa: 'VIX’in ~3 yıllık ortalaması (150 hafta), ~6 yıllığını (300 hafta) yukarı kesti mi',
+    renk: pencere ? 'kirmizi' : aktif ? 'sari' : 'yesil', deger: aktif ? `${gecen}. ay` : 'İptal',
+    alt: aktif ? `Kesişme ${gun(w.t[kes])} (VIX ${kesV}). Geçmişte etki 10–14 ay sonra: ${ay(w.t[kes], 10)} – ${ay(w.t[kes], 14)}${pencere ? ' — ŞU AN PENCEREDE' : ''}`
+      : `Ortalamalar tekrar aşağı kesti${kes != null ? ` (${gun(w.t[kes])})` : ''}: sinyal iptal`,
+    ne: `ULUDAĞ’ın “VIX gelecekte kriz sinyali verdi” dediği, paylaşmadığı göstergeye en çok uyan ölçü. Uzun vadeli korku ortalaması yükseliyorsa, piyasanın taban korkusu kalıcı olarak yukarı kaymış demektir. Kendi sözü: “VIX’i düşük piyasada devreye sokmuyorlar; önce çoğu enstrüman yükselir, 10–14 ay sonra etki eder, arada tepkiler olur.” ${aktif && kesV >= 30 ? 'Dikkat: bu sefer kesişme VIX yüksekken (' + kesV + ') geldi; 2007 ve 2019’da sakin piyasada (14–23) gelmişti. Kriz içinde gelen 2001 kesişmesi sonrası büyük patlama olmadı.' : ''} Ortalamalar tekrar aşağı keserse kutu yeşile döner ve Telegram’dan “iptal” mesajı gelir.`,
+    gecmis: 'Tem 1996 → 27 ay sonra VIX 50 (borsa önce +%86). Eyl 2001 → kriz içindeydi. Ara 2007 → 10 ay sonra VIX 96, S&P −%54. Haz 2016 → 20 ay sonra VIX 50. Mar 2019 → 12 ay sonra VIX 85, S&P −%32. 5 sinyalin 2’si büyük kriz, 2’si orta stres.',
+    kaynak: 'ULUDAĞ tweetleri (20.12.2026) + kendi testimiz, haftalık VIX 1990–2026; göstergesi açıklanmadığı için birebir aynı olduğu kesin değil',
+    seri: { t: son(w).t, c: e1.slice(-156).map(r2), c2: e2.slice(-156).map(r2) }, tarih: gun(w.t[n]),
+    takvim: aktif ? { kes: gun(w.t[kes]), bas: ay(w.t[kes], 10), bit: ay(w.t[kes], 14), gecen } : null });
   // 5) VIX/VIX3M
   if (v3D) { const w3 = haftalik(v3D), m = new Map(w3.t.map((t, i) => [gun(t), w3.c[i]])), R = { t: [], c: [] };
     for (let i = 0; i < w.t.length; i++) { const y = m.get(gun(w.t[i])); if (y) { R.t.push(w.t[i]); R.c.push(w.c[i] / y); } }
