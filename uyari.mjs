@@ -9,7 +9,7 @@ function csv(txt) { const L = txt.trim().split('\n').slice(1), t = [], c = [];
   for (const s of L) { const [d, v] = s.split(','); const x = parseFloat(v); if (isFinite(x)) { t.push(Date.parse(d.trim() + 'T00:00:00Z')); c.push(x); } }
   return c.length ? { t, c } : null; }
 async function fred(id) {
-  const U = [`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=1990-01-01`];
+  const U = [`https://hatofinancial.netlify.app/.netlify/functions/fred?id=${id}`, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`]; // önce sitenin aracısı (GitHub IP'leri FRED'de zaman aşımına düşüyor)
   for (const u of U) {
     try { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', accept: 'text/csv,*/*' }, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error('HTTP ' + r.status); const d = csv(await r.text()); if (d) return d;

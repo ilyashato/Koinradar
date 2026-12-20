@@ -10,4 +10,4 @@ export default async (req, context) => {
     return Response.redirect(new URL('/login.html?next=' + encodeURIComponent(url.pathname), url), 302);
   return new Response('Giriş gerekli', { status: 401 });
 };
-export const config = { path: '/*', excludedPath: ['/login.html', '/admin.html', '/api/*', '/favicon.ico'] };
+export const config = { path: '/*', excludedPath: ['/login.html', '/admin.html', '/api/*', '/favicon.ico', '/.netlify/functions/fred'] };
