@@ -31,8 +31,8 @@ const son = (w, n = 156) => ({ t: w.t.slice(-n).map(gun), c: w.c.slice(-n).map(r
 
 const [vixD, v3D, hy, eg0, nf, sahm] = await Promise.all([yahoo('^VIX', false), yahoo('^VIX3M', false), fred('BAMLH0A0HYM2'), fred('T10Y3M'), fred('NFCI'), fred('SAHMREALTIME')]);
 let eg = eg0;
-if (!hy) for (const u of ['https://api.stlouisfed.org/fred/series?series_id=T10Y3M', 'https://alfred.stlouisfed.org/', 'https://fred.stlouisfed.org/', 'https://hatofinancial.netlify.app/.netlify/functions/fred?id=NFCI']) { // erişim tanısı
-  try { const o = execFileSync('curl', ['-s', '-o', '/dev/null', '-w', '%{http_code} %{time_total}', '--max-time', '25', u], { encoding: 'utf8' }); console.log('tanı', u, o); } catch (e) { console.log('tanı', u, 'erişilemedi'); } }
+if (!hy) for (const u of ['https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI&cosd=2025-01-01', 'https://fred.stlouisfed.org/series/NFCI/downloaddata/NFCI.csv', 'https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI', 'https://fred.stlouisfed.org/data/NFCI.txt', 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI']) { // erişim tanısı
+  try { const o = execFileSync('curl', ['-sL', '-o', '/tmp/t.out', '-w', '%{http_code} %{time_total} %{size_download}', '--max-time', '90', '-A', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', u], { encoding: 'utf8' }); console.log('tanı', u, o, readFileSync('/tmp/t.out', 'utf8').slice(0, 80).replace(/\n/g, ' ')); } catch (e) { console.log('tanı', u, 'erişilemedi'); } }
 if (!eg) { const [tn, ir] = await Promise.all([yahoo('^TNX', false), yahoo('^IRX', false)]); // yedek: Yahoo 10 yıllık − 13 haftalık
   if (tn && ir) { const m = new Map(ir.t.map((t, i) => [gun(t), ir.c[i]])); eg = { t: [], c: [] }; for (let i = 0; i < tn.t.length; i++) { const y = m.get(gun(tn.t[i])); if (y != null) { eg.t.push(tn.t[i]); eg.c.push(tn.c[i] - y); } } console.log('Faiz eğrisi Yahoo yedeğinden'); } }
 const K = [];
