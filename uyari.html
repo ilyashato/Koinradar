@@ -75,7 +75,7 @@ svg.sp{width:100%;height:70px;display:block;margin:8px 0 2px}
     <li>Grafikler son 3 yılı gösterir; kesik çizgi alarm eşiği.</li>
     <li>Bir kutunun rengi değişince Telegram'dan mesaj gelir.</li></ol></div>
   <div id="kartlar"></div>
-  <h3 style="margin:18px 0 8px;font-size:15px">Teyit göstergeleri</h3>
+  <h3 id="teyh" style="margin:18px 0 8px;font-size:15px" hidden>Teyit göstergeleri</h3>
   <div class="tey" id="tey"></div>
   <p class="note">Veriler her iş günü ABD kapanışından sonra güncellenir (Cboe, FRED). Testler 1990–2026 haftalık veriyle yapıldı; 10 büyük VIX olayı var, yani örnek az. Herhangi bir 2 yıllık dönemde VIX'in 40'ı görme oranı zaten %64; bu yüzden hiçbir gösterge kesin değildir. Yatırım tavsiyesi değildir. <a class="lnk" href="quant.html">Quant sayfası</a></p>
 
@@ -94,7 +94,7 @@ fetch('data/uyari.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject
   <div class="dg"><b>${esc(k.deger)}</b><span class="${k.renk}">● ${AD[k.renk]}</span></div></div>
   <div class="alt">${esc(k.alt)}</div>${sp(k.seri,k.esik)}${k.seri&&k.seri.c2?'<p class="kay">Mavi: 100 haftalık ortalama · gri: 200 haftalık ortalama</p>':''}
   <p>${esc(k.ne)}</p><details><summary>Geçmişte ne yaptı?</summary><p>${esc(k.gecmis)}</p><p class="kay">Kaynak: ${esc(k.kaynak)} · veri ${esc(k.tarih)}</p></details></section>`).join('');
- $('#tey').innerHTML=j.teyit.map(t=>`<div><small>${esc(t.ad)}</small><b class="${t.renk}">${esc(t.deger)}</b><small>${esc(t.not)}</small></div>`).join('');
+ $('#teyh').hidden=!j.teyit.length;$('#tey').innerHTML=j.teyit.map(t=>`<div><small>${esc(t.ad)}</small><b class="${t.renk}">${esc(t.deger)}</b><small>${esc(t.not)}</small></div>`).join('');
 }).catch(()=>{$('#st').textContent='Veri henüz yok ya da yüklenemedi.';});
 fetch('/api/login',{method:'OPTIONS'}).then(r=>{if(r.status!==404&&r.status!==503)$('#logout').hidden=false;}).catch(()=>{});
 $('#logout').addEventListener('click',e=>{e.preventDefault();fetch('/api/logout').finally(()=>{location.href='/login.html';});});
