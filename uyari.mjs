@@ -1,0 +1,89 @@
+// VIX Erken Uyarı: akademik olarak sınanmış öncü göstergeler + ULUDAĞ'ın VIX kesişmesi.
+// Kaynak: Yahoo (^VIX, ^VIX3M), FRED CSV (BAMLH0A0HYM2, T10Y3M, NFCI, SAHMREALTIME). Çıktı: data/uyari.json
+// Renk değişince Telegram'a yazar (TG_TOKEN/TG_CHAT). Kullanım: node uyari.mjs [--kuru]
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { yahoo } from './sar.mjs';
+const kuru = process.argv.includes('--kuru'), SITE = 'https://hatofinancial.netlify.app/uyari.html';
+async function fred(id) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { headers: { 'user-agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error(r.status);
+      const L = (await r.text()).trim().split('\n').slice(1), t = [], c = [];
+      for (const s of L) { const [d, v] = s.split(','); const x = parseFloat(v); if (isFinite(x)) { t.push(Date.parse(d + 'T00:00:00Z')); c.push(x); } }
+      if (c.length) return { t, c };
+    } catch (e) { console.warn('FRED', id, e.message); await new Promise(r => setTimeout(r, 3000)); }
+  }
+  return null;
+}
+// haftalık: her ISO haftanın son değeri (kapanış) ve en yükseği
+function haftalik(d) { const o = { t: [], c: [], h: [] }; let k0 = null;
+  for (let i = 0; i < d.t.length; i++) { const dt = new Date(d.t[i]), wd = (dt.getUTCDay() + 6) % 7, k = Math.floor((d.t[i] - wd * 864e5) / 864e5);
+    const hi = d.h ? d.h[i] : d.c[i];
+    if (k !== k0) { o.t.push(d.t[i]); o.c.push(d.c[i]); o.h.push(hi); k0 = k; } else { const j = o.t.length - 1; o.t[j] = d.t[i]; o.c[j] = d.c[i]; o.h[j] = Math.max(o.h[j], hi); } }
+  return o; }
+const ema = (x, n) => { const a = 2 / (n + 1), o = [x[0]]; for (let i = 1; i < x.length; i++) o.push(a * x[i] + (1 - a) * o[i - 1]); return o; };
+const r2 = x => x == null ? null : Math.round(x * 100) / 100, gun = t => new Date(t).toISOString().slice(0, 10);
+const son = (w, n = 156) => ({ t: w.t.slice(-n).map(gun), c: w.c.slice(-n).map(r2) });
+
+const [vixD, v3D, hy, eg, nf, sahm] = await Promise.all([yahoo('^VIX', false), yahoo('^VIX3M', false), fred('BAMLH0A0HYM2'), fred('T10Y3M'), fred('NFCI'), fred('SAHMREALTIME')]);
+const K = [];
+// 1) Kredi farkı: 52 haftalık dipten +1 puan
+if (hy) { const w = haftalik(hy), n = w.c.length - 1, dip = Math.min(...w.c.slice(Math.max(0, n - 52), n + 1)), fark = w.c[n] - dip;
+  K.push({ id: 'kredi', ad: 'Şirket borçlanma riski', kisa: 'Riskli şirketlerin borç faizi, devlet faizinin ne kadar üstünde (HY OAS)',
+    renk: fark >= 1 ? 'kirmizi' : fark >= 0.6 ? 'sari' : 'yesil', deger: `%${r2(w.c[n])}`, alt: `Son 1 yılın dibinden +${r2(fark)} puan (alarm eşiği +1,00)`,
+    ne: 'Yatırımcılar şirketlere borç verirken daha fazla faiz istemeye başlarsa korku artıyor demektir. Bu fark son 1 yılın en düşüğünden 1 puan açılınca alarm verir.',
+    gecmis: 'Temmuz 2007 (2008 krizinden 14 ay önce) ve Kasım 2018 (pandemi çöküşünden 15 ay önce) yandı. 1997’den beri 8 sinyalin 6’sında 2 yıl içinde VIX 40’ı geçti.',
+    kaynak: 'Gilchrist & Zakrajšek (2012); Credit Suisse: son 9 borsa zirvesinin 8’inde önceden açıldı', esik: dip + 1, seri: son(w), tarih: gun(w.t[n]) }); }
+// 2) Getiri eğrisi 10Y–3M: ters dönme ve düzelme
+if (eg) { const w = haftalik(eg), n = w.c.length - 1, x = w.c; let dz = null, ters = x[n] < 0;
+  for (let i = 13; i <= n; i++) if (x[i] > 0 && x.slice(i - 13, i).every(v => v < 0)) dz = i;
+  const dzAy = dz != null ? (w.t[n] - w.t[dz]) / 2.63e9 : null, aktif = dzAy != null && dzAy <= 12;
+  K.push({ id: 'egri', ad: 'Faiz eğrisi', kisa: '10 yıllık ABD faizi eksi 3 aylık faiz (10Y–3M)',
+    renk: aktif ? 'kirmizi' : ters ? 'sari' : 'yesil', deger: `${x[n] > 0 ? '+' : ''}${r2(x[n])} puan`,
+    alt: aktif ? `Ters dönmeden çıktı: ${gun(w.t[dz])} (${Math.round(dzAy)} ay önce)` : ters ? 'Ters dönmüş: kısa vade faizi uzun vadeden yüksek' : (dz != null ? `Normal. Son düzelme ${gun(w.t[dz])}` : 'Normal'),
+    ne: 'Normalde uzun vadeli faiz kısa vadeliden yüksektir. Tersine dönerse (eksi) piyasa kötü günler bekliyor demektir; asıl tehlike, bu ters durum bitip eğri yeniden artıya geçtikten sonraki 1 yıldır.',
+    gecmis: 'Mayıs 2007, Ekim 2019 ve Aralık 2024’teki düzelmelerin hepsinden sonra 2 yıl içinde VIX 40’ı gördü (4’te 4).',
+    kaynak: 'Estrella & Mishkin; New York Fed resesyon modeli', esik: 0, seri: son(w), tarih: gun(w.t[n]) }); }
+// 3) VIX seviyesi + 4) ULUDAĞ kesişmesi
+if (vixD) { const w = haftalik(vixD), n = w.c.length - 1, v = w.c[n];
+  K.push({ id: 'vix', ad: 'Korku endeksi (VIX)', kisa: 'ABD borsasında önümüzdeki 30 gün için beklenen sallantı',
+    renk: v >= 40 ? 'kirmizi' : v >= 25 ? 'sari' : 'yesil', deger: String(r2(v)), alt: v >= 40 ? '40 üstü: kriz bölgesi' : v >= 25 ? '25–40: tedirgin' : '25 altı: sakin',
+    ne: 'Yükseldikçe piyasa daha çok korkuyor. 25 üstü dikkat, 40 üstü kriz bölgesi. ULUDAĞ’ın SAR seviyeleri: haftalık direnç 36–40, sonra 50–55.',
+    gecmis: 'Zirveler: Ekim 2008’de 96, Mart 2020’de 85, Ağustos 2024’te 66, Nisan 2025’te 60.', kaynak: 'Cboe', esik: 25, seri: son(w), tarih: gun(w.t[n]) });
+  const e1 = ema(w.c, 100), e2 = ema(w.c, 200), fk = e1[n] - e2[n]; let kes = null;
+  for (let i = n; i > 0; i--) if ((e1[i] - e2[i]) * (e1[i - 1] - e2[i - 1]) < 0) { kes = i; break; }
+  K.push({ id: 'uludag', ad: 'ULUDAĞ’ın kesişmesi (tahmini)', kisa: 'VIX’in 100 haftalık ortalaması 200 haftalığı yukarı kesti mi',
+    renk: fk > 0 ? 'sari' : 'yesil', deger: fk > 0 ? 'Yukarıda' : 'Aşağıda', alt: `Fark ${fk > 0 ? '+' : ''}${r2(fk)}${kes != null ? ` · son kesişme ${gun(w.t[kes])}` : ''}`,
+    ne: 'ULUDAĞ’ın “2 yıl sıkıntılı” uyarısına en çok benzeyen sinyal. Göstergesini açıklamadığı için birebir aynı olduğu kesin değil. Ortalamalar tekrar aşağı keserse sinyal iptal.',
+    gecmis: 'Kasım 2007 ve Aralık 2018’de krizden 11–15 ay önce yandı; ama 1996, 2011, 2020 ve Mart 2026’da da yandı. Tek başına zayıf: 7 sinyalin 2’si.',
+    kaynak: 'Kendi testimiz, 1990–2026 haftalık', seri: { t: son(w).t, c: e1.slice(-156).map(r2), c2: e2.slice(-156).map(r2) }, tarih: gun(w.t[n]) });
+  // 5) VIX/VIX3M
+  if (v3D) { const w3 = haftalik(v3D), m = new Map(w3.t.map((t, i) => [gun(t), w3.c[i]])), R = { t: [], c: [] };
+    for (let i = 0; i < w.t.length; i++) { const y = m.get(gun(w.t[i])); if (y) { R.t.push(w.t[i]); R.c.push(w.c[i] / y); } }
+    const q = R.c.length - 1, r = R.c[q];
+    K.push({ id: 'vade', ad: 'Korkunun vadesi', kisa: 'Bu ayın korkusu, 3 ay sonrasının korkusuna oranla (VIX / VIX3M)',
+      renk: r >= 1 ? 'kirmizi' : r >= 0.92 ? 'sari' : 'yesil', deger: String(r2(r)), alt: r >= 1 ? '1 üstü: piyasa korkuyu şimdi yaşıyor' : '1 altı: normal düzen',
+      ne: 'Normalde uzak gelecek daha belirsiz sayılır, oran 1’in altındadır. 1’i geçerse korku “şimdi” demektir; genelde krizin içindeyken yanar, erken uyarı değil teyittir.',
+      gecmis: '2008, 2020, Ağustos 2024 ve Nisan 2025 çöküşlerinde 1’in üstüne çıktı.', kaynak: 'Cboe vade yapısı', esik: 1, seri: son({ t: R.t, c: R.c }), tarih: gun(R.t[q]) }); } }
+// Teyit: NFCI, Sahm
+const T = [];
+if (nf) { const n = nf.c.length - 1; T.push({ ad: 'Finansal koşullar (Chicago Fed NFCI)', deger: r2(nf.c[n]), renk: nf.c[n] > 0 ? 'kirmizi' : 'yesil', not: nf.c[n] > 0 ? 'Sıfır üstü: kredi koşulları sıkı' : 'Sıfır altı: koşullar gevşek', tarih: gun(nf.t[n]) }); }
+if (sahm) { const n = sahm.c.length - 1; T.push({ ad: 'Sahm kuralı (işsizlik)', deger: r2(sahm.c[n]), renk: sahm.c[n] >= 0.5 ? 'kirmizi' : sahm.c[n] >= 0.3 ? 'sari' : 'yesil', not: sahm.c[n] >= 0.5 ? '0,5 üstü: resesyon başlamış olabilir' : '0,5 altı: resesyon işareti yok', tarih: gun(sahm.t[n]) }); }
+
+const ana = K.filter(k => ['kredi', 'egri', 'vix', 'vade'].includes(k.id)), kir = ana.filter(k => k.renk === 'kirmizi').length, sar = ana.filter(k => k.renk === 'sari').length;
+const genel = kir >= 2 ? 'kirmizi' : kir === 1 || sar >= 2 ? 'sari' : 'yesil';
+const cumle = genel === 'kirmizi' ? 'Alarm: birden fazla güvenilir gösterge aynı anda yanıyor. Riskli varlıklarda dikkatli ol.'
+  : genel === 'sari' ? 'Dikkat: bazı göstergeler bozuluyor ama tablo net bir kriz demiyor. Takipte kal.' : 'Sakin: güvenilir göstergelerin hiçbiri alarm vermiyor.';
+const out = { guncel: new Date().toISOString(), genel, cumle, kir, sar, kartlar: K, teyit: T };
+if (!K.length) { console.error('Hiç veri alınamadı'); process.exit(1); }
+writeFileSync('data/uyari.json', JSON.stringify(out));
+console.log(genel, cumle, K.map(k => `${k.id}:${k.renk}:${k.deger}`).join(' | '));
+
+// Telegram: renk değişimi
+const SF = 'data/uyari_durum.json', st = existsSync(SF) ? JSON.parse(readFileSync(SF, 'utf8')) : null, yeni = { genel }, RE = { kirmizi: '🔴', sari: '🟡', yesil: '🟢' }, L = [];
+for (const k of K) { yeni[k.id] = k.renk; if (st && st[k.id] && st[k.id] !== k.renk) L.push(`${RE[k.renk]} ${k.ad}: ${k.deger} — ${k.alt}`); }
+if (st && st.genel !== genel) L.unshift(`${RE[genel]} GENEL DURUM: ${cumle}`);
+if (L.length) { const msg = `📡 VIX Erken Uyarı\n\n${L.join('\n\n')}\n\n${SITE}\nKişisel proje, yatırım tavsiyesi değildir.`, tok = process.env.TG_TOKEN, chat = process.env.TG_CHAT;
+  if (kuru || !tok || !chat) console.log('--- (gönderilmedi) ---\n' + msg);
+  else await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: msg, disable_web_page_preview: true }) }).then(r => console.log('Telegram', r.status)); }
+else if (!st) console.log('İlk çalışma: durum kaydedildi, bundan sonra renk değişimleri Telegram’a gidecek.');
+if (!kuru) writeFileSync(SF, JSON.stringify(yeni));

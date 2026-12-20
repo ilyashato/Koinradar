@@ -1,0 +1,102 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VIX Erken Uyarı · hatofinancial</title>
+<meta name="description" content="Kriz öncesini haber veren, akademik olarak sınanmış göstergeler: kredi farkı, faiz eğrisi, VIX ve vade yapısı.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Unbounded:wght@300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f1f3f7; --panel:#ffffff; --ink:#141c2f; --ink2:#4a556c; --mute:#7d879b; --line:#dde2ea; --line2:#eceff4;
+  --accent:#2c56c9; --accent-soft:#e4ebfb; --good:#16845a; --good-soft:#dff2e8; --bad:#c43c2c; --bad-soft:#f9e3df; --warn:#a56a07; --warn-soft:#f7ecd5;
+  --f-body:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1320; --panel:#161e30; --ink:#e8edf7; --ink2:#aeb8cb; --mute:#7f8aa0; --line:#283349; --line2:#1f293d;
+  --accent:#88a6ff; --accent-soft:#1f2b4d; --good:#41c78d; --good-soft:#15342a; --bad:#f2786a; --bad-soft:#3b1e1b; --warn:#e4ab43; --warn-soft:#3a2d13; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hf{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;margin:2px 0 14px}
+.hfm{flex:none;filter:drop-shadow(0 4px 10px rgba(47,107,255,.28))}
+.hft{display:flex;flex-direction:column;line-height:1.05}
+.hfw{font-size:26px;letter-spacing:-.04em;color:var(--accent);font-weight:400} .hfw b{font-weight:800;color:var(--ink)}
+.hfs{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px;font-weight:600}
+.mkt{display:flex;gap:4px;background:var(--line2);padding:3px;border-radius:12px;margin:10px 0 2px;width:max-content;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mkt::-webkit-scrollbar{display:none}
+.mkt a{padding:6px 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink2);text-decoration:none;white-space:nowrap;flex:none}
+.mkt a.lo{margin-left:6px;font-weight:600;font-size:13px}
+.mkt a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1}
+.top{margin:14px 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.status{font-size:13px;color:var(--ink2);margin-top:3px}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:5px;vertical-align:1px}
+.status .dot.on{background:var(--good)}
+.iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:19px;font-weight:700}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+.int{color:var(--ink2);margin:4px 0 14px}
+.gen{border-radius:var(--r);padding:16px;margin:0 0 14px;display:flex;gap:14px;align-items:center}
+.gen .ik{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff}
+.gen h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}.gen p{margin:4px 0 0;font-size:14.5px}
+.yesil-bg{background:var(--good-soft)}.sari-bg{background:var(--warn-soft)}.kirmizi-bg{background:var(--bad-soft)}
+.yesil-ik{background:var(--good)}.sari-ik{background:var(--warn)}.kirmizi-ik{background:var(--bad)}
+.yesil{color:var(--good)}.sari{color:var(--warn)}.kirmizi{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 12px;border-left-width:5px}
+.card.yesil-b{border-left-color:var(--good)}.card.sari-b{border-left-color:var(--warn)}.card.kirmizi-b{border-left-color:var(--bad)}
+.ust{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ust h3{margin:0;font-size:16.5px;font-weight:800}.ust small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.dg{text-align:right;flex:none}.dg b{display:block;font-family:var(--f-num);font-size:22px;line-height:1.1}.dg span{font-size:12px;font-weight:700}
+.alt{font-size:13.5px;font-weight:600;margin:8px 0 2px}
+.card p{margin:6px 0;font-size:14px;color:var(--ink2)}
+.card details{margin-top:6px}.card summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+.kay{font-size:12px;color:var(--mute)}
+svg.sp{width:100%;height:70px;display:block;margin:8px 0 2px}
+.tey{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tey div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tey small{display:block;font-size:12px;color:var(--mute)}.tey b{font-family:var(--f-num);font-size:18px}
+.nasil{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 14px;font-size:14px}
+.nasil ol{margin:6px 0;padding-left:20px}.nasil li{margin:4px 0}
+.note{font-size:12.5px;color:var(--mute);margin:10px 2px}
+</style>
+<link rel="stylesheet" href="tema.css"><script src="nav.js" defer></script></head>
+<body><div class="wrap">
+  <a class="hf" href="/" aria-label="hatofinancial">
+    <svg class="hfm" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2236"/><stop offset="1" stop-color="#1fb3c9"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#hfg)"/><path d="M9 28 L16 19.5 L22 24 L31 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11.5 H31 V17.5" fill="none" stroke="#7ce6b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="hft"><span class="hfw"><b>hato</b>financial</span><span class="hfs">kişisel piyasa radarı</span></span>
+  </a>
+  <nav class="mkt" aria-label="Piyasa"><a href="kokpit.html" data-m="kokpit">Kokpit</a><a href="kripto.html" data-m="kripto">Kripto</a><a href="borsa.html" data-m="borsa">Borsa</a><a href="makro.html" data-m="makro">Makro</a><a href="sar.html" data-m="sar">SAR</a><a href="lab.html" data-m="lab">Lab</a><a href="quant.html" data-m="quant">Quant</a><a href="uyari.html" data-m="uyari" aria-current="page">Uyarı</a><a href="#" id="logout" class="lo" hidden>Çıkış</a></nav>
+
+  <div class="top"><div><h1>VIX Erken Uyarı</h1><div class="status" id="st">Yükleniyor…</div></div></div>
+  <div class="gen" id="gen"><div class="ik" id="gik">…</div><div><h2 id="gbas">Genel durum</h2><p id="gcm">Veri yükleniyor.</p></div></div>
+  <div class="nasil"><b>Nasıl okunur?</b><ol>
+    <li>Her kutu bir gösterge. Rengi o göstergenin bugünkü durumu: <b class="yesil">yeşil</b> sakin, <b class="sari">sarı</b> dikkat, <b class="kirmizi">kırmızı</b> alarm.</li>
+    <li>Üstteki genel durum, geçmişte gerçekten işe yaramış 4 göstergeden (borçlanma riski, faiz eğrisi, VIX, korkunun vadesi) kaçının yandığına bakar. 2 kırmızı = alarm.</li>
+    <li>Grafikler son 3 yılı gösterir; kesik çizgi alarm eşiği.</li>
+    <li>Bir kutunun rengi değişince Telegram'dan mesaj gelir.</li></ol></div>
+  <div id="kartlar"></div>
+  <h3 style="margin:18px 0 8px;font-size:15px">Teyit göstergeleri</h3>
+  <div class="tey" id="tey"></div>
+  <p class="note">Veriler her iş günü ABD kapanışından sonra güncellenir (Cboe, FRED). Testler 1990–2026 haftalık veriyle yapıldı; 10 büyük VIX olayı var, yani örnek az. Herhangi bir 2 yıllık dönemde VIX'in 40'ı görme oranı zaten %64; bu yüzden hiçbir gösterge kesin değildir. Yatırım tavsiyesi değildir. <a class="lnk" href="quant.html">Quant sayfası</a></p>
+
+</div>
+<script>
+const $=q=>document.querySelector(q),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AD={yesil:'Sakin',sari:'Dikkat',kirmizi:'Alarm'},IK={yesil:'✓',sari:'!',kirmizi:'!!'};
+function sp(s,esik){if(!s||!s.c||s.c.length<2)return'';const W=320,H=70,P=4,all=s.c.concat(s.c2||[]).concat(esik!=null?[esik]:[]).filter(v=>v!=null),mn=Math.min(...all),mx=Math.max(...all),y=v=>H-P-(v-mn)/(mx-mn||1)*(H-2*P),x=i=>i/(s.c.length-1)*W;
+ const pl=a=>a.map((v,i)=>v==null?'':`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
+ return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 3 yıl: ilk ${s.c[0]}, son ${s.c[s.c.length-1]}, en yüksek ${mx}">${esik!=null?`<line x1="0" x2="${W}" y1="${y(esik)}" y2="${y(esik)}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`:''}${s.c2?`<polyline points="${pl(s.c2)}" fill="none" stroke="#999" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:''}<polyline points="${pl(s.c)}" fill="none" stroke="#257de0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;}
+fetch('data/uyari.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+ $('#st').textContent='Son güncelleme: '+new Date(j.guncel).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+ $('#gen').className='gen '+j.genel+'-bg';$('#gik').className='ik '+j.genel+'-ik';$('#gik').textContent=IK[j.genel];
+ $('#gbas').textContent='Genel durum: '+AD[j.genel];$('#gcm').textContent=j.cumle+` (${j.kir} kırmızı, ${j.sar} sarı)`;
+ $('#kartlar').innerHTML=j.kartlar.map(k=>`<section class="card ${k.renk}-b"><div class="ust"><div><h3>${esc(k.ad)}</h3><small>${esc(k.kisa)}</small></div>
+  <div class="dg"><b>${esc(k.deger)}</b><span class="${k.renk}">● ${AD[k.renk]}</span></div></div>
+  <div class="alt">${esc(k.alt)}</div>${sp(k.seri,k.esik)}${k.seri&&k.seri.c2?'<p class="kay">Mavi: 100 haftalık ortalama · gri: 200 haftalık ortalama</p>':''}
+  <p>${esc(k.ne)}</p><details><summary>Geçmişte ne yaptı?</summary><p>${esc(k.gecmis)}</p><p class="kay">Kaynak: ${esc(k.kaynak)} · veri ${esc(k.tarih)}</p></details></section>`).join('');
+ $('#tey').innerHTML=j.teyit.map(t=>`<div><small>${esc(t.ad)}</small><b class="${t.renk}">${esc(t.deger)}</b><small>${esc(t.not)}</small></div>`).join('');
+}).catch(()=>{$('#st').textContent='Veri henüz yok ya da yüklenemedi.';});
+fetch('/api/login',{method:'OPTIONS'}).then(r=>{if(r.status!==404&&r.status!==503)$('#logout').hidden=false;}).catch(()=>{});
+$('#logout').addEventListener('click',e=>{e.preventDefault();fetch('/api/logout').finally(()=>{location.href='/login.html';});});
+</script>
+</body></html>

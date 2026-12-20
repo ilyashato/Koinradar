@@ -1,0 +1,44 @@
+name: VIX erken uyarı
+# Her iş günü ABD kapanışından sonra (TR 01:25) göstergeleri günceller; renk değişirse Telegram'a yazar.
+on:
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: 'evet = Telegram’a gönderme'
+        default: 'hayir'
+  schedule:
+    - cron: '25 22 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: uyari
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Hesapla
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          KURU: ${{ github.event.inputs.kuru }}
+        run: |
+          FLAG=""; if [ "$KURU" = "evet" ]; then FLAG="--kuru"; fi
+          node uyari.mjs $FLAG
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/out && cp data/uyari.json data/uyari_durum.json /tmp/out/ 2>/dev/null || true
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/out/*.json data/ 2>/dev/null || true
+            git add data/uyari.json data/uyari_durum.json 2>/dev/null
+            git commit -q -m "VIX erken uyarı: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "değişiklik yok"; exit 0; }
+            git push -q origin HEAD:main && break; sleep 5
+          done
