@@ -73,7 +73,7 @@ if (vixD) { const w = haftalik(vixD), n = w.c.length - 1, v = w.c[n];
   const gecen = kes != null ? Math.floor((w.t[n] - w.t[kes]) / 2.63e9) : null, aktif = fk > 0 && yon === 'yukari';
   const pencere = aktif && gecen >= 10 && gecen <= 14, kesV = kes != null ? r2(w.c[kes]) : null;
   K.push({ id: 'uludag', ad: 'ULUDAĞ’ın VIX kesişmesi', kisa: 'VIX’in ~3 yıllık ortalaması (150 hafta), ~6 yıllığını (300 hafta) yukarı kesti mi',
-    renk: pencere ? 'kirmizi' : aktif ? 'sari' : 'yesil', deger: aktif ? `${gecen}. ay` : 'İptal',
+    renk: pencere ? 'kirmizi' : aktif ? 'sari' : 'yesil', deger: aktif ? `${gecen + 1}. ay` : 'İptal',
     alt: aktif ? `Kesişme ${gun(w.t[kes])} (VIX ${kesV}). Geçmişte etki 10–14 ay sonra: ${ay(w.t[kes], 10)} – ${ay(w.t[kes], 14)}${pencere ? ' — ŞU AN PENCEREDE' : ''}`
       : `Ortalamalar tekrar aşağı kesti${kes != null ? ` (${gun(w.t[kes])})` : ''}: sinyal iptal`,
     ne: `ULUDAĞ’ın “VIX gelecekte kriz sinyali verdi” dediği, paylaşmadığı göstergeye en çok uyan ölçü. Uzun vadeli korku ortalaması yükseliyorsa, piyasanın taban korkusu kalıcı olarak yukarı kaymış demektir. Kendi sözü: “VIX’i düşük piyasada devreye sokmuyorlar; önce çoğu enstrüman yükselir, 10–14 ay sonra etki eder, arada tepkiler olur.” ${aktif && kesV >= 30 ? 'Dikkat: bu sefer kesişme VIX yüksekken (' + kesV + ') geldi; 2007 ve 2019’da sakin piyasada (14–23) gelmişti. Kriz içinde gelen 2001 kesişmesi sonrası büyük patlama olmadı.' : ''} Ortalamalar tekrar aşağı keserse kutu yeşile döner ve Telegram’dan “iptal” mesajı gelir.`,
