@@ -3,14 +3,19 @@
 // Renk değişince Telegram'a yazar (TG_TOKEN/TG_CHAT). Kullanım: node uyari.mjs [--kuru]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { yahoo } from './sar.mjs';
+import { execFileSync } from 'node:child_process';
 const kuru = process.argv.includes('--kuru'), SITE = 'https://hatofinancial.netlify.app/uyari.html';
+function csv(txt) { const L = txt.trim().split('\n').slice(1), t = [], c = [];
+  for (const s of L) { const [d, v] = s.split(','); const x = parseFloat(v); if (isFinite(x)) { t.push(Date.parse(d.trim() + 'T00:00:00Z')); c.push(x); } }
+  return c.length ? { t, c } : null; }
 async function fred(id) {
-  for (let i = 0; i < 3; i++) {
-    try { const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { headers: { 'user-agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error(r.status);
-      const L = (await r.text()).trim().split('\n').slice(1), t = [], c = [];
-      for (const s of L) { const [d, v] = s.split(','); const x = parseFloat(v); if (isFinite(x)) { t.push(Date.parse(d + 'T00:00:00Z')); c.push(x); } }
-      if (c.length) return { t, c };
-    } catch (e) { console.warn('FRED', id, e.message); await new Promise(r => setTimeout(r, 3000)); }
+  const U = [`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=1990-01-01`];
+  for (const u of U) {
+    try { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', accept: 'text/csv,*/*' }, signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status); const d = csv(await r.text()); if (d) return d;
+    } catch (e) { console.warn('FRED fetch', id, e.message, e.cause && (e.cause.code || e.cause.message)); }
+    try { const d = csv(execFileSync('curl', ['-sSL', '--retry', '3', '--max-time', '40', '-A', 'Mozilla/5.0', u], { encoding: 'utf8', maxBuffer: 5e7 })); if (d) return d; }
+    catch (e) { console.warn('FRED curl', id, String(e.message).slice(0, 200)); }
   }
   return null;
 }
@@ -24,7 +29,10 @@ const ema = (x, n) => { const a = 2 / (n + 1), o = [x[0]]; for (let i = 1; i < x
 const r2 = x => x == null ? null : Math.round(x * 100) / 100, gun = t => new Date(t).toISOString().slice(0, 10);
 const son = (w, n = 156) => ({ t: w.t.slice(-n).map(gun), c: w.c.slice(-n).map(r2) });
 
-const [vixD, v3D, hy, eg, nf, sahm] = await Promise.all([yahoo('^VIX', false), yahoo('^VIX3M', false), fred('BAMLH0A0HYM2'), fred('T10Y3M'), fred('NFCI'), fred('SAHMREALTIME')]);
+const [vixD, v3D, hy, eg0, nf, sahm] = await Promise.all([yahoo('^VIX', false), yahoo('^VIX3M', false), fred('BAMLH0A0HYM2'), fred('T10Y3M'), fred('NFCI'), fred('SAHMREALTIME')]);
+let eg = eg0;
+if (!eg) { const [tn, ir] = await Promise.all([yahoo('^TNX', false), yahoo('^IRX', false)]); // yedek: Yahoo 10 yıllık − 13 haftalık
+  if (tn && ir) { const m = new Map(ir.t.map((t, i) => [gun(t), ir.c[i]])); eg = { t: [], c: [] }; for (let i = 0; i < tn.t.length; i++) { const y = m.get(gun(tn.t[i])); if (y != null) { eg.t.push(tn.t[i]); eg.c.push(tn.c[i] - y); } } console.log('Faiz eğrisi Yahoo yedeğinden'); } }
 const K = [];
 // 1) Kredi farkı: 52 haftalık dipten +1 puan
 if (hy) { const w = haftalik(hy), n = w.c.length - 1, dip = Math.min(...w.c.slice(Math.max(0, n - 52), n + 1)), fark = w.c[n] - dip;
