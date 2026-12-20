@@ -41,7 +41,7 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.1
 .gen h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}.gen p{margin:4px 0 0;font-size:14.5px}
 .yesil-bg{background:var(--good-soft)}.sari-bg{background:var(--warn-soft)}.kirmizi-bg{background:var(--bad-soft)}
 .yesil-ik{background:var(--good)}.sari-ik{background:var(--warn)}.kirmizi-ik{background:var(--bad)}
-.yesil{color:var(--good)}.sari{color:var(--warn)}.kirmizi{color:var(--bad)}
+.gri{color:var(--mute)}.card.gri-b{border-left-color:var(--line)}.yesil{color:var(--good)}.sari{color:var(--warn)}.kirmizi{color:var(--bad)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 12px;border-left-width:5px}
 .card.yesil-b{border-left-color:var(--good)}.card.sari-b{border-left-color:var(--warn)}.card.kirmizi-b{border-left-color:var(--bad)}
 .ust{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -82,7 +82,7 @@ svg.sp{width:100%;height:70px;display:block;margin:8px 0 2px}
 </div>
 <script>
 const $=q=>document.querySelector(q),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const AD={yesil:'Sakin',sari:'Dikkat',kirmizi:'Alarm'},IK={yesil:'✓',sari:'!',kirmizi:'!!'};
+const AD={yesil:'Sakin',sari:'Dikkat',kirmizi:'Alarm',gri:'Veri yok'},IK={yesil:'✓',sari:'!',kirmizi:'!!'};
 function sp(s,esik){if(!s||!s.c||s.c.length<2)return'';const W=320,H=70,P=4,all=s.c.concat(s.c2||[]).concat(esik!=null?[esik]:[]).filter(v=>v!=null),mn=Math.min(...all),mx=Math.max(...all),y=v=>H-P-(v-mn)/(mx-mn||1)*(H-2*P),x=i=>i/(s.c.length-1)*W;
  const pl=a=>a.map((v,i)=>v==null?'':`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
  return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 3 yıl: ilk ${s.c[0]}, son ${s.c[s.c.length-1]}, en yüksek ${mx}">${esik!=null?`<line x1="0" x2="${W}" y1="${y(esik)}" y2="${y(esik)}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`:''}${s.c2?`<polyline points="${pl(s.c2)}" fill="none" stroke="#999" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:''}<polyline points="${pl(s.c)}" fill="none" stroke="#257de0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;}

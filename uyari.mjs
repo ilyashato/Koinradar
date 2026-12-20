@@ -9,12 +9,17 @@ function csv(txt) { const L = txt.trim().split('\n').slice(1), t = [], c = [];
   for (const s of L) { const [d, v] = s.split(','); const x = parseFloat(v); if (isFinite(x)) { t.push(Date.parse(d.trim() + 'T00:00:00Z')); c.push(x); } }
   return c.length ? { t, c } : null; }
 async function fred(id) {
-  const U = [`https://hatofinancial.netlify.app/.netlify/functions/fred?id=${id}`, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`]; // önce sitenin aracısı (GitHub IP'leri FRED'de zaman aşımına düşüyor)
+  const key = process.env.FRED_KEY; // resmi API (GitHub IP'lerinden yalnız bu açık): https://fredaccount.stlouisfed.org/apikeys
+  if (key) try { const r = await fetch(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${key}&file_type=json&observation_start=1990-01-01`, { signal: AbortSignal.timeout(30000) });
+    const j = await r.json(), t = [], c = []; for (const o of j.observations || []) { const x = parseFloat(o.value); if (isFinite(x)) { t.push(Date.parse(o.date + 'T00:00:00Z')); c.push(x); } }
+    if (c.length) return { t, c }; console.warn('FRED API', id, j.error_message || 'boş');
+  } catch (e) { console.warn('FRED API', id, e.message); }
+  const U = [`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`]; // anahtarsız yedek (GitHub IP'lerinden genelde zaman aşımı)
   for (const u of U) {
-    try { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', accept: 'text/csv,*/*' }, signal: AbortSignal.timeout(30000) });
+    try { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', accept: 'text/csv,*/*' }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) throw new Error('HTTP ' + r.status); const d = csv(await r.text()); if (d) return d;
     } catch (e) { console.warn('FRED fetch', id, e.message, e.cause && (e.cause.code || e.cause.message)); }
-    try { const d = csv(execFileSync('curl', ['-sSL', '--retry', '3', '--max-time', '40', '-A', 'Mozilla/5.0', u], { encoding: 'utf8', maxBuffer: 5e7 })); if (d) return d; }
+    try { const d = csv(execFileSync('curl', ['-sSL', '--retry', '0', '--max-time', '20', '-A', 'Mozilla/5.0', u], { encoding: 'utf8', maxBuffer: 5e7 })); if (d) return d; }
     catch (e) { console.warn('FRED curl', id, String(e.message).slice(0, 200)); }
   }
   return null;
@@ -31,8 +36,7 @@ const son = (w, n = 156) => ({ t: w.t.slice(-n).map(gun), c: w.c.slice(-n).map(r
 
 const [vixD, v3D, hy, eg0, nf, sahm] = await Promise.all([yahoo('^VIX', false), yahoo('^VIX3M', false), fred('BAMLH0A0HYM2'), fred('T10Y3M'), fred('NFCI'), fred('SAHMREALTIME')]);
 let eg = eg0;
-if (!hy) for (const u of ['https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI&cosd=2025-01-01', 'https://fred.stlouisfed.org/series/NFCI/downloaddata/NFCI.csv', 'https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI', 'https://fred.stlouisfed.org/data/NFCI.txt', 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI']) { // erişim tanısı
-  try { const o = execFileSync('curl', ['-sL', '-o', '/tmp/t.out', '-w', '%{http_code} %{time_total} %{size_download}', '--max-time', '90', '-A', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', u], { encoding: 'utf8' }); console.log('tanı', u, o, readFileSync('/tmp/t.out', 'utf8').slice(0, 80).replace(/\n/g, ' ')); } catch (e) { console.log('tanı', u, 'erişilemedi'); } }
+
 if (!eg) { const [tn, ir] = await Promise.all([yahoo('^TNX', false), yahoo('^IRX', false)]); // yedek: Yahoo 10 yıllık − 13 haftalık
   if (tn && ir) { const m = new Map(ir.t.map((t, i) => [gun(t), ir.c[i]])); eg = { t: [], c: [] }; for (let i = 0; i < tn.t.length; i++) { const y = m.get(gun(tn.t[i])); if (y != null) { eg.t.push(tn.t[i]); eg.c.push(tn.c[i] - y); } } console.log('Faiz eğrisi Yahoo yedeğinden'); } }
 const K = [];
@@ -43,6 +47,8 @@ if (hy) { const w = haftalik(hy), n = w.c.length - 1, dip = Math.min(...w.c.slic
     ne: 'Yatırımcılar şirketlere borç verirken daha fazla faiz istemeye başlarsa korku artıyor demektir. Bu fark son 1 yılın en düşüğünden 1 puan açılınca alarm verir.',
     gecmis: 'Temmuz 2007 (2008 krizinden 14 ay önce) ve Kasım 2018 (pandemi çöküşünden 15 ay önce) yandı. 1997’den beri 8 sinyalin 6’sında 2 yıl içinde VIX 40’ı geçti.',
     kaynak: 'Gilchrist & Zakrajšek (2012); Credit Suisse: son 9 borsa zirvesinin 8’inde önceden açıldı', esik: dip + 1, seri: son(w), tarih: gun(w.t[n]) }); }
+else K.push({ id: 'kredi', ad: 'Şirket borçlanma riski', kisa: 'Riskli şirketlerin borç faizi, devlet faizinin ne kadar üstünde (HY OAS)', renk: 'gri', deger: '—', alt: 'Veri bekleniyor: FRED anahtarı eklenince otomatik gelecek',
+  ne: 'En güçlü öncü göstergelerden biri. Kaynağı (FRED) GitHub sunucularına yalnız ücretsiz API anahtarıyla veri veriyor.', gecmis: 'Temmuz 2007 ve Kasım 2018’de krizden 14–15 ay önce yandı.', kaynak: 'Gilchrist & Zakrajšek (2012)', tarih: '—' });
 // 2) Getiri eğrisi 10Y–3M: ters dönme ve düzelme
 if (eg) { const w = haftalik(eg), n = w.c.length - 1, x = w.c; let dz = null, ters = x[n] < 0;
   for (let i = 13; i <= n; i++) if (x[i] > 0 && x.slice(i - 13, i).every(v => v < 0)) dz = i;
@@ -83,13 +89,14 @@ const ana = K.filter(k => ['kredi', 'egri', 'vix', 'vade'].includes(k.id)), kir 
 const genel = kir >= 2 ? 'kirmizi' : kir === 1 || sar >= 2 ? 'sari' : 'yesil';
 const cumle = genel === 'kirmizi' ? 'Alarm: birden fazla güvenilir gösterge aynı anda yanıyor. Riskli varlıklarda dikkatli ol.'
   : genel === 'sari' ? 'Dikkat: bazı göstergeler bozuluyor ama tablo net bir kriz demiyor. Takipte kal.' : 'Sakin: güvenilir göstergelerin hiçbiri alarm vermiyor.';
-const out = { guncel: new Date().toISOString(), genel, cumle, kir, sar, kartlar: K, teyit: T };
+const eks = K.filter(k => k.renk === 'gri').map(k => k.ad.toLowerCase());
+const out = { guncel: new Date().toISOString(), genel, cumle: cumle + (eks.length ? ` (${eks.join(', ')} verisi henüz yok)` : ''), kir, sar, kartlar: K, teyit: T };
 if (!K.length) { console.error('Hiç veri alınamadı'); process.exit(1); }
 writeFileSync('data/uyari.json', JSON.stringify(out));
 console.log(genel, cumle, K.map(k => `${k.id}:${k.renk}:${k.deger}`).join(' | '));
 
 // Telegram: renk değişimi
-const SF = 'data/uyari_durum.json', st = existsSync(SF) ? JSON.parse(readFileSync(SF, 'utf8')) : null, yeni = { genel }, RE = { kirmizi: '🔴', sari: '🟡', yesil: '🟢' }, L = [];
+const SF = 'data/uyari_durum.json', st = existsSync(SF) ? JSON.parse(readFileSync(SF, 'utf8')) : null, yeni = { genel }, RE = { kirmizi: '🔴', sari: '🟡', yesil: '🟢', gri: '⚪' }, L = [];
 for (const k of K) { yeni[k.id] = k.renk; if (st && st[k.id] && st[k.id] !== k.renk) L.push(`${RE[k.renk]} ${k.ad}: ${k.deger} — ${k.alt}`); }
 if (st && st.genel !== genel) L.unshift(`${RE[genel]} GENEL DURUM: ${cumle}`);
 if (L.length) { const msg = `📡 VIX Erken Uyarı\n\n${L.join('\n\n')}\n\n${SITE}\nKişisel proje, yatırım tavsiyesi değildir.`, tok = process.env.TG_TOKEN, chat = process.env.TG_CHAT;
