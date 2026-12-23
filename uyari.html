@@ -58,6 +58,23 @@ svg.sp{width:100%;height:70px;display:block;margin:8px 0 2px}
 .nasil{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 14px;font-size:14px}
 .nasil ol{margin:6px 0;padding-left:20px}.nasil li{margin:4px 0}
 .note{font-size:12.5px;color:var(--mute);margin:10px 2px}
+.ks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:22px 0 12px}
+.ks h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}.ks>small{color:var(--mute);font-size:12.5px}
+.ksk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.ksk div{background:var(--line2);border-radius:10px;padding:8px}.ksk b{display:block;font-family:var(--f-num);font-size:17px}.ksk small{font-size:11.5px;color:var(--mute)}
+.kst{display:flex;gap:4px;background:var(--line2);padding:3px;border-radius:10px;margin:4px 0 10px;overflow-x:auto;scrollbar-width:none}
+.kst button{border:0;background:none;padding:6px 10px;border-radius:8px;font-weight:700;font-size:13px;color:var(--ink2);white-space:nowrap}
+.kst button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ksp{display:none}.ksp.on{display:block}
+.ksp p.ne{font-size:13.5px;color:var(--ink2);margin:2px 0 8px}
+.kt{width:100%;border-collapse:collapse;table-layout:fixed;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:12.5px;margin:0 0 6px}
+.kt th{font-family:var(--f-body);font-weight:600;font-size:11px;color:var(--mute);text-align:right;padding:5px 2px;border-bottom:1px solid var(--line);line-height:1.2;vertical-align:bottom}
+.kt td{padding:6px 2px;border-bottom:1px solid var(--line2);text-align:right}
+.kt th:first-child,.kt td:first-child{text-align:left;font-family:var(--f-body);font-weight:600}
+.kt tr.now td{background:var(--accent-soft)}.kt tr.her td{color:var(--mute)}
+.kt td.iy{color:var(--good)}.kt td.ko{color:var(--bad)}
+.ks h4{font-size:14px;margin:14px 0 6px}
+.ders{background:var(--accent-soft);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0 2px}
 </style>
 <link rel="stylesheet" href="tema.css"><script src="nav.js" defer></script></head>
 <body><div class="wrap">
@@ -77,6 +94,10 @@ svg.sp{width:100%;height:70px;display:block;margin:8px 0 2px}
   <div id="kartlar"></div>
   <h3 id="teyh" style="margin:18px 0 8px;font-size:15px" hidden>Teyit göstergeleri</h3>
   <div class="tey" id="tey"></div>
+  <section class="ks" id="ks" hidden><h2>VIX kopya kâğıdı</h2><small id="ksal">1990'dan bu yana her VIX kapanışından sonra borsa ne yaptı?</small>
+   <div class="ksk" id="ksk"></div>
+   <div class="kst" role="tablist" id="kstab"><button role="tab" aria-selected="true" data-p="1">Seviye</button><button role="tab" aria-selected="false" data-p="2">Sonra ne oldu</button><button role="tab" aria-selected="false" data-p="3">Vade eğrisi</button><button role="tab" aria-selected="false" data-p="4">Hesap</button></div>
+   <div id="ksgov"></div></section>
   <p class="note">Veriler her iş günü ABD kapanışından sonra güncellenir (Cboe, FRED). Testler 1990–2026 haftalık veriyle yapıldı; 10 büyük VIX olayı var, yani örnek az. Herhangi bir 2 yıllık dönemde VIX'in 40'ı görme oranı zaten %64; bu yüzden hiçbir gösterge kesin değildir. Yatırım tavsiyesi değildir. <a class="lnk" href="quant.html">Quant sayfası</a></p>
 
 </div>
@@ -97,6 +118,51 @@ fetch('data/uyari.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject
   <p>${esc(k.ne)}</p><details><summary>Geçmişte ne yaptı?</summary><p>${esc(k.gecmis)}</p><p class="kay">Kaynak: ${esc(k.kaynak)} · veri ${esc(k.tarih)}</p></details></section>`).join('');
  $('#teyh').hidden=!j.teyit.length;$('#tey').innerHTML=j.teyit.map(t=>`<div><small>${esc(t.ad)}</small><b class="${t.renk}">${esc(t.deger)}</b><small>${esc(t.not)}</small></div>`).join('');
 }).catch(()=>{$('#st').textContent='Veri henüz yok ya da yüklenemedi.';});
+// VIX kopya kâğıdı
+const tr=(x,k)=>x==null?'–':Number(x).toLocaleString('tr-TR',{minimumFractionDigits:k??0,maximumFractionDigits:k??1});
+const yz=x=>x==null?'–':'%'+tr(x),ar=x=>x==null?'–':(x>0?'+':x<0?'−':'')+'%'+tr(Math.abs(x),Math.abs(x)<10?1:0),pn=x=>x==null?'–':(x>0?'+':x<0?'−':'')+tr(Math.abs(x),1);
+fetch('data/vix_kagit.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(k=>{
+ const B=k.son.bant,her=k.seviye.length-1,rc=(i,o)=>i===o?'now':i===her?'her':'',ok=i=>i===B?' ◀':'';
+ const hepsi=(a,f)=>a[a.length-1][f];
+ const cl=(a,f,i)=>{if(i===her)return'';const h=hepsi(a,f);return a[i][f]>h+4?'iy':a[i][f]<h-4?'ko':'';};
+ $('#ksal').textContent=`${new Date(k.ilk).getFullYear()}'dan bu yana ${tr(k.gun)} işlem günü. Her VIX kapanışından sonra S&P 500 ne yaptı? Mavi satır: bugün.`;
+ $('#ksk').innerHTML=[[tr(k.son.vix,1),'VIX bugün'],[tr(k.ozet.medyan),'Medyan'],[tr(k.ozet.min,2),'En düşük'],[tr(k.ozet.max,1),'En yüksek']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
+ const P=[];
+ P[1]=`<p class="ne">VIX o gün hangi seviyede kapandıysa, ertesi gün S&amp;P 500 ne kadar oynadı? "Tipik" = yönü fark etmeksizin ortanca hareket.</p>
+ <table class="kt"><colgroup><col style="width:22%"><col><col><col><col><col></colgroup><tr><th>VIX</th><th>Günlerin payı</th><th>Ertesi gün tipik</th><th>%1+ oynama</th><th>%2+ oynama</th><th>Sonraki ay oynaklık</th></tr>
+ ${k.seviye.map((s,i)=>`<tr class="${rc(i,B)}"><td>${s.ad}${ok(i)}</td><td>${yz(s.pay)}</td><td>%${tr(s.tipik,2)}</td><td>${yz(s.b1)}</td><td>${s.b2<1?'&lt;%1':yz(Math.round(s.b2))}</td><td>${s.rv}</td></tr>`).join('')}</table>
+ <h4>Ne kadar yüksek, yüksektir?</h4><table class="kt"><tr>${k.yuzdelik.map(([p])=>`<th>%${p}</th>`).join('')}</tr><tr>${k.yuzdelik.map(([p,x])=>`<td class="${p<50?'iy':p>75?'ko':''}">${tr(x)}</td>`).join('')}</tr></table>
+ <div class="ders">Nasıl okunur: günlerin %90'ında VIX ${tr(k.yuzdelik[5][1])}'in altında kapandı; üstü nadir görülen korku bölgesi. VIX yükseldikçe borsanın günlük salınımı katlanıyor: 12 altında %${tr(k.seviye[0].tipik,2)}, 40 üstünde %${tr(k.seviye[6].tipik,2)}. "Sonraki ay oynaklık": S&amp;P'nin sonraki 21 günde gerçekleşen yıllık oynaklığı.</div>`;
+ P[2]=`<p class="ne">VIX bu bantta kapandıktan 1, 3 ve 12 ay sonra S&amp;P 500. "Kârda" = o gün alan kişinin o tarihte kârda olma oranı. Yeşil: ortalama günden belirgin iyi, kırmızı: kötü.</p>
+ <table class="kt"><colgroup><col style="width:19%"><col><col><col><col><col><col></colgroup><tr><th></th><th colspan="2" style="text-align:center">1 ay sonra</th><th colspan="2" style="text-align:center">3 ay sonra</th><th colspan="2" style="text-align:center">12 ay sonra</th></tr><tr><th>VIX</th><th>Medyan</th><th>Kârda</th><th>Medyan</th><th>Kârda</th><th>Medyan</th><th>Kârda</th></tr>
+ ${k.sonra.map((s,i)=>`<tr class="${rc(i,B)}"><td>${s.ad}${ok(i)}</td><td>${ar(s.m1)}</td><td class="${cl(k.sonra,'h1',i)}">${yz(s.h1)}</td><td>${ar(s.m3)}</td><td class="${cl(k.sonra,'h3',i)}">${yz(s.h3)}</td><td>${ar(s.m12)}</td><td class="${cl(k.sonra,'h12',i)}">${yz(s.h12)}</td></tr>`).join('')}</table>
+ <p class="kay">1 ay içindeki en kötü sonuç: ${k.sonra.slice(0,-1).map(s=>`${s.ad} ${ar(s.kotu)}`).join(' · ')}</p>
+ <h4>1 ay sonra VIX'in kendisi</h4><table class="kt"><colgroup><col style="width:22%"><col><col><col><col></colgroup><tr><th>VIX</th><th>Medyan VIX</th><th>Düşmüş</th><th>Gün sayısı</th><th>Görülen yıl (${k.yillar})</th></tr>
+ ${k.vixsonra.map((s,i)=>`<tr class="${rc(i,B)}"><td>${s.ad}${ok(i)}</td><td>${tr(s.med)}</td><td>${yz(s.dus)}</td><td>${tr(s.gun)}</td><td>${s.yil}</td></tr>`).join('')}</table>
+ <div class="ders">Ders: korku yüksekken (VIX 30+) alan, 12 ayda medyan ${ar(k.sonra[5].m12)} ile ${ar(k.sonra[6].m12)} kazandı; 40 üstünde 12 ay sonra kârda olma oranı ${yz(k.sonra[6].h12)}. Ama bu, bir ay içinde %20–30'luk ek düşüşü engellemedi. VIX yükseldikçe bir ay sonra düşmüş olma ihtimali artıyor: korku kalıcı değil.</div>`;
+ const e=k.egri,OB=k.son.obant;
+ P[3]=`<p class="ne">VIX 30 günlük korkuyu ölçer; VIX9D 9 günlük, VIX3M 3 aylık, VIX6M 6 aylık. Normalde kısa vade ucuz, uzun vade pahalıdır (yukarı eğimli). Panikte kısa vade fırlar ve eğri ters döner.</p>
+ <table class="kt"><tr><th>Medyan eğri</th><th>VIX9D</th><th>VIX</th><th>VIX3M</th><th>VIX6M</th></tr><tr><td class="iy">Normal</td>${e.normal.map(x=>`<td>${tr(x)}</td>`).join('')}</tr><tr><td class="ko">Ters</td>${e.ters.map(x=>`<td>${tr(x)}</td>`).join('')}</tr></table>
+ <p class="kay">${new Date(k.egri_ilk).getFullYear()}'den bu yana.</p>
+ <h4>VIX ÷ VIX3M oranı (Ara 2007'den)</h4><table class="kt"><colgroup><col style="width:25%"><col><col><col><col><col></colgroup><tr><th>Durum</th><th>Günlerin payı</th><th>Ertesi gün tipik</th><th>%2+ oynama</th><th>1 ay sonra VIX düşük</th><th>1 ay sonra S&amp;P yüksek</th></tr>
+ ${k.oranlar.map((o,i)=>`<tr class="${i===OB?'now':i===3?'her':''}"><td>${o.ad}${i===OB?' ◀':''}</td><td>${yz(o.pay)}</td><td>%${tr(o.tipik,2)}</td><td>${yz(o.b2)}</td><td>${yz(o.vdus)}</td><td>${yz(o.shi)}</td></tr>`).join('')}</table>
+ <h4>VIX bir günde %20+ fırlayınca</h4><div class="ksk">${[[k.sicrama.n,'kez oldu'],[tr(k.sicrama.med),'medyan kapanış'],[yz(k.sicrama.h1),'1 hafta sonra VIX düşük'],[yz(k.sicrama.a1),'1 ay sonra VIX düşük']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>
+ <div class="ders">Bugünkü oran ${tr(k.son.oran,2)}: ${OB===0?'sakin, eğri normal.':OB===1?'düzleşiyor, dikkat.':'ters, panik var.'} Ters eğri günlerinde borsa günlük %${tr(k.oranlar[2].tipik,2)} oynuyor (sakinde %${tr(k.oranlar[0].tipik,2)}). Ani VIX sıçramalarının çoğu bir ayda söndü; sıçramadan bir ay sonra S&amp;P'nin yukarıda olma oranı ${yz(k.sicrama.spx)}, rastgele bir günde ${yz(k.sicrama.her)}. Yani sıçrama tek başına "sat" sinyali değil.</div>`;
+ const mx=Math.max(...k.hareket.map(h=>Math.abs(h.dv))),W=400,Y0=90,sc=58/mx;
+ const iv=[12,16,20,24,32,40],nv=Math.round(k.son.vix/4)*4;
+ P[4]=`<p class="ne">VIX, S&amp;P 500'ün önümüzdeki yıl için beklenen oynaklığıdır. Güne, haftaya, aya bölünce şu aralık çıkar (1 standart sapma: yaklaşık 3 seferin 2'sinde bu aralıkta kalır).</p>
+ <table class="kt"><tr><th>VIX</th><th>1 gün</th><th>1 hafta</th><th>1 ay</th></tr>${iv.map(x=>`<tr class="${x===nv?'now':''}"><td>${x}${x===nv?' ◀':''}</td>${[252,52,12].map(p=>`<td>±%${tr(x/Math.sqrt(p),1)}</td>`).join('')}</tr>`).join('')}</table>
+ <p class="kay">Kısa yol: VIX ÷ 16 ≈ günlük beklenen hareket. Bugün: ±%${tr(k.son.vix/16,1)}.</p>
+ <h4>S&amp;P oynayınca VIX kaç puan değişiyor? (medyan)</h4>
+ <svg viewBox="0 0 ${W} 185" width="100%" role="img" aria-label="S&P günlük hareketine göre VIX puan değişimi">
+ <line x1="8" y1="${Y0}" x2="${W-8}" y2="${Y0}" stroke="var(--line)"/>
+ ${k.hareket.map((h,i)=>{const x=6+i*49.5,hh=Math.max(2,Math.abs(h.dv)*sc),up=h.dv>0;return `<rect x="${x}" y="${up?Y0-hh:Y0}" width="40" height="${hh}" rx="3" fill="var(${up?'--bad':'--good'})" opacity=".8"/><text x="${x+20}" y="${up?Y0-hh-6:Y0+hh+16}" text-anchor="middle" font-size="13" font-family="IBM Plex Mono,monospace" fill="var(--ink)">${pn(h.dv)}</text><text x="${x+20}" y="178" text-anchor="middle" font-size="11" fill="var(--mute)">${h.ad}</text>`}).join('')}</svg>
+ <div class="ders">Borsa düşerken VIX, aynı büyüklükteki yükselişte düştüğünden daha hızlı fırlıyor: %3'ten fazla düşüşte ${pn(k.hareket[0].dv)} puan, %3'ten fazla yükselişte ${pn(k.hareket[7].dv)} puan. Korku asansörle çıkar, merdivenle iner.</div>
+ <h4>İşlem öncesi bilinmesi gerekenler</h4><table class="kt"><colgroup><col style="width:34%"><col></colgroup>
+ ${[['Spot VIX','Bir endeks; doğrudan alınamaz. UVXY/SVXY gibi ürünler vadeli kontrat takip eder ve zamanla erir.'],['Opsiyon fiyatı',"Spot VIX'e değil, o vadenin VIX vadelisine göre"],['Opsiyon tipi','Avrupa tipi, nakit uzlaşmalı'],['Puan değeri','Opsiyon 100 $, vadeli 1.000 $'],['Uzlaşma','VRO: genelde çarşamba açılışı, kapanış değil']].map(([a,b])=>`<tr><td>${a}</td><td style="text-align:left;font-family:var(--f-body)">${b}</td></tr>`).join('')}</table>`;
+ const go=p=>{$('#ksgov').innerHTML=`<div class="ksp on">${P[p]}</div><p class="kay">Veri: Cboe/Yahoo günlük kapanışlar, ${new Date(k.ilk).toLocaleDateString('tr-TR')} – ${new Date(k.tarih).toLocaleDateString('tr-TR')}. Her iş günü güncellenir. Yatırım tavsiyesi değildir.</p>`;document.querySelectorAll('#kstab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p==p));};
+ document.querySelectorAll('#kstab button').forEach(b=>b.onclick=()=>go(b.dataset.p));go(1);$('#ks').hidden=false;
+}).catch(()=>{});
 fetch('/api/login',{method:'OPTIONS'}).then(r=>{if(r.status!==404&&r.status!==503)$('#logout').hidden=false;}).catch(()=>{});
 $('#logout').addEventListener('click',e=>{e.preventDefault();fetch('/api/logout').finally(()=>{location.href='/login.html';});});
 </script>

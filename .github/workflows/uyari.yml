@@ -31,15 +31,18 @@ jobs:
         run: |
           FLAG=""; if [ "$KURU" = "evet" ]; then FLAG="--kuru"; fi
           node uyari.mjs $FLAG
+      - name: VIX kopya kâğıdı
+        continue-on-error: true
+        run: node vix_kagit.mjs
       - name: Kaydet
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/out && cp data/uyari.json data/uyari_durum.json /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out && cp data/uyari.json data/uyari_durum.json data/vix_kagit.json /tmp/out/ 2>/dev/null || true
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp /tmp/out/*.json data/ 2>/dev/null || true
-            git add data/uyari.json data/uyari_durum.json 2>/dev/null
+            git add data/uyari.json data/uyari_durum.json data/vix_kagit.json 2>/dev/null
             git commit -q -m "VIX erken uyarı: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "değişiklik yok"; exit 0; }
             git push -q origin HEAD:main && break; sleep 5
           done
