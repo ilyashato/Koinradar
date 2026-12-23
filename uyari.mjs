@@ -25,10 +25,10 @@ async function fred(id) {
   return null;
 }
 // haftalık: her ISO haftanın son değeri (kapanış) ve en yükseği
-function haftalik(d) { const o = { t: [], c: [], h: [] }; let k0 = null;
+function haftalik(d) { const o = { t: [], c: [], h: [], l: [] }; let k0 = null;
   for (let i = 0; i < d.t.length; i++) { const dt = new Date(d.t[i]), wd = (dt.getUTCDay() + 6) % 7, k = Math.floor((d.t[i] - wd * 864e5) / 864e5);
-    const hi = d.h ? d.h[i] : d.c[i];
-    if (k !== k0) { o.t.push(d.t[i]); o.c.push(d.c[i]); o.h.push(hi); k0 = k; } else { const j = o.t.length - 1; o.t[j] = d.t[i]; o.c[j] = d.c[i]; o.h[j] = Math.max(o.h[j], hi); } }
+    const hi = d.h ? d.h[i] : d.c[i], lo = d.l ? d.l[i] : d.c[i];
+    if (k !== k0) { o.t.push(d.t[i]); o.c.push(d.c[i]); o.h.push(hi); o.l.push(lo); k0 = k; } else { const j = o.t.length - 1; o.t[j] = d.t[i]; o.c[j] = d.c[i]; o.h[j] = Math.max(o.h[j], hi); o.l[j] = Math.min(o.l[j], lo); } }
   return o; }
 const ema = (x, n) => { const a = 2 / (n + 1), o = [x[0]]; for (let i = 1; i < x.length; i++) o.push(a * x[i] + (1 - a) * o[i - 1]); return o; };
 const r2 = x => x == null ? null : Math.round(x * 100) / 100, gun = t => new Date(t).toISOString().slice(0, 10);
@@ -89,6 +89,26 @@ if (vixD) { const w = haftalik(vixD), n = w.c.length - 1, v = w.c[n];
       renk: r >= 1 ? 'kirmizi' : r >= 0.92 ? 'sari' : 'yesil', deger: String(r2(r)), alt: r >= 1 ? '1 üstü: piyasa korkuyu şimdi yaşıyor' : '1 altı: normal düzen',
       ne: 'Normalde uzak gelecek daha belirsiz sayılır, oran 1’in altındadır. 1’i geçerse korku “şimdi” demektir; genelde krizin içindeyken yanar, erken uyarı değil teyittir.',
       gecmis: '2008, 2020, Ağustos 2024 ve Nisan 2025 çöküşlerinde 1’in üstüne çıktı.', kaynak: 'Cboe vade yapısı', esik: 1, seri: son({ t: R.t, c: R.c }), tarih: gun(R.t[q]) }); } }
+
+// 6) VIX3M / VIX vadeli endeksi (SPVXSP) paritesinde ULUDAĞ'ın LRC kesişmesi (300, haftalık) — UVXY/SVXY'nin takip ettiği endeks
+const linreg = (x, n) => x.map((_, i) => { if (i < n - 1) return null; let sx = 0, sy = 0, sxy = 0, sxx = 0; for (let k = 0; k < n; k++) { const y = x[i - n + 1 + k]; sx += k; sy += y; sxy += k * y; sxx += k * k; } const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n; return a + b * (n - 1); });
+let spv = null; for (const sym of ['^SPVXSP', '^SPVXSTR', '^SPVIXSTR']) { try { spv = await yahoo(sym, false); } catch (e) {} if (spv && spv.c && spv.c.length > 1500) { console.log('VIX vadeli endeksi:', sym); break; } spv = null; }
+if (v3D && spv) {
+  const a = haftalik(v3D), b = haftalik(spv), m = new Map(b.t.map((t, i) => [gun(t), i])), R = { t: [], h: [], l: [], c: [] };
+  for (let i = 0; i < a.t.length; i++) { const j = m.get(gun(a.t[i])); if (j != null && b.l[j] > 0) { R.t.push(a.t[i]); R.h.push(a.h[i] / b.h[j]); R.l.push(a.l[i] / b.l[j]); R.c.push(a.c[i] / b.c[j]); } }
+  const U = linreg(R.h, 300), A = linreg(R.l, 300), n = R.t.length - 1, ks = [];
+  for (let i = 1; i <= n; i++) if (U[i - 1] != null && (U[i] - A[i]) * (U[i - 1] - A[i - 1]) < 0) ks.push({ i, tur: U[i] > A[i] ? 'turuncu' : 'yeşil' });
+  const son = ks[ks.length - 1], yakin = ks.filter(k => (R.t[n] - R.t[k.i]) / 864e5 <= 365), ilk = yakin[0];
+  const AYL = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], ay = (t, k) => { const d = new Date(t); d.setUTCMonth(d.getUTCMonth() + k); return `${AYL[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const gecen = ilk ? Math.floor((R.t[n] - R.t[ilk.i]) / 2.63e9) : null, pencere = ilk && gecen >= 10 && gecen <= 14;
+  K.push({ id: 'vadeli', ad: 'Öncü adayı: VIX vadeli paritesinde kesişme', kisa: 'VIX3M ÷ VIX vadeli endeksi (UVXY/SVXY’nin takip ettiği), ULUDAĞ’ın LRC kesişmesi, 300 hafta',
+    renk: pencere ? 'kirmizi' : yakin.length ? 'sari' : 'yesil', deger: yakin.length ? `${gecen + 1}. ay` : 'Kesişme yok',
+    alt: yakin.length ? `Son 1 yılda ${yakin.length} kesişme (ilki ${gun(R.t[ilk.i])} ${ilk.tur}, sonuncusu ${gun(R.t[son.i])} ${son.tur}). 2019 örneğine göre etki: ${ay(R.t[ilk.i], 10)} – ${ay(R.t[ilk.i], 14)}${pencere ? ' — ŞU AN PENCEREDE' : ''}` : 'Son 1 yılda kesişme yok',
+    ne: 'ULUDAĞ “kesişme VIX’te değil” dedi ve sonra UVXY/SVXY’yi işaret etti. Bu ikisinin takip ettiği VIX vadeli endeksini 3 aylık VIX’e oranlayıp onun kendi LRC kesişme göstergesini (300 hafta, haftalık) uyguladık: veri olan dönemde yalnız 2018–2019’da (Mart 2020 çöküşünden 12 ay önce) ve Kasım 2026’da kesişti. Tahmindir; 2007 doğrulanamıyor çünkü endeks verisi 2012’de başlıyor.',
+    gecmis: 'Turuncu 29 Eki 2018, yeşil 18 Mar 2019 → 12 ay sonra Mart 2020, VIX 85. Turuncu 2 Kas 2026, yeşil 16 Kas 2026 → şimdi.',
+    kaynak: 'Kendi testimiz; ULUDAĞ LRC kesişme kodu (linreg high/low, 300)', seri: { t: R.t.slice(-156).map(gun), c: U.slice(-156).map(v => v == null ? null : +v.toFixed(4)), c2: A.slice(-156).map(v => v == null ? null : +v.toFixed(4)) }, tarih: gun(R.t[n]),
+    takvim: ilk ? { kes: gun(R.t[ilk.i]), bas: ay(R.t[ilk.i], 10), bit: ay(R.t[ilk.i], 14), gecen } : null, cizgi: 'Mavi: orta üst bant · gri: orta alt bant' });
+} else K.push({ id: 'vadeli', ad: 'Öncü adayı: VIX vadeli paritesinde kesişme', kisa: 'VIX3M ÷ VIX vadeli endeksi, ULUDAĞ’ın LRC kesişmesi', renk: 'gri', deger: '—', alt: 'VIX vadeli endeksi verisi alınamadı', ne: 'Veri kaynağı bulunamadı; düzeltilecek.', gecmis: 'Turuncu Eki 2018, yeşil Mar 2019 → Mart 2020. Turuncu ve yeşil Kas 2026.', kaynak: 'Kendi testimiz', tarih: '—' });
 // Teyit: NFCI, Sahm
 const T = [];
 if (nf) { const n = nf.c.length - 1; T.push({ ad: 'Finansal koşullar (Chicago Fed NFCI)', deger: r2(nf.c[n]), renk: nf.c[n] > 0 ? 'kirmizi' : 'yesil', not: nf.c[n] > 0 ? 'Sıfır üstü: kredi koşulları sıkı' : 'Sıfır altı: koşullar gevşek', tarih: gun(nf.t[n]) }); }

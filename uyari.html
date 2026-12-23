@@ -93,7 +93,7 @@ fetch('data/uyari.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject
  $('#gbas').textContent='Genel durum: '+AD[j.genel];$('#gcm').textContent=j.cumle+` (${j.kir} kırmızı, ${j.sar} sarı)`;
  $('#kartlar').innerHTML=j.kartlar.map(k=>`<section class="card ${k.renk}-b"><div class="ust"><div><h3>${esc(k.ad)}</h3><small>${esc(k.kisa)}</small></div>
   <div class="dg"><b>${esc(k.deger)}</b><span class="${k.renk}">● ${AD[k.renk]}</span></div></div>
-  <div class="alt">${esc(k.alt)}</div>${sp(k.seri,k.esik)}${k.takvim?tk(k.takvim):''}${k.seri&&k.seri.c2?'<p class="kay">Mavi: 150 haftalık ortalama · gri: 300 haftalık ortalama</p>':''}
+  <div class="alt">${esc(k.alt)}</div>${sp(k.seri,k.esik)}${k.takvim?tk(k.takvim):''}${k.seri&&k.seri.c2?`<p class="kay">${esc(k.cizgi||'Mavi: 150 haftalık ortalama · gri: 300 haftalık ortalama')}</p>`:''}
   <p>${esc(k.ne)}</p><details><summary>Geçmişte ne yaptı?</summary><p>${esc(k.gecmis)}</p><p class="kay">Kaynak: ${esc(k.kaynak)} · veri ${esc(k.tarih)}</p></details></section>`).join('');
  $('#teyh').hidden=!j.teyit.length;$('#tey').innerHTML=j.teyit.map(t=>`<div><small>${esc(t.ad)}</small><b class="${t.renk}">${esc(t.deger)}</b><small>${esc(t.not)}</small></div>`).join('');
 }).catch(()=>{$('#st').textContent='Veri henüz yok ya da yüklenemedi.';});
