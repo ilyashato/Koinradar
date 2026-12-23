@@ -5,15 +5,13 @@ import fs from 'node:fs';
 const arg = process.argv.indexOf('--dosya'), KL = arg > 0 ? process.argv[arg + 1] : null;
 const gun = t => new Date(t).toISOString().slice(0, 10);
 
-async function yahoo(sym) {
-  for (const host of ['query1', 'query2']) for (let k = 0; k < 3; k++) try {
-    const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?period1=631152000&period2=${Math.floor(Date.now() / 1000)}&interval=1d`,
-      { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36' }, signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw new Error(r.status);
-    const q = (await r.json()).chart.result[0], c = q.indicators.quote[0].close, o = new Map();
-    q.timestamp.forEach((t, i) => { if (c[i] > 0) o.set(gun((t - 4 * 3600) * 1000), c[i]); });
-    if (o.size) return o;
-  } catch (e) { console.warn(sym, host, e.message); await new Promise(s => setTimeout(s, 2000)); }
+import { yahoo as yh } from './sar.mjs';
+const bekle = ms => new Promise(s => setTimeout(s, ms));
+async function yahoo(sym) { // sırayla, yavaş: Yahoo 429 vermesin
+  for (let k = 0; k < 4; k++) {
+    try { const x = await yh(sym, false); if (x && x.t.length) { const o = new Map(); x.t.forEach((t, i) => o.set(gun(t - 4 * 3600e3), x.c[i])); return o; } } catch (e) { console.warn(sym, e.message); }
+    await bekle(8000 * (k + 1));
+  }
   return new Map();
 }
 function dosya(...ad) { // TradingView sütun JSON'ları (yerel test)
@@ -23,7 +21,12 @@ function dosya(...ad) { // TradingView sütun JSON'ları (yerel test)
 }
 const [V, S, V3, V9, V6] = KL
   ? [dosya('VIXa', 'VIX'), dosya('SPXa', 'SPX'), dosya('VIX3M'), dosya('V9D'), dosya('V6M')]
-  : await Promise.all(['^VIX', '^GSPC', '^VIX3M', '^VIX9D', '^VIX6M'].map(yahoo));
+  : await (async () => { const o = []; for (const s of ['^VIX', '^GSPC', '^VIX3M', '^VIX9D', '^VIX6M']) { o.push(await yahoo(s)); await bekle(3000); } return o; })();
+if (!KL) { // 1990–1999: sabit arşiv (geçmiş değişmez); Yahoo bu sayfada 2000'den başlıyor
+  const A = JSON.parse(fs.readFileSync('data/vix_1990lar.json'));
+  for (const [k, x] of Object.entries(A.vix)) if (!V.has(k)) V.set(k, x);
+  for (const [k, x] of Object.entries(A.spx)) if (!S.has(k)) S.set(k, x);
+}
 if (V.size < 5000 || S.size < 5000) { console.error('veri yetersiz', V.size, S.size); process.exit(1); }
 
 const d = [...V.keys()].filter(x => S.has(x) && x >= '1990-01-02').sort(), n = d.length;

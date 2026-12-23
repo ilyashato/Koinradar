@@ -33,7 +33,7 @@ jobs:
           node uyari.mjs $FLAG
       - name: VIX kopya kâğıdı
         continue-on-error: true
-        run: node vix_kagit.mjs
+        run: sleep 20 && node vix_kagit.mjs
       - name: Kaydet
         run: |
           git config user.name "github-actions[bot]"
