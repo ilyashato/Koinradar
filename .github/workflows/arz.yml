@@ -1,10 +1,10 @@
 name: Coin arz verisi
 # Coin Radarı "Arz ve piyasa değeri" kartı için CoinGecko verisi → data/arz.json
-# Elle: Actions → "Coin arz verisi" → Run workflow. Her gün 06:15 (TR) otomatik.
+# Elle: Actions → "Coin arz verisi" → Run workflow. Her gün 08:00 (TR) otomatik; bu kayıt gece biriken tüm verileri de Netlify'da yayınlar.
 on:
   workflow_dispatch:
   schedule:
-    - cron: '15 3 * * *'
+    - cron: '0 5 * * *'
 permissions:
   contents: write
 jobs:
