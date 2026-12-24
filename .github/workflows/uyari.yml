@@ -24,8 +24,6 @@ jobs:
           node-version: 20
       - name: Hesapla
         env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT: ${{ secrets.TG_CHAT }}
           FRED_KEY: ${{ secrets.FRED_KEY }}
           KURU: ${{ github.event.inputs.kuru }}
         run: |

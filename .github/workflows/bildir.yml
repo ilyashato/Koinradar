@@ -7,8 +7,7 @@ on:
       kuru:
         description: 'evet = Telegram’a gönderme, sadece çıktıyı göster'
         default: 'hayir'
-  schedule:
-    - cron: '12 * * * *'
+  # Telegram 24.12.2026'da kapatıldı. Geri açmak için: schedule (cron '12 * * * *') ve TG_TOKEN/TG_CHAT env satırlarını geri ekle.
 permissions:
   contents: write
 concurrency:
@@ -29,8 +28,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Tara ve bildir
         env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT: ${{ secrets.TG_CHAT }}
           KURU: ${{ github.event.inputs.kuru }}
         run: |
           FLAG=""; if [ "$KURU" = "evet" ]; then FLAG="--kuru"; fi
